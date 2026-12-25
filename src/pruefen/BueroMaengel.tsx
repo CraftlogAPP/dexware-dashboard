@@ -1,90 +1,39 @@
 // Prüfung im Büro nachtragen: Jeder Punkt auf „Mangel“ wird mit der Prüfung als offener Mangel gespeichert (24.12.2026). Vorher
 // fragte ein Fenster „gleich melden?“; mit „nur speichern“ ging der Mangel verloren, und das Teil war überall „Geprüft“.
 // Gespeichert wird erst, wenn alle Punkte eingestuft sind; „Zurück“ speichert nichts, die Eingaben bleiben stehen.
-// Wiederholen ist unschädlich: feste Kennungen, und nach einem Teil-Erfolg kommen nur noch die Mängel dran.
+// Reihenfolge beim Speichern und Wiederholen: bueroSpeichern.ts.
 import { useRef, useState, type FormEvent, type ReactNode } from 'react';
 import './dashListen.css';
 import { useAppAuth } from '../auth/AppAuthContext';
-import { Modal, type FormValues } from '../components/form';
-import { einmalAnlegen, ersterStandGespeichert, type Versuch } from '../lib/einmal';
+import { Modal } from '../components/form';
 import { sperreBeimMelden } from './bueroMangel';
+import { bueroSpeichern, neuerStand, type Auftrag, type Einheit, type Punkt } from './bueroSpeichern';
 import { blockWords, canBlock, isSiteMode, severityOf, wordsOf, type PruefConfig } from './config';
 import { mangelIdFuer } from './rows';
 
-export interface BueroMangel {
-  id: string;
-  title: string;
-  description: string | null;
-  severity: string;
-  blocked: boolean;
-  /** Orts-Modus: betroffene Einheit; null = Ort allgemein */
-  einheit: string | null;
-}
-type Punkt = { id: string; label: string };
-type Einheit = { value: string; label: string };
 type Entwurf = Punkt & { severity: string; blocked: boolean; text: string; einheit: string };
 
-interface Auftrag {
-  /** Vom Formular: feste Kennung der neuen Prüfung */
-  versuch: Versuch;
-  /** Eingaben des Formulars. Nach einer verlorenen Antwort geändert → es bleibt beim ersten Stand (Prüfungen sind unveränderlich). */
-  eingabe: FormValues;
-  /** Punkte auf „Mangel“ */
-  punkte: Punkt[];
-  /** Orts-Modus: Einheiten des Orts zur Auswahl */
-  einheiten?: () => Promise<Einheit[]>;
-  pruefung: (id: string) => Promise<void>;
-  /** Muss alle oder keinen speichern */
-  maengel: (inspectionId: string, liste: BueroMangel[]) => Promise<void>;
-}
-
 export function useBueroMaengel(cfg: PruefConfig): { speichern: (a: Auftrag) => Promise<void>; dialog: ReactNode } {
-  const W = wordsOf(cfg);
   const { client } = useAppAuth();
   const [frage, setFrage] = useState<{ punkte: Punkt[]; einheiten: Einheit[]; antwort: (m: Entwurf[] | null) => void } | null>(null);
-  /** `offene`: Prüfung steht, diese Mängel fehlen noch. `gesendet`: womit die Prüfung zuletzt hinausging */
-  const stand = useRef<{ id: string; offene: BueroMangel[] | null; gesendet: { a: Auftrag; liste: BueroMangel[] } | null }>({ id: '', offene: null, gesendet: null });
+  const stand = useRef(neuerStand(''));
 
-  const speichern = async (a: Auftrag) => {
-    if (stand.current.id !== a.versuch.id) stand.current = { id: a.versuch.id, offene: null, gesendet: null }; // neu geöffnetes Formular
-    const v = stand.current;
-    if (!v.offene) {
-      let liste: BueroMangel[] = [];
-      if (a.punkte.length > 0) {
-        const einheiten = a.einheiten ? await a.einheiten() : [];
-        const antwort = await new Promise<Entwurf[] | null>((fertig) => setFrage({ punkte: a.punkte, einheiten, antwort: fertig }));
-        setFrage(null);
-        if (!antwort) throw new Error('Noch nicht gespeichert.');
-        liste = antwort.map((m) => ({
-          id: mangelIdFuer(v.id, m.id),
-          title: m.label,
-          description: m.text.trim() || null,
-          severity: m.severity,
-          blocked: m.blocked,
-          einheit: m.einheit || null,
-        }));
-      }
-      const anlegen = (id: string) => {
-        v.gesendet = { a, liste };
-        return a.pruefung(id);
-      };
-      await einmalAnlegen(client, 'inspection', a.versuch, a.eingabe, anlegen, async (id) => {
-        // Der frühere Stand kam doch an: Seine Mängel gehören dazu, sonst stünde das Teil auf „Geprüft“
-        const g = v.gesendet;
-        if (g?.liste.length) await g.a.maengel(id, g.liste);
-        throw new Error(ersterStandGespeichert());
-      });
-      v.offene = liste;
-    }
-    if (v.offene.length === 0) return;
-    try {
-      await a.maengel(v.id, v.offene);
-    } catch (e) {
-      throw new Error(
-        `Die ${W.insp.one} ist gespeichert, ${v.offene.length === 1 ? `der ${W.defect.one}` : `die ${W.defect.many}`} noch nicht. Bitte noch einmal speichern. (${e instanceof Error ? e.message : String(e)})`,
-        { cause: e },
-      );
-    }
+  const speichern = (a: Auftrag) => {
+    if (stand.current.id !== a.versuch.id) stand.current = neuerStand(a.versuch.id); // neu geöffnetes Formular
+    return bueroSpeichern(client, cfg, stand.current, a, async () => {
+      const einheiten = a.einheiten ? await a.einheiten() : [];
+      const antwort = await new Promise<Entwurf[] | null>((fertig) => setFrage({ punkte: a.punkte, einheiten, antwort: fertig }));
+      setFrage(null);
+      if (!antwort) throw new Error('Noch nicht gespeichert.');
+      return antwort.map((m) => ({
+        id: mangelIdFuer(a.versuch.id, m.id),
+        title: m.label,
+        description: m.text.trim() || null,
+        severity: m.severity,
+        blocked: m.blocked,
+        einheit: m.einheit || null,
+      }));
+    });
   };
   return { speichern, dialog: frage && <MaengelDialog cfg={cfg} punkte={frage.punkte} einheiten={frage.einheiten} antwort={frage.antwort} /> };
 }

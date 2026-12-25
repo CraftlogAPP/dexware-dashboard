@@ -231,7 +231,7 @@ export function RechnungSeite() {
   const busy = useRef(false);
 
   /** Erstellen ohne Antwort: Vor dem nächsten Versuch wird nachgesehen, ob die Rechnung doch gespeichert ist */
-  const offen = useRef<OffenerVersuch | null>(null);
+  const offenerVersuch = useRef<OffenerVersuch | null>(null);
 
   async function erstellen() {
     if (!api || busy.current) return;
@@ -246,7 +246,7 @@ export function RechnungSeite() {
       await api.objektSpeichern(propertyId, empf, preise, modus).catch(() => {});
       setSchritt(1);
       const entwurf = { property_id: propertyId, leistung_von: von, leistung_bis: bis, empfaenger: empf, positionen, einsatz_ids: vorschlag.einsatzIds, bemerkung };
-      box.r = await einmalErstellen(api, entwurf, daten.summen.brutto_cent, offen);
+      box.r = await einmalErstellen(api, entwurf, daten.summen.brutto_cent, offenerVersuch);
       setSchritt(2);
       return rechnungHtml(box.r.daten, { pruefcode: box.r.pruefcode });
     };

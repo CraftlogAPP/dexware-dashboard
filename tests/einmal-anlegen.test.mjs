@@ -156,6 +156,19 @@ for (const [app, stellen] of Object.entries(APPS)) {
 
 console.log('\n[3] Übrige Apps');
 {
+  const API = await lade('src/winterdex/api.ts');
+  const s = server({ operation: [] });
+  const v = E.neuerVersuch();
+  const eingabe = { property_id: 'p', started_at: '2026-12-25T05:00:00Z', ended_at: null, action: 'cleared', grit_material: null, grit_amount: null, notes: null, performer_name: null };
+  const los = (e) => E.einmalAnlegen(s.sb, 'operation', v, e, (id) => API.addOperation(s.sb, 'o', 'u', { ...e, id }));
+  s.stoerung = ['verloren'];
+  const f = await fehlerVon(() => los(eingabe));
+  check('WinterDex Einsatz: Antwort verloren, die Seite sagt „vielleicht angekommen“', E.vielleichtAngekommen(f, v), f?.message);
+  check('WinterDex Einsatz: zweites Tippen legt nichts doppelt an', (await los(eingabe)) === true && s.tabellen.operation.length === 1);
+  const g = await fehlerVon(() => los({ ...eingabe, action: 'gritted' }));
+  check('WinterDex Einsatz: danach geändert → die Seite sagt es', /erster Versuch/.test(g?.message ?? '') && s.tabellen.operation.length === 1 && s.tabellen.operation[0].action === 'cleared', g?.message);
+}
+{
   const API = await lade('src/kfzdex/api.ts');
   for (const [fn, tabelle, ziel, frist, rest] of [
     ['addUvvInspection', 'uvv_inspection', 'vehicle', 'last_uvv', { vehicle_id: 'x', inspector: 'A', result: 'bestanden', defects: null, checklist: {} }],
@@ -170,6 +183,17 @@ console.log('\n[3] Übrige Apps');
     check(`KfzDex ${fn}: ein Nachweis, und die Frist wird nachgetragen`, hinweis === null && s.tabellen[tabelle].length === 1 && s.tabellen[ziel][0][frist] === '2026-12-25', s.tabellen);
     const f = await fehlerVon(() => API[fn](s.sb, 'o', { ...input, date: '2026-12-24' }, v));
     check(`KfzDex ${fn}: danach geändert → Hinweis statt zweitem Nachweis`, /erster Versuch/.test(f?.message ?? '') && s.tabellen[tabelle].length === 1, f?.message);
+
+    // Antwort verloren und gleich geändert: Die Frist des gespeicherten Nachweises muss trotzdem weiterlaufen
+    const s2 = server({ [tabelle]: [], [ziel]: [{ id: 'x', [frist]: null }] });
+    const v2 = E.neuerVersuch();
+    s2.stoerung = ['verloren'];
+    await fehlerVon(() => API[fn](s2.sb, 'o', input, v2));
+    s2.stoerung = ['weg'];
+    const g1 = await fehlerVon(() => API[fn](s2.sb, 'o', { ...input, date: '2026-12-20' }, v2));
+    check(`KfzDex ${fn}: … scheitert dabei die Frist, sagt die Seite das`, /wurde gespeichert, aber/.test(g1?.message ?? '') && s2.tabellen[ziel][0][frist] === null, g1?.message);
+    const g2 = await fehlerVon(() => API[fn](s2.sb, 'o', { ...input, date: '2026-12-20' }, v2));
+    check(`KfzDex ${fn}: … danach steht die Frist des gespeicherten Nachweises, nicht die der Änderung`, /erster Versuch/.test(g2?.message ?? '') && s2.tabellen[ziel][0][frist] === '2026-12-25' && s2.tabellen[tabelle].length === 1, [g2?.message, s2.tabellen]);
   }
 }
 {

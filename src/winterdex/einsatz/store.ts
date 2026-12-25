@@ -165,8 +165,8 @@ async function kvPutMany(recs: Rec[], statt?: string): Promise<boolean> {
   for (const r of recs) memory.set(r.key, r);
   try {
     await run('readwrite', (s) => {
+      for (const r of recs) s.put(r); // zuerst: Wirft es sofort, bleibt der Entwurf liegen
       if (statt) s.delete(statt);
-      for (const r of recs) s.put(r);
     });
     if (statt) memory.delete(statt);
     // Dauerhaft gesichert → die Kopie im Arbeitsspeicher wird nicht mehr gebraucht (Fotos sind groß)

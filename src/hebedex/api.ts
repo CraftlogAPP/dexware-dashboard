@@ -218,7 +218,7 @@ export async function addInspection(
     inspector_name: input.inspector_name,
     created_at: new Date().toISOString(),
   });
-  if (error && error.code !== '23505') fail('Prüfung konnte nicht gespeichert werden', error);
+  if (error) fail('Prüfung konnte nicht gespeichert werden', error);
 }
 
 /** Prüfung stornieren — bleibt sichtbar, wird nur gekennzeichnet (RPC wie die App). */
@@ -249,11 +249,14 @@ export interface DefectInput {
 
 /** Mangel melden (wie app-seitiges addDefect — ohne Fotos). */
 export async function addDefect(sb: SupabaseClient, orgId: string, userId: string, input: DefectInput): Promise<void> {
-  await addDefects(sb, orgId, userId, [input]);
+  await addDefects(sb, orgId, userId, [input], true);
 }
 
-/** Mehrere auf einmal: Der Server speichert alle oder keinen. */
-export async function addDefects(sb: SupabaseClient, orgId: string, userId: string, inputs: DefectInput[]): Promise<void> {
+/**
+ * Mehrere auf einmal: Der Server speichert alle oder keinen. „Gibt es schon“ (23505) heißt: Der erste Versuch kam an.
+ * `einzeln`: Das klärt einmalAnlegen, denn seither kann etwas geändert worden sein.
+ */
+export async function addDefects(sb: SupabaseClient, orgId: string, userId: string, inputs: DefectInput[], einzeln = false): Promise<void> {
   const { error } = await sb.from('defect').insert(
     inputs.map((input) => ({
       id: input.id ?? crypto.randomUUID(),
@@ -271,7 +274,7 @@ export async function addDefects(sb: SupabaseClient, orgId: string, userId: stri
       created_at: new Date().toISOString(),
     })),
   );
-  if (error && error.code !== '23505') fail('Mangel konnte nicht gespeichert werden', error);
+  if (error && (einzeln || error.code !== '23505')) fail('Mangel konnte nicht gespeichert werden', error);
 }
 
 /** Mangel als behoben markieren (additiv, RPC wie die App). */

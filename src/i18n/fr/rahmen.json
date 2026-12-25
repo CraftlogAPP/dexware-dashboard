@@ -472,7 +472,7 @@
  "rahmen.components.form.ungespeicherteEingabenVerwerfen": "Abandonner les saisies non enregistrées ?",
  "rahmen.components.form.schliessen": "Fermer",
  "rahmen.components.form.speichern": "Enregistrer",
- "rahmen.lib.einmal.vielleichtAngekommen": "Votre saisie est peut-être quand même arrivée. Appuyez simplement une nouvelle fois sur « {{knopf}} », rien ne sera créé en double.",
+ "rahmen.lib.einmal.vielleichtAngekommen": "Votre saisie est peut-être quand même arrivée. Appuyez simplement une nouvelle fois sur « {{knopf}} », rien ne sera créé en double.",
  "rahmen.lib.einmal.nichtNachgesehen": "Impossible de vérifier si la saisie est déjà enregistrée",
  "rahmen.lib.einmal.ersterStandGespeichert": "Votre premier essai est déjà enregistré, mais pas la modification faite ensuite. Veuillez fermer le formulaire et recharger la page.",
  "rahmen.components.form.bitteAusfuellen": "Veuillez remplir « {{label}} ».",

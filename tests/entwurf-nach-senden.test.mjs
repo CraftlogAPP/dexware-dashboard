@@ -29,10 +29,13 @@ globalThis.indexedDB = {
             };
             const im = (r) => ([k]) => k >= r.von && k <= r.bis;
             return {
-              put: (x) => stelle((m) => {
-                if (GERAET.voll) throw new Error('QuotaExceededError');
-                m.set(x.key, structuredClone(x));
-              }),
+              put: (x) => {
+                const kopie = structuredClone(x); // wirft wie der Browser sofort, wenn sich etwas nicht speichern lässt
+                return stelle((m) => {
+                  if (GERAET.voll) throw new Error('QuotaExceededError');
+                  m.set(x.key, kopie);
+                });
+              },
               delete: (k) => stelle((m) => void m.delete(k)),
               get: (k) => stelle((m) => structuredClone(m.get(k))),
               getAll: (r) => stelle((m) => [...m].filter(im(r)).map(([, v]) => structuredClone(v))),

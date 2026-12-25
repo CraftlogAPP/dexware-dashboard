@@ -474,7 +474,7 @@
  "rahmen.components.form.speichern": "Gem",
  "rahmen.lib.einmal.vielleichtAngekommen": "Måske er det alligevel nået frem. Tryk bare på »{{knopf}}« igen, der bliver ikke oprettet noget dobbelt.",
  "rahmen.lib.einmal.nichtNachgesehen": "Det kunne ikke kontrolleres, om indtastningen allerede er gemt",
- "rahmen.lib.einmal.ersterStandGespeichert": "Dit første forsøg er allerede gemt, men din ændring bagefter er ikke. Luk formularen, og genindlæs siden.",
+ "rahmen.lib.einmal.ersterStandGespeichert": "Dit første forsøg er allerede gemt, men ikke din ændring bagefter. Luk formularen, og genindlæs siden.",
  "rahmen.components.form.bitteAusfuellen": "Udfyld »{{label}}«.",
  "rahmen.components.form.abbrechen": "Annuller",
  "rahmen.components.form.speichern2": "Gemmer…",

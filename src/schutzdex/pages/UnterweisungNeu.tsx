@@ -7,7 +7,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useAppAuth } from '../../auth/AppAuthContext';
 import { useOrg } from '../../components/OrgContext';
 import { useUnsavedGuard } from '../../components/ui';
-import { einmalAnlegen, neuerVersuch, schonDa, versuchsFehler } from '../../lib/einmal';
+import { einmalAnlegen, ersterStandGespeichert, neuerVersuch, schonDa, versuchsFehler } from '../../lib/einmal';
 import { istGratisGrenze } from '../../lib/proStand';
 import type { Land } from '../beurteilung';
 import { schutzProStand } from '../pro';
@@ -129,7 +129,10 @@ export function UnterweisungNeu() {
       navigate(liste, { replace: true });
     } catch (e) {
       if (istGratisGrenze(e)) setKeinPro(true);
-      else setFehler(versuchsFehler(e, versuch.current, 'Speichern'));
+      else {
+        const text = versuchsFehler(e, versuch.current, 'Speichern');
+        setFehler(text === ersterStandGespeichert() ? `${text} Kopier dir vorher den geänderten Text.` : text);
+      }
     } finally {
       lock.current = false;
       setBusy('');

@@ -364,7 +364,7 @@ console.log('\n[45b] Einsatz nachtragen: eine Kennung je Formular (Regel 1 zu Fu
   const api = lies('src/winterdex/api.ts');
   // Die Kennung vergibt der gemeinsame Dialog je Öffnen (tests/einmal-anlegen.test.mjs)
   check('Kennung beim Öffnen des Formulars festgelegt, nicht je Klick auf Speichern', /einmalAnlegen\(client, 'operation', versuch, eingabe, \(id\) => addOperation\([^\n]*\{ \.\.\.eingabe, id \}\)\)/.test(op) && !/randomUUID/.test(op));
-  check('addOperation nimmt die feste Kennung, 23505 mit fester Kennung = schon gespeichert', /id: input\.id \?\? crypto\.randomUUID\(\)/.test(api) && /!\(input\.id && error\.code === '23505'\)/.test(api));
+  check('addOperation nimmt die feste Kennung', /id: input\.id \?\? crypto\.randomUUID\(\)/.test(api));
   // Verhalten mit nachgestelltem Server: erster Versuch kommt an (Antwort verloren), zweiter trifft dieselbe Kennung
   const zeilen = new Map();
   const sb = { from: () => ({ insert: async (row) => (zeilen.has(row.id) ? { error: { code: '23505', message: 'duplicate key' } } : (zeilen.set(row.id, row), { error: null })) }) };
@@ -376,15 +376,7 @@ console.log('\n[45b] Einsatz nachtragen: eine Kennung je Formular (Regel 1 zu Fu
   } catch (e) {
     wurf = e;
   }
-  check('zweites Speichern mit derselben Kennung: kein Fehler, nur EIN Einsatz', wurf === null && zeilen.size === 1, String(wurf));
-  let wurf2 = null;
-  try {
-    await API.addOperation(sb, 'o', 'u', { ...eingabe, id: undefined, property_id: 'p2' });
-    await API.addOperation({ from: () => ({ insert: async () => ({ error: { code: '23505', message: 'x' } }) }) }, 'o', 'u', { ...eingabe, id: undefined });
-  } catch (e) {
-    wurf2 = e;
-  }
-  check('ohne feste Kennung bleibt 23505 ein Fehler', wurf2 !== null);
+  check('dieselbe Kennung noch einmal: nur EIN Einsatz, und einmalAnlegen erfährt davon (es vergleicht den Inhalt)', wurf?.code === '23505' && zeilen.size === 1, String(wurf));
 }
 
 console.log(`\n${fail === 0 ? 'ALLES GRÜN' : 'FEHLER'}: ${ok} ok, ${fail} Fehler`);

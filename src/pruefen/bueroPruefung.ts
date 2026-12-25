@@ -1,7 +1,7 @@
 // Prüfung im Büro nachtragen wie in der App (Qualitätsrunde 01.12.2026):
 //   • kein Zeitpunkt in der Zukunft — ein Nachtrag gilt einer erfolgten Prüfung; ein Zukunftsdatum verschöbe die
 //     Fälligkeit (die nächste Frist rechnet ab dem Prüfzeitpunkt)
-//   • Prüfpunkte „Mangel“ werden mit der Prüfung als offene Mängel gespeichert: BueroMaengel.tsx
+//   • Prüfpunkte „Mangel“ werden mit der Prüfung als offene Mängel gespeichert: BueroMaengel.tsx, bueroSpeichern.ts
 // Getestet in tests/pruefen-buero-pruefung.test.mjs.
 
 /** Spielraum für Uhren, die ein paar Minuten vorgehen. */

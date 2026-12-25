@@ -79,8 +79,9 @@ export async function kvPut<T extends KvRec>(rec: T, statt?: string): Promise<bo
   memory.set(rec.key, rec);
   try {
     await run('readwrite', (s) => {
+      const req = s.put(rec); // zuerst: Wirft es sofort, bleibt der Entwurf liegen
       if (statt) s.delete(statt);
-      return s.put(rec);
+      return req;
     });
     if (statt) memory.delete(statt);
     // Dauerhaft gesichert → die Kopie im Arbeitsspeicher wird nicht mehr gebraucht (Fotos sind groß)

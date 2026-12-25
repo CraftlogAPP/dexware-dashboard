@@ -203,7 +203,7 @@ export async function addInspection(
     inspector_name: input.inspector_name,
     created_at: new Date().toISOString(),
   });
-  if (error && error.code !== '23505') fail('Prüfung konnte nicht gespeichert werden', error);
+  if (error) fail('Prüfung konnte nicht gespeichert werden', error);
 }
 
 /** Prüfung stornieren — bleibt sichtbar, wird nur gekennzeichnet (RPC wie die App). */
@@ -234,11 +234,14 @@ export interface DamageInput {
 
 /** Mangel melden (wie app-seitiges addDamage — ohne Fotos). */
 export async function addDamage(sb: SupabaseClient, orgId: string, userId: string, input: DamageInput): Promise<void> {
-  await addDamages(sb, orgId, userId, [input]);
+  await addDamages(sb, orgId, userId, [input], true);
 }
 
-/** Mehrere auf einmal: Der Server speichert alle oder keinen. */
-export async function addDamages(sb: SupabaseClient, orgId: string, userId: string, inputs: DamageInput[]): Promise<void> {
+/**
+ * Mehrere auf einmal: Der Server speichert alle oder keinen. „Gibt es schon“ (23505) heißt: Der erste Versuch kam an.
+ * `einzeln`: Das klärt einmalAnlegen, denn seither kann etwas geändert worden sein.
+ */
+export async function addDamages(sb: SupabaseClient, orgId: string, userId: string, inputs: DamageInput[], einzeln = false): Promise<void> {
   const { error } = await sb.from('damage').insert(
     inputs.map((input) => ({
       id: input.id ?? crypto.randomUUID(),
@@ -256,7 +259,7 @@ export async function addDamages(sb: SupabaseClient, orgId: string, userId: stri
       created_at: new Date().toISOString(),
     })),
   );
-  if (error && error.code !== '23505') fail('Mangel konnte nicht gespeichert werden', error);
+  if (error && (einzeln || error.code !== '23505')) fail('Mangel konnte nicht gespeichert werden', error);
 }
 
 /** Mangel als behoben markieren (additiv, RPC wie die App). */

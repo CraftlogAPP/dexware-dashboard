@@ -52,7 +52,7 @@ function server(invoice) {
       const upsert = b.upsert;
       b.upsert = (o, op) => {
         aktion = 'upsert';
-        gesperrt = t.invoice.some((x) => x.id === o.id && x.status !== 'draft'); // RLS invoice_update: nur Entwürfe
+        gesperrt = t.invoice.some((x) => x.id === o.id && (x.status ?? 'draft') !== 'draft'); // RLS invoice_update: nur Entwürfe
         return upsert(o, op);
       };
       const dann = b.then;

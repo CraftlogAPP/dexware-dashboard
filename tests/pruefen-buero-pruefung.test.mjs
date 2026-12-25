@@ -16,8 +16,7 @@ try { B.pruefeZeitpunkt('2026-12-01T10:03:00.000Z', jetzt); B.pruefeZeitpunkt('2
 check('jetzt (+3 Min Uhrenspielraum) und Vergangenheit → erlaubt', f === null, f?.message);
 
 const dialog = quelle('src/pruefen/BueroMaengel.tsx');
-check('erst einstufen, dann speichern: „Zurück“ speichert nichts', /if \(!antwort\) throw new Error\('Noch nicht gespeichert\.'\);[\s\S]*await a\.pruefung\(v\.id\);/.test(dialog) && dialog.includes('onClick={() => antwort(null)}'));
-check('zweiter Versuch: gleiche Kennungen, die Prüfung nur einmal', dialog.includes('id: mangelIdFuer(v.id, m.id)') && /await a\.pruefung\(v\.id\);\n\s*v\.offene = liste;/.test(dialog) && dialog.includes('if (!v.offene) {'));
+check('„Zurück“ im Fenster bricht ab, feste Kennung je Mangel', dialog.includes("if (!antwort) throw new Error('Noch nicht gespeichert.');") && dialog.includes('onClick={() => antwort(null)}') && dialog.includes('id: mangelIdFuer(a.versuch.id, m.id)'));
 check('Sperre wie beim Melden (bueroMangel.ts)', dialog.includes('sperreBeimMelden(cfg, m.severity, m.blocked, hatEinheit(m), frage)'));
 
 const PRUEFUNG = '3f2a9c10-1b2c-4d3e-8f40-a1b2c3d4e5f6';
@@ -48,10 +47,101 @@ for (const [a, { fk, sperre, add = 'addDefects', tab = 'defect', ort = 'site_id'
     sb.calls.length === 1 && zeilen.length === 2 && zeilen.every((z, i) => z.id === eingabe[i].id && z.inspection_id === PRUEFUNG && z[ort] === 'o1' && z[sperre] === false && z.reported_by === 'u1' && z.org_id === 'org1'), zeilen);
   const mitFehler = (code) => ({ from: () => ({ insert: async () => ({ error: { code, message: code } }) }) });
   let fehler = null;
-  try { await api[add](mitFehler('23505'), 'org1', 'u1', eingabe); await api.addInspection(mitFehler('23505'), 'org1', 'u1', { id: PRUEFUNG, checklist: {} }); } catch (e) { fehler = e; }
-  check(`${a}: „gibt es schon“ (23505) gilt beim zweiten Versuch als gespeichert`, fehler === null, fehler?.message);
+  try { await api[add](mitFehler('23505'), 'org1', 'u1', eingabe); } catch (e) { fehler = e; }
+  check(`${a}: Mängel zur Prüfung, „gibt es schon“ (23505) gilt beim zweiten Versuch als gespeichert`, fehler === null, fehler?.message);
+  const code = async (f) => f().then(() => null, (e) => e.code);
+  check(`${a}: einzelner Mangel und Prüfung geben 23505 weiter, einmalAnlegen vergleicht dann den Inhalt`,
+    (await code(() => api[add.slice(0, -1)](mitFehler('23505'), 'org1', 'u1', eingabe[0]))) === '23505' &&
+    (await code(() => api.addInspection(mitFehler('23505'), 'org1', 'u1', { id: PRUEFUNG, checklist: {} }))) === '23505');
   fehler = null;
   try { await api[add](mitFehler('42501'), 'org1', 'u1', eingabe); } catch (e) { fehler = e; }
   check(`${a}: jede andere Ablehnung wird gemeldet`, fehler !== null);
+}
+
+console.log('\nAblauf über mehrere Versuche (Spielplatz)');
+{
+  const { bueroSpeichern, neuerStand } = await lade('src/pruefen/bueroSpeichern.ts');
+  const { neuerVersuch } = await lade('src/lib/einmal.ts');
+  const { DbFehler } = await lade('src/lib/orgApi.ts');
+  const cfg = (await lade('src/spieldex/vorOrt.ts')).SPIELDEX_VOR_ORT;
+  const PUNKTE = ['schaukel', 'rutsche', 'zaun'];
+  /** Ein geöffnetes Formular. `stoerung` je Senden: 'gut' · 'weg' = kam nicht an · 'verloren' = angekommen, Antwort weg */
+  const formular = () => {
+    const sb = fakeClient({ inspection: [], defect: [] });
+    const versuch = neuerVersuch();
+    const v = neuerStand(versuch.id);
+    const f = { sb, versuch, stoerung: [], gefragt: 0, vorPruefung: null };
+    const senden = async (tabelle, zeilen) => {
+      const was = f.stoerung.shift() ?? 'gut';
+      if (was !== 'weg') {
+        const da = sb.tabellen[tabelle];
+        if (tabelle === 'inspection' && da.some((z) => z.id === zeilen[0].id)) throw new DbFehler('schon da', null, 'duplicate key', '23505');
+        for (const z of zeilen) if (!da.some((x) => x.id === z.id)) da.push(z);
+      }
+      if (was !== 'gut') throw new DbFehler('Keine Verbindung', 'netz', 'Failed to fetch');
+    };
+    f.speichern = (maengel, notiz = '', { zurueck = false } = {}) => {
+      const eingabe = { notiz, ...Object.fromEntries(PUNKTE.map((p) => [p, maengel.includes(p) ? 'defect' : 'ok'])) };
+      return bueroSpeichern(sb, cfg, v, {
+        versuch,
+        eingabe,
+        punkte: maengel.map((id) => ({ id, label: id })),
+        pruefung: async (id) => {
+          await f.vorPruefung?.(id);
+          await senden('inspection', [{ id, notiz }]);
+        },
+        maengel: (inspection_id, liste) => senden('defect', liste.map((m) => ({ id: m.id, inspection_id, title: m.title, notiz }))),
+      }, async () => {
+        f.gefragt++;
+        if (zurueck) throw new Error('Noch nicht gespeichert.');
+        return maengel.map((id) => ({ id: mangelIdFuer(versuch.id, id), title: id, description: null, severity: cfg.defaultSeverity, blocked: false, einheit: null }));
+      }).then(() => null, (e) => e.message);
+    };
+    f.titel = () => sb.tabellen.defect.map((m) => m.title).join();
+    f.pruefungen = () => sb.tabellen.inspection.length;
+    return f;
+  };
+  let f = formular();
+  check('alles gut: Prüfung und Mängel da', (await f.speichern(['schaukel', 'zaun'])) === null && f.pruefungen() === 1 && f.titel() === 'schaukel,zaun', f.sb.tabellen);
+
+  f = formular();
+  check('„Zurück“ beim Einstufen: nichts gespeichert', /Noch nicht gespeichert/.test(await f.speichern(['schaukel'], '', { zurueck: true })) && f.pruefungen() === 0 && f.titel() === '');
+
+  f = formular();
+  f.stoerung = ['gut', 'weg'];
+  check('Mängel scheitern am Netz: Die Seite sagt es', /ist gespeichert, der Mangel noch nicht/.test(await f.speichern(['schaukel'])) && f.pruefungen() === 1 && f.titel() === '');
+  check('… noch einmal, nichts geändert: Mangel da, keine zweite Frage, Erfolg', (await f.speichern(['schaukel'])) === null && f.gefragt === 1 && f.pruefungen() === 1 && f.titel() === 'schaukel');
+
+  f = formular();
+  f.stoerung = ['gut', 'weg'];
+  await f.speichern(['schaukel'], 'alt');
+  const satz = await f.speichern(['schaukel', 'zaun'], 'neu');
+  check('… dazwischen ein weiterer Punkt auf „Mangel“: der alte Mangel ist da, die Seite sagt, dass die Änderung fehlt', /erster Versuch ist schon gespeichert/.test(satz ?? '') && f.titel() === 'schaukel', [satz, f.titel()]);
+  check('… der nachgeholte Mangel trägt die Angaben der gespeicherten Prüfung', f.sb.tabellen.defect[0].notiz === 'alt' && f.sb.tabellen.inspection[0].notiz === 'alt', f.sb.tabellen);
+  check('… auch beim dritten Tippen kein stiller Erfolg und nichts doppelt', /erster Versuch/.test((await f.speichern(['schaukel', 'zaun'], 'neu')) ?? '') && f.titel() === 'schaukel');
+  check('… Änderung zurückgenommen: gespeichert', (await f.speichern(['schaukel'], 'alt')) === null);
+
+  f = formular();
+  f.stoerung = ['gut', 'weg'];
+  await f.speichern(['schaukel']);
+  f.stoerung = ['weg'];
+  check('Mängel scheitern zweimal: weiter „noch nicht“, auch wenn etwas geändert ist', /noch nicht\. Bitte/.test(await f.speichern(['schaukel', 'zaun'])) && f.titel() === '');
+  check('… danach kommt der alte Mangel an, und der Satz zur Änderung', /erster Versuch/.test((await f.speichern(['schaukel', 'zaun'])) ?? '') && f.titel() === 'schaukel');
+
+  f = formular();
+  f.stoerung = ['verloren'];
+  await f.speichern(['schaukel'], 'alt');
+  check('Antwort zur Prüfung verloren, nichts geändert: eine Prüfung, Mangel da', (await f.speichern(['schaukel'], 'alt')) === null && f.pruefungen() === 1 && f.titel() === 'schaukel');
+
+  f = formular();
+  f.stoerung = ['verloren'];
+  await f.speichern(['schaukel'], 'alt');
+  check('… geändert: die Mängel des ersten Stands, dazu der Satz', /erster Versuch/.test((await f.speichern(['zaun'], 'neu')) ?? '') && f.pruefungen() === 1 && f.titel() === 'schaukel' && f.sb.tabellen.defect[0].notiz === 'alt', f.sb.tabellen);
+
+  f = formular();
+  f.stoerung = ['weg'];
+  await f.speichern(['schaukel'], 'alt');
+  f.vorPruefung = (id) => void f.sb.tabellen.inspection.push({ id, notiz: 'alt' }); // der erste kommt erst jetzt an
+  check('der erste Versuch überholt den zweiten: ebenso der erste Stand mit seinen Mängeln', /erster Versuch/.test((await f.speichern(['zaun'], 'neu')) ?? '') && f.pruefungen() === 1 && f.titel() === 'schaukel', f.sb.tabellen);
 }
 ende();

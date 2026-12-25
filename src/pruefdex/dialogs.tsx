@@ -84,7 +84,7 @@ export function DeviceDialog({
       if (!(await deviceGate(client)).allowed) throw new Error(GATE_TEXT.devices);
       await saveDevice(client, orgId, input, undefined, id);
     };
-    await mitGrenzText(
+    await mitGrenzText<unknown>(
       device === 'new'
         ? einmalAnlegen(client, 'device', versuch, input, anlegen, (id) => saveDevice(client, orgId, input, { id }))
         : saveDevice(client, orgId, nurGeaendert(device as unknown as Record<string, unknown>, input), device),

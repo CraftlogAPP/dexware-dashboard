@@ -1,7 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { fail, kontoId, type OrgContextData, VERWALTER_NICHT_BEREIT, verwalterNichtBereit } from '../lib/orgApi';
 import { fetchAllOf } from '../lib/completeQueries';
-import { einmalAnlegen, type Versuch } from '../lib/einmal';
+import { einmalAnlegen, ersterStandGespeichert, type Versuch } from '../lib/einmal';
 import { mitLetzterUvv, UVV_STAND_COLS, type UvvStand } from './due';
 import type {
   Driver,
@@ -285,24 +285,37 @@ export async function addUvvInspection(
   },
   versuch: Versuch,
 ): Promise<string | null> {
-  // War sie nach einer verlorenen Antwort schon da, wird unten trotzdem die Frist nachgetragen (dabei ging ja die Verbindung verloren)
-  await einmalAnlegen(sb, 'uvv_inspection', versuch, input, async (id) => {
+  // Bestandene Prüfung startet die 12-Monats-Frist neu (wie die App).
+  const frist = async (p: typeof input): Promise<string | null> => {
+    if (p.result !== 'bestanden') return null;
+    const { error } = await sb
+      .from('vehicle')
+      .update({ last_uvv: p.date, updated_at: new Date().toISOString() })
+      .eq('id', p.vehicle_id)
+      // Nur vorziehen: eine nachgetragene ältere Erfassung darf ein neueres Datum nicht überschreiben (wie „Vor Ort“).
+      .or(`last_uvv.is.null,last_uvv.lt.${p.date}`);
+    return error ? $t('kd.api.diePruefungWurdeGespeichert', { message: error.message }) : null;
+  };
+  const anlegen = async (id: string) => {
     const { error } = await sb.from('uvv_inspection').insert({ id, org_id: orgId, ...input });
     if (error) fail($t('kd.api.uvvPruefungKonnteNicht'), error);
-  });
-  if (input.result !== 'bestanden') return null;
-  // Bestandene Prüfung startet die 12-Monats-Frist neu (wie die App).
-  const { error: upError } = await sb
-    .from('vehicle')
-    .update({ last_uvv: input.date, updated_at: new Date().toISOString() })
-    .eq('id', input.vehicle_id)
-    // Nur vorziehen: eine nachgetragene ältere Erfassung darf ein neueres Datum nicht überschreiben (wie „Vor Ort“).
-    .or(`last_uvv.is.null,last_uvv.lt.${input.date}`);
-  // Die Prüfung ist zu diesem Zeitpunkt schon gespeichert — ein Throw hielte
-  // den Dialog offen und ein erneutes Speichern legte ein Duplikat an.
-  return upError
-    ? $t('kd.api.diePruefungWurdeGespeichert', { message: upError.message })
-    : null;
+  };
+  // War sie nach einer verlorenen Antwort schon da, fehlt die Frist noch
+  await einmalAnlegen(sb, 'uvv_inspection', versuch, input, anlegen, ersterNachweis(versuch, frist));
+  // Die Prüfung ist zu diesem Zeitpunkt schon gespeichert: kein Fehler, nur ein Hinweis
+  return frist(input);
+}
+
+/**
+ * Der erste Nachweis kam doch an, danach wurde im Formular etwas geändert: Er bleibt, wie er ist. Seine Frist wird nachgetragen,
+ * sonst stünden Fahrzeug oder Fahrer weiter auf „überfällig“. Dann sagt die Seite, dass die Änderung nicht gespeichert ist.
+ */
+function ersterNachweis<T>(versuch: Versuch, frist: (erster: T) => Promise<string | null>): () => Promise<never> {
+  const erster = versuch.gesendet;
+  return async () => {
+    versuch.gesendet = erster;
+    throw new Error((erster ? await frist(JSON.parse(erster) as T) : null) ?? ersterStandGespeichert());
+  };
 }
 
 /** Führerscheinkontrolle erfassen + letzte Kontrolle am Fahrer fortschreiben. */
@@ -312,20 +325,21 @@ export async function addLicenseCheck(
   input: { driver_id: string; date: string; checked_by: string },
   versuch: Versuch,
 ): Promise<string | null> {
-  await einmalAnlegen(sb, 'license_check', versuch, input, async (id) => {
+  const frist = async (k: typeof input): Promise<string | null> => {
+    const { error } = await sb
+      .from('driver')
+      .update({ last_check: k.date, updated_at: new Date().toISOString() })
+      .eq('id', k.driver_id)
+      // Nur vorziehen: eine nachgetragene ältere Erfassung darf ein neueres Datum nicht überschreiben (wie „Vor Ort“).
+      .or(`last_check.is.null,last_check.lt.${k.date}`);
+    return error ? $t('kd.api.dieKontrolleWurdeGespeichert', { message: error.message }) : null;
+  };
+  const anlegen = async (id: string) => {
     const { error } = await sb.from('license_check').insert({ id, org_id: orgId, ...input, photo_uri: null });
     if (error) fail($t('kd.api.fuehrerscheinkontrolleKonnteNich'), error);
-  });
-  const { error: upError } = await sb
-    .from('driver')
-    .update({ last_check: input.date, updated_at: new Date().toISOString() })
-    .eq('id', input.driver_id)
-    // Nur vorziehen: eine nachgetragene ältere Erfassung darf ein neueres Datum nicht überschreiben (wie „Vor Ort“).
-    .or(`last_check.is.null,last_check.lt.${input.date}`);
-  // Kontrolle ist schon gespeichert — Throw hieße Dialog offen + Duplikat bei Retry.
-  return upError
-    ? $t('kd.api.dieKontrolleWurdeGespeichert', { message: upError.message })
-    : null;
+  };
+  await einmalAnlegen(sb, 'license_check', versuch, input, anlegen, ersterNachweis(versuch, frist));
+  return frist(input);
 }
 
 export async function fetchLicenseChecks(

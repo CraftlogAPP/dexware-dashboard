@@ -1,7 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { signPhotos } from '../lib/photos';
 import { fetchAllOf, fetchLatestWindow } from '../lib/completeQueries';
-import { readableDbError } from '../lib/orgApi';
+import { fail } from '../lib/orgApi';
 import { ausfuehrungNotiz, type Ausfuehrung, type DutyTimes, type Operation, type OperationWithPhotos, type Property } from './types';
 import { aktivNachTour } from './tour';
 import { $t } from '../i18n/index.ts';
@@ -78,11 +78,6 @@ export async function columnExists(sb: SupabaseClient, table: string, column: st
   if (!error) return true;
   if (error.code === '42703' || error.code === 'PGRST204' || /does not exist|could not find/i.test(error.message)) return false;
   return null;
-}
-
-// Verständlich auf Deutsch (z. B. „dafür fehlt dir die Berechtigung“ statt „row-level security policy“)
-function fail(msg: string, error: { message: string; code?: string } | null): never {
-  throw new Error(`${msg}${error ? `: ${readableDbError(error)}` : ''}`);
 }
 
 /** Einzelnes Objekt per Primärschlüssel — statt alle zu laden und zu filtern. */
@@ -340,8 +335,7 @@ export async function addOperation(
     created_at: new Date().toISOString(),
     ausfuehrung: input.ausfuehrung ?? null,
   });
-  // 23505 mit fester Kennung = der erste Versuch ist schon angekommen (nur die Antwort ging verloren) → gespeichert
-  if (error && !(input.id && error.code === '23505')) fail($t('wd.api.einsatzKonnteNichtGespeichert'), error);
+  if (error) fail($t('wd.api.einsatzKonnteNichtGespeichert'), error);
 }
 
 /** Einsatz stornieren — bleibt sichtbar, wird nur gekennzeichnet (RPC wie die App). */
