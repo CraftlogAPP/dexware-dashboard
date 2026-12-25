@@ -14,8 +14,9 @@ import { periodLabel, runSheets, exportZone } from '../exportLists';
 import { ladeWetterMitFrist, wetterFuerBericht } from '../wetterBeleg';
 import { fmtDateTime, parseLocalDate, toInputDate } from '../../lib/format';
 import { CoverageBadge } from '../RouteSketch';
-import { fetchRecentRuns, fetchRoutes, fetchRunAbschnitte, fetchRuns, fetchTourLaeufe, fmtDistance, mitStrassenliste, RUNS_LIST_LIMIT, fmtPct, localDay, ROUTES_MISSING, type Route, type RunMeta } from '../routes';
-import { laufText, nachweisZahlen, strassenWort } from '../strassenTour';
+import { fetchRecentRuns, fetchRoutes, fetchRuns, fetchTourLaeufe, fmtDistance, mitHeutigenStrassen, RUNS_LIST_LIMIT, fmtPct, localDay, ROUTES_MISSING, type Route, type RunMeta } from '../routes';
+import { laufText, strassenWort, tourenFehlenText, tourenHeute, tourHeuteGefahrenText } from '../strassenTour';
+import { StrassenHinweis, useHeute } from '../StrassenHinweis';
 import { betriebsZone } from '../nachweisZeit';
 import { $t, $tj } from '../../i18n/index.ts';
 import '../../i18n/de/wd-pages.ts';
@@ -39,8 +40,7 @@ export function Routes() {
     const recent = await fetchRecentRuns(client, routes.map((r) => r.id));
     // Straßenliste nur der heutigen Tour-Fahrten (für „heute g/n“) — klein, auch beim 30-s-Nachladen
     const heute = localDay(new Date());
-    const heuteIds = recent.filter((r) => !r.canceled && r.route_id && localDay(r.started_at) === heute).map((r) => r.id);
-    return { routes, recent: mitStrassenliste(recent, await fetchRunAbschnitte(client, heuteIds).catch(() => new Map())) };
+    return { routes, recent: await mitHeutigenStrassen(client, recent, (r) => localDay(r.started_at) === heute) };
   }, [client]);
 
   const runsState = useAsync<RunMeta[]>(
@@ -59,6 +59,7 @@ export function Routes() {
   const laeufe = useAsync(() => fetchTourLaeufe(client, org?.org?.id), [client, org?.org?.id]);
   // Live: neue Fahrten erscheinen ohne Neuladen (alle 30 s + beim Zurückwechseln in den Tab).
   useLiveRefresh([base.refresh, runsState.refresh, laeufe.refresh]);
+  useHeute();
   const tz = betriebsZone(org?.org);
   /** Excel-Liste der Fahrten im Filter — vollständig (auch über 500), Summen je Strecke, Stornos getrennt. */
   async function exportExcel(routes: Route[]) {
@@ -109,10 +110,9 @@ export function Routes() {
           const lastByRoute = new Map<string, RunMeta>();
           for (const r of valid) if (r.route_id && !lastByRoute.has(r.route_id)) lastByRoute.set(r.route_id, r);
           const active = routes.filter((r) => r.active);
-          const doneToday = active.filter((r) => {
-            const last = lastByRoute.get(r.id);
-            return last && localDay(last.started_at) === today;
-          });
+          const heute = tourenHeute(routes, recent, (iso) => localDay(iso) === today);
+          const doneToday = active.filter((r) => heute.has(r.id));
+          const teilHeute = active.filter((r) => heute.get(r.id)?.art === 'teil').length;
           const week = valid.filter((r) => Date.now() - Date.parse(r.started_at) <= 7 * 864e5);
           const withCov = week.filter((r) => r.coverage_pct != null);
           const avgCov = withCov.length ? withCov.reduce((a, r) => a + (r.coverage_pct ?? 0), 0) / withCov.length : null;
@@ -150,7 +150,7 @@ export function Routes() {
                   <div className="kpi-value">
                     {doneToday.length} / {active.length}
                   </div>
-                  <div className="kpi-sub">{$t('wd.pages.Routes.aktiveStrassenTouren')}</div>
+                  <div className="kpi-sub">{teilHeute ? tourenFehlenText(teilHeute) : $t('wd.pages.Routes.aktiveStrassenTouren')}</div>
                 </div>
                 <div className="kpi">
                   <div className="kpi-label">{$t('wd.pages.Routes.fahrten7Tage')}</div>
@@ -178,6 +178,7 @@ export function Routes() {
                   </Link>
                 )}
               </div>
+              {active.some((r) => heute.get(r.id)?.art === 'unbekannt') && <StrassenHinweis onNeu={base.refresh} />}
               {routes.length === 0 ? (
                 <div className="card empty">
                   {$tj('wd.pages.Routes.nochKeineStrassenTouren', { w: ' ' })}
@@ -204,10 +205,8 @@ export function Routes() {
                     <tbody>
                       {routes.map((r) => {
                         const last = lastByRoute.get(r.id);
-                        const done = last && localDay(last.started_at) === today;
-                        // Tour: Straßen der heutigen Fahrt (g/n) — nicht alle gefahren → gelb statt grün
-                        const zahl = done ? nachweisZahlen(last.abschnitte) : null;
-                        const teil = !!zahl && zahl.gefahren < zahl.gesamt;
+                        // Tour: Straßen der heutigen Fahrt (g/n) — nicht alle gefahren → gelb, Liste nicht geladen → grau, nur sonst grün
+                        const stand = heute.get(r.id);
                         const strassen = r.abschnitte?.length ?? 0;
                         return (
                           <tr key={r.id}>
@@ -221,11 +220,13 @@ export function Routes() {
                             <td>
                               {!r.active ? (
                                 <span className="badge">{$t('wd.pages.Routes.pausiert')}</span>
-                              ) : done && teil ? (
+                              ) : stand?.art === 'teil' ? (
                                 <span className="badge amber">
-                                  {$tj('wd.pages.Routes.von', { gefahren: zahl!.gefahren, strassenWort: strassenWort(zahl!.gesamt) })}
+                                  {$tj('wd.pages.Routes.von', { gefahren: stand.g, strassenWort: strassenWort(stand.n) })}
                                 </span>
-                              ) : done ? (
+                              ) : stand?.art === 'unbekannt' ? (
+                                <span className="badge">{tourHeuteGefahrenText()}</span>
+                              ) : stand ? (
                                 <span className="badge green">{$t('wd.pages.Routes.gefahren')}</span>
                               ) : (
                                 <span className="badge amber">{$t('wd.pages.Routes.offen')}</span>

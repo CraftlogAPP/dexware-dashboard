@@ -438,6 +438,7 @@
     "wd.standortWetterDaten.glaetteUnbekannt",
     "wd.standortWetterDaten.glaetteUnwahrscheinlich",
     "wd.strassenTour.strassen",
+    "wd.strassenTour.tourenFehlenStrassen",
     "wd.streckeLoeschen.fahrten",
     "wd.streumenge.einsaetze",
     "wd.streumenge.mengeInEinsaetzen",
@@ -446,6 +447,11 @@
     "wd.aussendienst.ObjektListe.dortMehr"
   ],
   "neu": [
+    {
+      "datei": "src/winterdex/StrassenHinweis.tsx",
+      "grund": "Hinweis „Straßen gerade nicht geladen“ mit „Erneut versuchen“ bei Straßen-Touren",
+      "pruefung": "tests/tour-haken.test.mjs"
+    },
     {
       "datei": "src/components/LadeHinweis.tsx",
       "grund": "Hinweis „ließ sich gerade nicht laden“ mit „Erneut versuchen“ über einer Liste (SchutzDex, PrüfDex)",

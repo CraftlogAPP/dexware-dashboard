@@ -10,7 +10,8 @@ import { LoadGuard, useAsync, useLiveRefresh } from '../../components/ui';
 import { Modal } from '../../components/form';
 import { fmtDateTime, fmtTime } from '../../lib/format';
 import { fmtDistance, RoutesMissingError, type LatLng, type Route, type RunMeta } from '../routes';
-import { strassenWort } from '../strassenTour';
+import { heuteTeilText, strassenWort, tourenFehlenText, tourenHeute, tourHeuteGefahrenText } from '../strassenTour';
+import { StrassenHinweis, useHeute } from '../StrassenHinweis';
 import type { Property } from '../types';
 import { isToday } from '../einsatz/amount';
 import { isNetworkError } from '../einsatz/backend';
@@ -76,6 +77,7 @@ export function Strecken() {
     }
   }, [be]);
   useLiveRefresh([state.refresh]);
+  useHeute();
   // Nach „Strecke wählen“ (Gratis nach Ablauf von Pro) sind Strecken stillgelegt → Liste auffrischen
   useEffect(() => aufGratisAenderung(state.refresh), [state.refresh]);
   // wartende Einsätze und Fahrten im Hintergrund nachsenden; „Jetzt senden“ versucht auch abgelehnte sofort
@@ -219,28 +221,37 @@ export function Strecken() {
             );
           }
           const today = runs.filter((r) => !r.canceled && isToday(r.started_at));
-          const doneAt = new Map<string, string>();
-          for (const r of today) if (r.route_id && !doneAt.has(r.route_id)) doneAt.set(r.route_id, r.started_at);
-          for (const p of pending) if (p.row.route_id && isToday(p.row.started_at)) doneAt.set(p.row.route_id, p.row.started_at);
+          // auch Fahrten, die noch auf diesem Gerät warten; ohne Straßenliste ist offen, ob alle Straßen gefahren sind
+          const wartend = pending.map(({ row }) => ({ ...row, strassenFehlen: row.abschnitte?.length ? undefined : (true as const) }));
+          const heute = tourenHeute(routes, [...wartend, ...runs], isToday);
+          // offene zuerst, dann erst zum Teil gefahrene (oder Straßen nicht geladen), fertige zuletzt
+          const rang = (r: Route) => {
+            const s = heute.get(r.id);
+            return !s ? 0 : s.art === 'alle' ? 2 : 1;
+          };
+          const offeneZuerst = (a: Route, b: Route) => rang(a) - rang(b) || a.name.localeCompare(b.name, $gebiet('de'));
           const freeToday = today.filter((r) => !r.route_id && !r.route_name).length;
           const act = routes.filter((r) => r.active);
           const paused = routes.filter((r) => !r.active);
           const q = query.trim().toLowerCase();
           const shown = act
             .filter((r) => !q || `${r.name} ${r.notes ?? ''}`.toLowerCase().includes(q))
-            .sort((a, b) => Number(doneAt.has(a.id)) - Number(doneAt.has(b.id)) || a.name.localeCompare(b.name, $gebiet('de')));
-          const doneCount = act.filter((r) => doneAt.has(r.id)).length;
+            .sort(offeneZuerst);
+          const doneCount = act.filter((r) => heute.has(r.id)).length;
+          const teilCount = act.filter((r) => heute.get(r.id)?.art === 'teil').length;
+          // „Alle gefahren“ nur, wenn von jeder Tour alle Straßen gefahren sind
+          const alleFertig = act.every((r) => heute.get(r.id)?.art === 'alle');
           // Auswahl hinter „Tour starten“ (wie der Start-Dialog der App): offene Straßen-Touren zuerst, dann neue, Freie Fahrt
           const startWahl: StartWahl[] = [
             ...[...act]
-              .sort((a, b) => Number(doneAt.has(a.id)) - Number(doneAt.has(b.id)) || a.name.localeCompare(b.name, $gebiet('de')))
+              .sort(offeneZuerst)
               .map((r): StartWahl => {
-                const at = doneAt.get(r.id);
+                const s = heute.get(r.id);
                 return {
                   key: r.id,
                   art: 'strassen',
                   titel: r.name,
-                  satz: $t('wd.aussendienst.Strecken.strassenTour', { tourArt: tourArt(r), w: at ? $t('wd.aussendienst.Strecken.heuteSchonGefahrenUhr', { fmtTime: fmtTime(at) }) : '' }),
+                  satz: $t('wd.aussendienst.Strecken.strassenTour', { tourArt: tourArt(r), w: !s ? '' : s.art === 'teil' ? ` · ${heuteTeilText(s)}` : $t('wd.aussendienst.Strecken.heuteSchonGefahrenUhr', { fmtTime: fmtTime(s.at) }) }),
                   los: () => navigate(`${list}/${r.id}/fahren`),
                 };
               }),
@@ -406,18 +417,20 @@ export function Strecken() {
               )}
 
               <h2 className="fa-titel">{$t('wd.aussendienst.Strecken.meineStrassenTouren')}</h2>
+              {act.some((r) => heute.get(r.id)?.art === 'unbekannt') && <StrassenHinweis onNeu={state.refresh} />}
               {act.length > 0 ? (
                 <div className="card fa-fortschritt">
                   <div>
-                    <span>{doneCount === act.length ? $t('wd.aussendienst.Strecken.alleStrassenTourenGefahren') : $t('wd.aussendienst.Strecken.heuteGefahren')}</span>
+                    <span>{alleFertig ? $t('wd.aussendienst.Strecken.alleStrassenTourenGefahren') : $t('wd.aussendienst.Strecken.heuteGefahren')}</span>
                     <b>
-                      {doneCount === act.length ? <Check className="i" aria-hidden /> : null}
+                      {alleFertig ? <Check className="i" aria-hidden /> : null}
                       {doneCount} <small>{$t('wd.aussendienst.Strecken.von')}{act.length}</small>
                     </b>
                   </div>
                   <div className="fa-balken" role="progressbar" aria-valuemin={0} aria-valuemax={act.length} aria-valuenow={doneCount} aria-label={$t('wd.aussendienst.Strecken.heuteGefahreneStrassenTouren')}>
                     <i style={{ width: `${pct}%` }} />
                   </div>
+                  {teilCount > 0 && <p className="small" style={{ margin: '8px 0 0' }}>{tourenFehlenText(teilCount)}</p>}
                 </div>
               ) : (
                 <div className="card empty">
@@ -435,7 +448,7 @@ export function Strecken() {
               )}
               <ul className="fa-liste">
                 {shown.map((r) => {
-                  const at = doneAt.get(r.id);
+                  const s = heute.get(r.id);
                   return (
                     <li key={r.id} className="card fa-tour">
                       <Link to={`${list}/${r.id}`} className="fa-tour-kopf">
@@ -448,7 +461,11 @@ export function Strecken() {
                             {tourArt(r)} · {fmtDistance(r.length_m)}
                           </span>
                         </span>
-                        {at ? (
+                        {s?.art === 'teil' ? (
+                          <span className="badge amber">{heuteTeilText(s)}</span>
+                        ) : s?.art === 'unbekannt' ? (
+                          <span className="badge">{tourHeuteGefahrenText()}</span>
+                        ) : s ? (
                           <span className="badge green">
                             <Check className="i" aria-hidden />{$t('wd.aussendienst.Strecken.heute2')}
                           </span>
@@ -456,8 +473,10 @@ export function Strecken() {
                           <span className="badge">{$t('wd.aussendienst.Strecken.heuteOffen')}</span>
                         )}
                       </Link>
-                      <p className="muted small fa-status">{at ? $t('wd.aussendienst.Strecken.heuteGefahrenUmUhr', { fmtTime: fmtTime(at) }) : $t('wd.aussendienst.Strecken.heuteNochNichtGefahren')}</p>
-                      {!at && !active && (
+                      <p className="muted small fa-status">
+                        {s ? $t('wd.aussendienst.Strecken.heuteGefahrenUmUhr', { fmtTime: fmtTime(s.at) }) : $t('wd.aussendienst.Strecken.heuteNochNichtGefahren')}
+                      </p>
+                      {!s && !active && (
                         <Link to={`${list}/${r.id}/fahren`} className="btn ez-big fa-los">
                           <Play className="i" aria-hidden />{$t('wd.aussendienst.Strecken.jetztFahren')}
                         </Link>

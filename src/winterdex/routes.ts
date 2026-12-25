@@ -72,6 +72,8 @@ export interface RunMeta {
   zustand?: string | null;
   /** Tour-Nachweis: Straßenliste (NACHTRAG-TOUREN-2026-12-12, vom Server gerechnet) — fehlt/null = alte Fahrt */
   abschnitte?: TourEintrag[] | null;
+  /** true = die Straßenliste ließ sich nicht laden: Ob alle Straßen gefahren sind, ist offen (heuteStand) */
+  strassenFehlen?: true;
 }
 
 export interface Run extends RunMeta {
@@ -220,6 +222,38 @@ export async function fetchRunAbschnitte(sb: SupabaseClient, ids: readonly strin
 /** Fahrten mit ihrer Straßenliste ergänzen (Fahrten ohne bleiben unverändert) */
 export const mitStrassenliste = <T extends RunMeta>(runs: readonly T[], m: ReadonlyMap<string, TourEintrag[]>): T[] =>
   runs.map((r) => (m.has(r.id) ? { ...r, abschnitte: m.get(r.id)! } : r));
+
+/** Schon geladene Straßenlisten (null = Fahrt ohne Liste): Eine gespeicherte Fahrt ändert sich nicht mehr, nur ein Storno kommt dazu. */
+const strassenlisten = new Map<string, TourEintrag[] | null>();
+const STRASSEN_FRIST_MS = 6000;
+
+/**
+ * Heutige Tour-Fahrten mit ihrer Straßenliste, für „Heute 3/7“. Wirft nie: Lässt sich eine Liste nicht laden, trägt die Fahrt
+ * strassenFehlen, damit nirgends ein Haken steht, den niemand geprüft hat. `heute` wählt die Fahrten aus.
+ */
+export async function mitHeutigenStrassen<T extends RunMeta>(sb: SupabaseClient, runs: readonly T[], heute: (r: T) => boolean): Promise<T[]> {
+  const gemeint = (r: T) => !r.canceled && !!r.route_id && heute(r);
+  const heuteIds = runs.filter((r) => gemeint(r) && !strassenlisten.has(r.id)).map((r) => r.id);
+  if (heuteIds.length) {
+    let uhr: ReturnType<typeof setTimeout> | undefined;
+    try {
+      // Schwaches Netz: Die Liste der Touren wartet nicht länger auf die Straßen
+      const frist = new Promise<never>((_, nein) => (uhr = setTimeout(() => nein(new Error('Frist')), STRASSEN_FRIST_MS)));
+      // Kommt die Antwort erst nach der Frist, ist sie trotzdem gemerkt: Beim nächsten Nachladen stimmt es dann
+      const geholt = fetchRunAbschnitte(sb, heuteIds).then((m) => {
+        for (const id of heuteIds) strassenlisten.set(id, m.get(id) ?? null);
+      });
+      await Promise.race([geholt, frist]);
+    } catch {
+      // nicht geladen: strassenFehlen, die nächste Abfrage versucht es wieder
+    } finally {
+      clearTimeout(uhr);
+    }
+  }
+  return runs.map((r) =>
+    !gemeint(r) ? r : strassenlisten.has(r.id) ? { ...r, abschnitte: strassenlisten.get(r.id) } : { ...r, strassenFehlen: true as const },
+  );
+}
 
 /**
  * Fahrten der letzten 7 Tage vollständig + je Strecke ohne Fahrt darin die jüngste ältere

@@ -93,6 +93,20 @@ function createBackend(netz: () => Netz, log: (line: string) => void): EinsatzBa
     },
   ];
   const runs: RunMeta[] = [];
+  // ?gefahren=teil | alle | unbekannt: Die Straßen-Tour ist heute schon gefahren (Haken nur, wenn alle Straßen gefahren sind)
+  const gefahren = new URLSearchParams(window.location.search).get('gefahren');
+  if (gefahren) {
+    const tour = routes[1];
+    const am = new Date().toISOString();
+    runs.push({
+      id: 'demo-tour-heute', route_id: tour.id, route_name: tour.name, started_at: am, ended_at: am, gaps: [], gps_mocked: false, action: 'cleared_gritted', grit_material: null,
+      grit_amount: null, weather: null, notes: null, performer_name: 'M. Berger', canceled: false, cancel_reason: null, canceled_at: null, created_at: am, received_at: am,
+      track_length_m: 930, coverage_pct: gefahren === 'teil' ? 34 : 99, missed_m: null, entry_hash: null,
+      ...(gefahren === 'unbekannt'
+        ? { strassenFehlen: true as const }
+        : { abschnitte: tour.abschnitte!.map((a, i) => ({ art: 'strasse' as const, nr: i + 1, name: a.name, status: gefahren === 'alle' || !i ? ('gefahren' as const) : ('offen' as const), pct: gefahren === 'alle' || !i ? 99 : 0, befahrungen: 1 })) }),
+    });
+  }
   const pro = () => new URLSearchParams(window.location.search).get('pro') !== '0' && sessionStorage.getItem('wd-demo-pro') !== '0';
   const gate = async () => {
     await sleep(350);

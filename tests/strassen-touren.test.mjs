@@ -154,10 +154,11 @@ console.log('\n[6] Quelltext');
   // Datenverkehr: Straßenlisten nie in den Listen, die alle 30 s neu laden — nur heutige Fahrten bzw. beim Fahrtenbuch-PDF
   const listen = r.slice(r.indexOf('export async function fetchRuns'), r.indexOf('export async function fetchRun('));
   check('Listen (fetchRuns/fetchRecentRuns) laden keine Straßenlisten', !/abschnitte'/.test(listen.replace(/export async function fetchRunAbschnitte[\s\S]*?\n}\n/, '')), listen.length);
-  check('Straßenlisten nur gezielt: heute (Strecken-Seite) und beim Fahrtenbuch-PDF', /fetchRunAbschnitte\(client, heuteIds\)/.test(lies('src/winterdex/pages/Routes.tsx')) &&
+  check('Straßenlisten nur gezielt: heute (Strecken-Seite) und beim Fahrtenbuch-PDF', /mitHeutigenStrassen\(client, recent, \(r\) => localDay\(r\.started_at\) === heute\)/.test(lies('src/winterdex/pages/Routes.tsx')) &&
+    /fetchRunAbschnitte\(sb, heuteIds\)/.test(r) &&
     /fetchRunAbschnitte\(client, runs\.map/.test(lies('src/winterdex/pages/RouteDetail.tsx')));
   const rs = lies('src/winterdex/pages/Routes.tsx');
-  check('Strecken-Seite: „Läuft gerade“ + Tour mit Straßenzahl + heute g/n', /Läuft gerade/.test(rs) && /laufText\(l, tz\)/.test(rs) && /Tour · \$\{strassenWort\(strassen\)\}/.test(rs) && /zahl!\.gefahren/.test(rs));
+  check('Strecken-Seite: „Läuft gerade“ + Tour mit Straßenzahl + heute g/n', /Läuft gerade/.test(rs) && /laufText\(l, tz\)/.test(rs) && /Tour · \$\{strassenWort\(strassen\)\}/.test(rs) && /\bstand\.g\b/.test(rs));
   const rd = lies('src/winterdex/pages/RunDetail.tsx');
   check('Fahrt-Seite: Straßenliste mit Anfahrt grau', /nachweisZeilen\(run\.abschnitte\)/.test(rd) && /Straßen der Tour/.test(rd) && /z\.grau/.test(rd));
   check('Tour-Seite: Straßen in Reihenfolge', /Straßen der Tour/.test(lies('src/winterdex/pages/RouteDetail.tsx')));

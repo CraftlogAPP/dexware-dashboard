@@ -9,7 +9,8 @@ import { fmtDateTime } from '../../lib/format';
 import { FahrtAnsicht } from '../FahrtAnsicht';
 import { useStrassenNachladen } from '../strassenNachladen';
 import { fmtDistance, fmtPct, type Route } from '../routes';
-import { strassenWort } from '../strassenTour';
+import { heuteTeilText, strassenWort, tourenHeute, tourHeuteGefahrenText } from '../strassenTour';
+import { StrassenHinweis, useHeute } from '../StrassenHinweis';
 import { ACTION_LABELS } from '../types';
 import { isToday } from '../einsatz/amount';
 import { isNetworkError } from '../einsatz/backend';
@@ -33,6 +34,7 @@ export function StreckeDetail() {
     const [route, runs] = await Promise.all([be.getRoute(id), be.listRouteRuns(id, 20)]);
     return { route, runs };
   }, [be, id]);
+  useHeute();
   // Letzte gültige Fahrt mit Spur, Uhrzeiten und Straßenverlauf über der Vorlage (wie Dashboard-Strecke/Fahrt-Detail).
   // Scheitert das Laden (kein Netz), bleibt einfach die Vorlage stehen.
   const lastId = state.data?.runs.find((r) => !r.canceled)?.id ?? null;
@@ -115,8 +117,7 @@ export function StreckeDetail() {
       <LoadGuard state={state}>
         {({ route, runs }) => {
           if (!route) return <div className="error-box">{$t('wd.aussendienst.StreckeDetail.dieseStrassenTourGibt')}</div>;
-          const valid = runs.filter((r) => !r.canceled);
-          const today = valid.find((r) => isToday(r.started_at));
+          const stand = tourenHeute([route], runs, isToday).get(route.id);
           // Straßen-Tour (Straßen als Abschnitte der Linie, App 12/2026): fahren wie in der App, Linie neu nur in der App
           const tour = (route.abschnitte?.length ?? 0) > 0;
           return (
@@ -128,7 +129,11 @@ export function StreckeDetail() {
                 {route.source === 'objects' ? $t('wd.aussendienst.StreckeDetail.ausObjektenLuftlinie') : ''}
                 {!route.active ? $t('wd.aussendienst.StreckeDetail.pausiert') : ''}{' '}
                 {route.active &&
-                  (today ? (
+                  (stand?.art === 'teil' ? (
+                    <span className="badge amber">{heuteTeilText(stand)}</span>
+                  ) : stand?.art === 'unbekannt' ? (
+                    <span className="badge">{tourHeuteGefahrenText()}</span>
+                  ) : stand ? (
                     <span className="badge green">
                       <Check className="i" aria-hidden />{$t('wd.aussendienst.StreckeDetail.heuteGefahren')}
                     </span>
@@ -136,6 +141,7 @@ export function StreckeDetail() {
                     <span className="badge">{$t('wd.aussendienst.StreckeDetail.heuteOffen')}</span>
                   ))}
               </p>
+              {route.active && stand?.art === 'unbekannt' && <StrassenHinweis onNeu={state.refresh} />}
               {route.notes && <p>{route.notes}</p>}
 
               {/* echte Karte der Vorlage + letzte Fahrt mit Uhrzeiten und Straßenverlauf (Skizze als Rückfall ohne Netz) */}

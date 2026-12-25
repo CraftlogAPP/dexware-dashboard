@@ -26,6 +26,8 @@ import { useListenStand } from './ObjektListeStand';
 import { listenLage, type ListenInfo } from './objektListeLage';
 import type { Property } from '../types';
 import type { Route, RunMeta } from '../routes';
+import { heuteTeilText, tourenHeute, tourHeuteGefahrenText, type TourStand } from '../strassenTour';
+import { StrassenHinweis, useHeute } from '../StrassenHinweis';
 import { glatteLinie } from '../fahrtZeit';
 import {
   LAND_BOX,
@@ -59,10 +61,13 @@ interface MapRoh {
   properties: Property[];
   todayOps: Awaited<ReturnType<typeof loadEinsatzData>>['todayOps'];
   routes: Route[];
-  drivenRouteIds: Set<string>;
+  /** null = Fahrten nicht geladen */
+  runs: RunMeta[] | null;
   offline: boolean;
 }
 interface MapData extends MapRoh {
+  /** heute gefahrene Straßen-Touren mit ihrem Stand; null = Fahrten nicht geladen, dann weiß die Karte es nicht */
+  touren: Map<string, TourStand> | null;
   info: Map<string, ListenInfo>;
   /** weder „erledigt“ noch „offen“ behaupten (ohne Netz, Team-Stand nicht geladen) */
   unbekannt: boolean;
@@ -84,19 +89,18 @@ export default function Karte() {
     const d = await loadEinsatzData(be, userId, orgId);
     // Strecken sind Zugabe: fehlen sie (alte Datenbank, Funkloch), zeigt die Karte trotzdem die Objekte.
     let routes: Route[] = [];
-    let runs: RunMeta[] = [];
+    let runs: RunMeta[] | null = null;
     if (!d.offline) {
       try {
         const list = (await be.listRoutes()).filter((r) => r.active);
         const full = await Promise.all(list.map((r) => be.getRoute(r.id).catch(() => null)));
         routes = full.filter((r): r is Route => !!r && Array.isArray(r.path) && r.path.length > 1);
-        runs = await be.listTodayRuns().catch(() => []);
+        runs = await be.listTodayRuns().catch(() => null);
       } catch {
         routes = [];
       }
     }
-    const drivenRouteIds = new Set(runs.filter((r) => !r.canceled && r.route_id && isToday(r.started_at)).map((r) => r.route_id!));
-    return { properties: d.properties.filter((p) => p.active), todayOps: d.todayOps, routes, drivenRouteIds, offline: d.offline };
+    return { properties: d.properties.filter((p) => p.active), todayOps: d.todayOps, routes, runs, offline: d.offline };
   }, [be, userId, orgId]);
   // neue Objekte, heute Erledigtes: still auffrischen (die Karte bleibt stehen, neue Objekte werden eingepasst).
   // Alle 2 Minuten bzw. beim Zurückkehren in den Tab — jede Strecke ist eine eigene Anfrage.
@@ -106,17 +110,20 @@ export default function Karte() {
     <>
       <h1>{$t('wd.aussendienst.Karte.karte')}</h1>
       {/* erst mit dem Team-Stand zeigen, sonst stünden Objekte kurz falsch da (wie die App) */}
-      <LoadGuard state={{ ...state, loading: state.loading || liste.laedt }}>{(d) => <MapView roh={d} liste={liste} userId={userId} base={base} />}</LoadGuard>
+      <LoadGuard state={{ ...state, loading: state.loading || liste.laedt }}>{(d) => <MapView roh={d} liste={liste} userId={userId} base={base} onNeu={state.refresh} />}</LoadGuard>
     </>
   );
 }
 
-function MapView({ roh, liste, userId, base }: { roh: MapRoh; liste: TeamStandLage; userId: string; base: string }) {
+function MapView({ roh, liste, userId, base, onNeu }: { roh: MapRoh; liste: TeamStandLage; userId: string; base: string; onNeu: () => void }) {
   const { stand, unbekannt, altSeit } = liste;
+  const heute = useHeute();
   const data = useMemo<MapData>(() => {
     const lage = listenLage(roh.properties, roh.offline ? null : stand, unbekannt ? [] : roh.todayOps, [], userId, false, new Date(), altSeit !== null);
-    return { ...roh, info: lage.info, unbekannt: roh.offline || unbekannt };
-  }, [roh, stand, unbekannt, altSeit, userId]);
+    const touren = roh.runs && tourenHeute(roh.routes, roh.runs, isToday);
+    return { ...roh, touren, info: lage.info, unbekannt: roh.offline || unbekannt };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [roh, stand, unbekannt, altSeit, userId, heute]);
   const el = useRef<HTMLDivElement>(null);
   const map = useRef<L.Map | null>(null);
   const layer = useRef<L.LayerGroup | null>(null);
@@ -256,9 +263,12 @@ function MapView({ roh, liste, userId, base }: { roh: MapRoh; liste: TeamStandLa
     for (const r of data.routes) {
       // glatt mit runden Ecken wie Fahrt-Karte und PDF (seit 07.12.2026 — nur Zeichnung)
       const pts = glatteLinie(r.path ?? []).map(([lat, lng]) => [lat, lng] as L.LatLngTuple);
-      const done = data.drivenRouteIds.has(r.id);
+      // grün nur, wenn alle Straßen gefahren sind; grau, wenn es nicht bekannt ist (gehört dann zu „offen“, wie in der App)
+      const stand = data.touren?.get(r.id);
+      const done = stand?.art === 'alle';
+      const unklar = !data.touren || stand?.art === 'unbekannt';
       const leise = filter !== 'alle' && (filter === 'erledigt') !== done;
-      const line = L.polyline(pts, { color: done ? GREEN : ORANGE, weight: 5, opacity: leise ? LEISE : 0.85 });
+      const line = L.polyline(pts, { color: unklar ? GRAU : done ? GREEN : ORANGE, weight: 5, opacity: leise ? LEISE : 0.85 });
       line.on('click', (e) => {
         L.DomEvent.stopPropagation(e);
         setSel({ kind: 'route', id: r.id });
@@ -323,6 +333,7 @@ function MapView({ roh, liste, userId, base }: { roh: MapRoh; liste: TeamStandLa
   const selProp = sel?.kind === 'property' ? data.properties.find((p) => p.id === sel.id) : undefined;
   const selInfo = selProp && !data.unbekannt ? data.info.get(selProp.id) : undefined;
   const selRoute = sel?.kind === 'route' ? data.routes.find((r) => r.id === sel.id) : undefined;
+  const selStand = selRoute && data.touren?.get(selRoute.id);
   const chip = (f: Exclude<KartenFilter, 'alle'>, n: number) => (
     <button
       type="button"
@@ -409,8 +420,17 @@ function MapView({ roh, liste, userId, base }: { roh: MapRoh; liste: TeamStandLa
         <div className="card ad-map-card">
           <b>{selRoute.name}</b>
           <div className="small" style={{ margin: '6px 0 12px' }}>
-            {data.drivenRouteIds.has(selRoute.id) ? $t('wd.aussendienst.Karte.heuteGefahren') : $t('wd.aussendienst.Karte.heuteNochNichtGefahren')}
+            {!data.touren
+              ? null
+              : !selStand
+                ? $t('wd.aussendienst.Karte.heuteNochNichtGefahren')
+                : selStand.art === 'teil'
+                  ? heuteTeilText(selStand)
+                  : selStand.art === 'unbekannt'
+                    ? tourHeuteGefahrenText()
+                    : $t('wd.aussendienst.Karte.heuteGefahren')}
           </div>
+          {(!data.touren || selStand?.art === 'unbekannt') && <StrassenHinweis onNeu={onNeu} />}
           <Link className="btn" to={`${base}/strecken/${selRoute.id}`}>{$t('wd.aussendienst.Karte.strassenTourOeffnen')}</Link>
         </div>
       )}

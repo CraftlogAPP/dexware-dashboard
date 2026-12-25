@@ -6,12 +6,13 @@
 
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { fetchAllOf } from '../../lib/completeQueries';
-import { fetchRoute, fetchRoutes, fetchRun, fetchRuns } from '../routes';
+import { fetchRoute, fetchRoutes, fetchRun, fetchRuns, mitHeutigenStrassen } from '../routes';
 import { fetchStrassen, type StrassenStand } from '../strassen';
 import { orgProFuerGrenze } from '../pro';
 import { nachTour } from '../tour';
 import type { Ausfuehrung, OperationAction, Property, WeatherSnapshot, Zustand } from '../types';
 import { ausfuehrungSpalte, insertMitAusfuehrung } from '../api';
+import { isToday } from './amount';
 import type { Gap, LatLng, Route, Run, RunMeta, Track } from '../routes';
 import { tourNotizKurz, type TourEintrag } from '../aussendienst/tour/strassenTour';
 import { deutsch } from '../../i18n/index.ts';
@@ -108,9 +109,9 @@ export interface EinsatzBackend {
   getRoute(id: string): Promise<Route | null>;
   /** Strecke anlegen/ändern (nur Inhaber) — Upsert wie die App. */
   saveRoute(row: RouteRow): Promise<void>;
-  /** Fahrten seit lokaler Mitternacht (für „heute gefahren“). */
+  /** Fahrten seit lokaler Mitternacht mit ihrer Straßenliste (für „Heute 3/7“); nicht geladen → strassenFehlen. */
   listTodayRuns(): Promise<RunMeta[]>;
-  /** Jüngste Fahrten einer Strecke. */
+  /** Jüngste Fahrten einer Strecke, die von heute mit ihrer Straßenliste. */
   listRouteRuns(routeId: string, limit: number): Promise<RunMeta[]>;
   /** Eine Fahrt mit Spur (Karte der letzten Fahrt auf der Strecken-Seite) */
   getRun?(id: string): Promise<Run | null>;
@@ -264,10 +265,10 @@ export function supabaseBackend(
     async listTodayRuns() {
       const midnight = new Date();
       midnight.setHours(0, 0, 0, 0);
-      return fetchRuns(sb, { from: midnight, all: true });
+      return mitHeutigenStrassen(sb, await fetchRuns(sb, { from: midnight, all: true }), () => true);
     },
 
-    listRouteRuns: (routeId, limit) => fetchRuns(sb, { routeId, limit }),
+    listRouteRuns: async (routeId, limit) => mitHeutigenStrassen(sb, await fetchRuns(sb, { routeId, limit }), (r) => isToday(r.started_at)),
     getRun: (id) => fetchRun(sb, id),
     getStrassen: (id) => fetchStrassen(sb, id),
 

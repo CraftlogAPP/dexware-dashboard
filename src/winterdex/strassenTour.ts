@@ -171,6 +171,66 @@ export function nachweisZahlen(abschnitte: readonly TourEintrag[] | null | undef
   return s.length ? { gefahren: s.filter((x) => x.status === 'gefahren').length, gesamt: s.length } : null;
 }
 
+export interface TourStand {
+  art: 'alle' | 'teil' | 'unbekannt';
+  /** gefahrene und alle Straßen (0 ohne Straßenliste) */
+  g: number;
+  n: number;
+}
+
+/**
+ * Heute gefahrene Tour: alle Straßen, erst ein Teil oder unbekannt (die Straßenliste der Fahrt ist nicht geladen). Unbekannt heißt
+ * kein Haken und kein Grün, sonst bleiben Straßen liegen. Eine Strecke ohne Straßen gilt als gefahren. Gleiche Regel wie die App.
+ */
+export function heuteStand(
+  tour: { abschnitte?: readonly unknown[] | null },
+  fahrt: { abschnitte?: readonly TourEintrag[] | null; strassenFehlen?: true },
+): TourStand {
+  const z = nachweisZahlen(fahrt.abschnitte);
+  if (z) return { art: z.gefahren < z.gesamt ? 'teil' : 'alle', g: z.gefahren, n: z.gesamt };
+  return { art: fahrt.strassenFehlen && tour.abschnitte?.length ? 'unbekannt' : 'alle', g: 0, n: 0 };
+}
+
+export interface HeutigeFahrt {
+  route_id: string | null;
+  started_at: string;
+  canceled?: boolean;
+  abschnitte?: readonly TourEintrag[] | null;
+  strassenFehlen?: true;
+}
+
+/**
+ * Stand je Straßen-Tour von heute; fehlt eine Tour, ist sie heute noch nicht gefahren. Einzige Stelle dieser Regel für Büro,
+ * Außendienst und Karte: Wie in der App zählt die letzte gültige Fahrt des Tages, an dem sie begann, nicht die Summe.
+ */
+export function tourenHeute(
+  touren: readonly { id: string; abschnitte?: readonly unknown[] | null }[],
+  fahrten: readonly HeutigeFahrt[],
+  istHeute: (iso: string) => boolean,
+): Map<string, TourStand & { at: string }> {
+  const letzte = new Map<string, HeutigeFahrt>();
+  for (const f of fahrten) {
+    if (!f.route_id || f.canceled || !istHeute(f.started_at)) continue;
+    const bisher = letzte.get(f.route_id);
+    if (!bisher || Date.parse(f.started_at) > Date.parse(bisher.started_at)) letzte.set(f.route_id, f);
+  }
+  const out = new Map<string, TourStand & { at: string }>();
+  for (const t of touren) {
+    const f = letzte.get(t.id);
+    if (f) out.set(t.id, { ...heuteStand(t, f), at: f.started_at });
+  }
+  return out;
+}
+
+/** „Heute 3/7“ */
+export const heuteTeilText = (s: TourStand) => $t('wd.strassenTour.heuteTeil', { g: s.g, n: s.n });
+/** Feld ohne Haken, solange die Straßenliste fehlt, und der Satz dazu */
+export const tourHeuteGefahrenText = () => $t('wd.strassenTour.tourHeuteGefahren');
+export const strassenNichtGeladenText = () => $t('wd.strassenTour.strassenNichtGeladen');
+/** „Bei 2 Straßen-Touren fehlen heute noch Straßen.“ */
+export const tourenFehlenText = (n: number) =>
+  n === 1 ? $t('wd.strassenTour.t1TourFehlenStrassen', { anzahl: n }) : $t('wd.strassenTour.tourenFehlenStrassen', { anzahl: n, '#': n });
+
 export interface NachweisZeile {
   art: 'strasse' | 'zusatz' | 'anfahrt';
   titel: string;
