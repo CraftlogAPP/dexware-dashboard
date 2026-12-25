@@ -115,6 +115,7 @@ const { WEB_ONBOARDING, betriebAnlegen, parseStaffCount } = await web('src/lib/w
 const { fetchOrgContext, fetchOwnerOrgContext } = await web('src/lib/orgApi.ts');
 const { fetchKfzOrgContext } = await web('src/kfzdex/api.ts');
 const { buildReportHtml } = await web('src/pruefdex/report.ts');
+const { saveOrgLand } = await web('src/pruefdex/api.ts');
 const FETCHER = { membership: fetchOrgContext, kfz: fetchKfzOrgContext, owner: fetchOwnerOrgContext };
 const FETCHER_NAME = { membership: null, kfz: 'fetchKfzOrgContext', owner: 'fetchOwnerOrgContext' };
 
@@ -353,6 +354,28 @@ async function pruefdexLandProben(t, spec, fetcher, app, ctxAT, sbFremd) {
   r = await betriebAnlegen(spec, client(t, ctxAT.uid, logP), { org: { ...ctxAT.org, land: null }, role: 'inspector' }, app.form, 'CH');
   check('Prüfer im Team: Land wird nicht angefasst', r === true && logP.length === 0, logP);
   check('Fremder Betrieb: Der Server ändert nichts, Antwort „nicht gespeichert“', (await spec.saveLand(sbFremd, ctxAT.org.id, 'CH')) === false && (await fetcher(sbAT)).org.land === 'AT');
+
+  // Land später ändern (Seite „Prüflisten-PDF“): auch zurück auf Deutschland, und nur im eigenen Betrieb
+  r = await wurf(() => saveOrgLand(sbAT, ctxAT.org.id, 'DE'));
+  ctx = await fetcher(sbAT);
+  check('Inhaber stellt von Österreich auf Deutschland: gespeichert, Prüfliste wieder mit DGUV', r === null && ctx.org.land === 'DE' && liste(ctx.org).includes('<h1>DGUV-V3-Prüfliste</h1>'), { r, land: ctx.org.land });
+  r = await wurf(() => saveOrgLand(sbFremd, ctxAT.org.id, 'CH'));
+  check('Fremder Betrieb: „Das Land ist nicht gespeichert“, nichts geändert', /^Das Land ist nicht gespeichert/.test(r ?? '') && (await fetcher(sbAT)).org.land === 'DE', r);
+  r = await wurf(() => saveOrgLand(sbAT, ctxAT.org.id, 'AT'));
+  check('… und wieder auf Österreich', r === null && (await fetcher(sbAT)).org.land === 'AT', r);
+  const bericht = liesWeb('src/pruefdex/pages/Report.tsx');
+  const wahl = liesWeb('src/pruefdex/LandWahl.tsx');
+  check('Prüflisten-Seite: Länderwahl nur für Inhaber, das neue Land gilt sofort, Betriebsdaten laden neu',
+    bericht.includes("{orgCtx?.role === 'owner' && (\n              <LandWahl") && bericht.includes('gespeichert && gespeichert.stand === orgCtx ? gespeichert.land : orgCtx?.org.land') && bericht.includes('buildReportHtml({ ...orgCtx.org, land: land ?? orgCtx.org.land }, customer, rows)'));
+  check('… solange das Land unterwegs ist, wartet „Prüfliste erstellen“, und auch nach einem Fehler laden die Betriebsdaten neu',
+    bericht.includes('disabled={busy || !!landUnterwegs}') && /finally \{\s*setLandUnterwegs\(null\);\s*(?:\/\/[^\n]*\n\s*)?orgNeuLaden\(\);/.test(bericht));
+  // Verbindung hängt oder reißt ab: Das Land kann trotzdem gespeichert sein, also nicht „nicht gespeichert“ behaupten
+  const antwortet = (p) => ({ from: () => ({ update: () => ({ eq: () => ({ select: () => p }) }) }) });
+  const haengt = await wurf(() => saveOrgLand(antwortet(new Promise(() => {})), 'o', 'AT', 30));
+  const riss = await wurf(() => saveOrgLand(antwortet(Promise.resolve({ data: null, error: { message: 'TypeError: Failed to fetch' } })), 'o', 'AT'));
+  const satz = 'Keine Antwort vom Server. Bitte sieh nach, welches Land ausgewählt ist, und tippe es sonst noch einmal an.';
+  check('Antwort bleibt aus (Zeitgrenze) oder Netz reißt ab: eigener Satz', haengt === satz && riss === satz, { haengt, riss });
+  check('Land außerhalb von DE, AT, CH: nur angezeigt, keine Knöpfe', /LAENDER\.some\(\(\[l\]\) => l === heute\) \? \([\s\S]*?\) : \(\s*<b>\{landName\(heute\)\}<\/b>/.test(wahl));
 
   const seite = liesWeb('src/components/WebOnboarding.tsx');
   check('Formular legt über betriebAnlegen an, zeigt den Hinweis und hält beim zweiten Mal nicht mehr auf',

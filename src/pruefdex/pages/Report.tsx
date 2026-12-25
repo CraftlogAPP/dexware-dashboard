@@ -6,14 +6,22 @@ import { useOrg } from '../../components/OrgContext';
 import { LoadGuard, useAsync } from '../../components/ui';
 import { useAusAdresse } from '../../lib/ausAdresse';
 import { openReportWindowAfter, pdfSaveHint } from '../../lib/print';
-import { fetchCustomers, fetchDevices, fetchInspectionMeta } from '../api';
+import { fetchCustomers, fetchDevices, fetchInspectionMeta, saveOrgLand } from '../api';
+import { LandWahl, type PdLand } from '../LandWahl';
 import { lastInspectionByDevice } from '../labels';
 import { buildReportHtml, type DeviceRow } from '../report';
 import type { Customer } from '../types';
+import type { OrgContextData } from '../../lib/orgApi';
 
 export function Report() {
   const { client } = useAppAuth();
-  const { data: orgCtx } = useOrg();
+  const { data: orgCtx, refresh: orgNeuLaden } = useOrg();
+  /** Eben hier gespeichertes Land: gilt sofort und nur so lange, bis die Betriebsdaten neu geladen sind (dann gilt der Server) */
+  const [gespeichert, setGespeichert] = useState<{ land: PdLand; stand: OrgContextData } | null>(null);
+  const land = gespeichert && gespeichert.stand === orgCtx ? gespeichert.land : orgCtx?.org.land;
+  /** Dieses Land geht gerade an den Server. Es ist schon markiert, deshalb wartet „Prüfliste erstellen“ so lange. */
+  const [landUnterwegs, setLandUnterwegs] = useState<PdLand | null>(null);
+  const [landFehler, setLandFehler] = useState<string | null>(null);
   const [params] = useSearchParams();
 
   const custState = useAsync<Customer[]>(() => fetchCustomers(client), [client]);
@@ -22,8 +30,24 @@ export function Report() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  async function onLand(neu: PdLand) {
+    if (!orgCtx || landUnterwegs) return;
+    setLandUnterwegs(neu);
+    setLandFehler(null);
+    try {
+      await saveOrgLand(client, orgCtx.org.id, neu);
+      setGespeichert({ land: neu, stand: orgCtx });
+    } catch (e) {
+      setLandFehler(e instanceof Error ? e.message : String(e));
+    } finally {
+      setLandUnterwegs(null);
+      // Auch nach einem Fehler: Ging nur die Antwort verloren, steht das neue Land schon am Server
+      orgNeuLaden();
+    }
+  }
+
   async function onGenerate() {
-    if (!orgCtx) return;
+    if (!orgCtx || landUnterwegs) return;
     const customer = custState.data?.find((c) => c.id === customerId) ?? null;
     setBusy(true);
     setError(null);
@@ -43,7 +67,7 @@ export function Report() {
             lastResult: last?.result ?? null,
           };
         });
-        const html = buildReportHtml(orgCtx.org, customer, rows);
+        const html = buildReportHtml({ ...orgCtx.org, land: land ?? orgCtx.org.land }, customer, rows);
         return html;
       });
       if (!opened) {
@@ -81,8 +105,11 @@ export function Report() {
                 ))}
               </select>
             </label>
+            {orgCtx?.role === 'owner' && (
+              <LandWahl land={land} unterwegs={landUnterwegs} gesperrt={busy} fehler={landFehler} onWahl={(l) => void onLand(l)} />
+            )}
             {error && <div className="error-box">{error}</div>}
-            <button className="btn" disabled={busy} onClick={() => void onGenerate()}>
+            <button className="btn" disabled={busy || !!landUnterwegs} onClick={() => void onGenerate()}>
               {busy ? 'Lade Geräte …' : <><FileDown className="i" aria-hidden /> Prüfliste erstellen</>}
             </button>
           </div>

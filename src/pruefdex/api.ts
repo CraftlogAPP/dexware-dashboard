@@ -1,7 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { signPhotos } from '../lib/photos';
 import { withGpsProof } from '../lib/gpsProof';
-import { fail } from '../lib/orgApi';
+import { dbFehlerArt, fail } from '../lib/orgApi';
 import { einmalAnlegen, type Versuch } from '../lib/einmal';
 import { fetchAllOf, fetchLatestWindow } from '../lib/completeQueries';
 import type {
@@ -116,6 +116,40 @@ export async function saveCustomer(
 ): Promise<void> {
   const { error } = await sb.from('customer').upsert({ ...customerRow(orgId, input, existing), ...(neueId ? { id: neueId } : {}) });
   if (error) fail('Kunde konnte nicht gespeichert werden', error);
+}
+
+/**
+ * Land des Betriebs ändern (nur Inhaber). Anders als beim Anlegen geht hier auch DE an den Server, sonst käme niemand von
+ * Österreich zurück. Ohne Recht ändert der Server still nichts, auch das ist „nicht gespeichert“. Bleibt die Antwort aus,
+ * kann das Land trotzdem gespeichert sein, deshalb dann ein eigener Satz.
+ */
+export async function saveOrgLand(sb: SupabaseClient, orgId: string, land: 'DE' | 'AT' | 'CH', ms = 20000): Promise<void> {
+  const { data, error } = await withTimeout(sb.from('org').update({ land }).eq('id', orgId).select('id'), ms).catch((e: unknown) => ({
+    data: null,
+    error: { message: e instanceof Error ? e.message : String(e) },
+  }));
+  if (error && dbFehlerArt(error) === 'netz') {
+    throw new Error('Keine Antwort vom Server. Bitte sieh nach, welches Land ausgewählt ist, und tippe es sonst noch einmal an.');
+  }
+  if (error) fail('Das Land ist nicht gespeichert', error);
+  if (!data?.length) fail('Das Land ist nicht gespeichert', { code: '42501', message: '' });
+}
+
+/** Ohne Zeitgrenze wartet eine hängende Verbindung für immer */
+export function withTimeout<T>(p: PromiseLike<T>, ms: number): Promise<T> {
+  return new Promise<T>((resolve, reject) => {
+    const t = setTimeout(() => reject(new Error('timeout (Zeitüberschreitung)')), ms);
+    Promise.resolve(p).then(
+      (v) => {
+        clearTimeout(t);
+        resolve(v);
+      },
+      (e) => {
+        clearTimeout(t);
+        reject(e);
+      },
+    );
+  });
 }
 
 type InsertError = { code?: string; message: string; details?: string | null };

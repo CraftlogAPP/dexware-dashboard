@@ -5,7 +5,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { zeileDa } from '../../lib/einmal';
 import { isNetworkError } from '../../pruefen/backend';
-import { fetchCustomers, fetchDevices, fetchInspectionMeta } from '../api';
+import { fetchCustomers, fetchDevices, fetchInspectionMeta, withTimeout } from '../api';
 import { inspectionGate, type Gate } from '../gate';
 import type { Customer, Device } from '../types';
 import { GPS_PROOF_KEYS, type InspectionRow } from './rows';
@@ -46,22 +46,6 @@ const missingColumn = (e: DbError) =>
 
 /** 23505 am Primärschlüssel = Prüfung schon da (Wiederholung nach Abbruch). */
 const alreadyThere = (e: DbError) => e.code === '23505' && (/_pkey\b/.test(e.message ?? '') || /^Key \(id\)=/.test(e.details ?? ''));
-
-function withTimeout<T>(p: PromiseLike<T>, ms: number): Promise<T> {
-  return new Promise<T>((resolve, reject) => {
-    const t = setTimeout(() => reject(new Error('timeout (Zeitüberschreitung)')), ms);
-    Promise.resolve(p).then(
-      (v) => {
-        clearTimeout(t);
-        resolve(v);
-      },
-      (e) => {
-        clearTimeout(t);
-        reject(e);
-      },
-    );
-  });
-}
 
 export function supabasePdBackend(sb: SupabaseClient): PdBackend {
   return {
