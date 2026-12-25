@@ -6,6 +6,7 @@ import { useOrg } from '../../components/OrgContext';
 import { isOwnerOrAdmin } from '../../lib/orgApi';
 import { LoadGuard, StatusBadge, useAsync } from '../../components/ui';
 import { FormDialog, Modal, orNull, s, type FormValues } from '../../components/form';
+import type { Versuch } from '../../lib/einmal';
 import { fmtDateTime, gpsLabel } from '../../lib/format';
 import {
   fetchDefects,
@@ -83,14 +84,17 @@ export function SiteDetail() {
     return { site, gates, inspections, meta, defects };
   }, [client, id]);
 
-  async function onSaveGate(v: FormValues) {
+  async function onSaveGate(v: FormValues, versuch: Versuch) {
     if (!org || !id) throw new Error('Kein Betrieb geladen');
     // Wieder in Betrieb nehmen zählt wie Anlegen (in der App genauso).
     const backInUse = editingGate !== 'new' && editingGate?.retired === true && v.retired !== true;
     // Neu anlegen zählt wie Wieder-in-Betrieb-Nehmen — beim Speichern erneut geprüft (Dialog lange offen, zweiter Tab),
     // seit NACHTRAG-PAYWALL-2026-11-25 lehnt auch der Server ab (dann derselbe Hinweis).
     const isNew = editingGate === 'new' && v.retired !== true;
-    if ((isNew || backInUse) && !(await unitGate(client, TOREDEX_VOR_ORT)).allowed) throw new Error(gateText(TOREDEX_VOR_ORT, inhaber));
+    const grenze = async () => {
+      if (!(await unitGate(client, TOREDEX_VOR_ORT)).allowed) throw new Error(gateText(TOREDEX_VOR_ORT, inhaber));
+    };
+    if (backInUse) await grenze();
     await mitGrenzText(
       saveGate(
         client,
@@ -108,6 +112,8 @@ export function SiteDetail() {
           retired: v.retired === true,
         },
         editingGate === 'new' ? undefined : (editingGate ?? undefined),
+        versuch,
+        isNew ? grenze : undefined,
       ),
       gateText(TOREDEX_VOR_ORT, inhaber),
     );

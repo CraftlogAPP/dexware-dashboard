@@ -99,8 +99,11 @@ export async function speichereUnterweisung(
     /** 'manuell' = selbst geschrieben; ein vor dem Speichern bearbeiteter KI-Entwurf bleibt 'ki' (wie die App) */
     generiertVon?: 'ki' | 'manuell';
   },
+  /** Feste Kennung des Entwurfs (lib/einmal.ts) */
+  id: string = crypto.randomUUID(),
 ): Promise<void> {
   const { error } = await sb.from('briefing').insert({
+    id,
     org_id: input.orgId,
     titel: input.entwurf.titel,
     thema: input.thema,

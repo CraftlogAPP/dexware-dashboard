@@ -7,6 +7,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useAppAuth } from '../../auth/AppAuthContext';
 import { useOrg } from '../../components/OrgContext';
 import { useUnsavedGuard } from '../../components/ui';
+import { einmalAnlegen, neuerVersuch, schonDa, versuchsFehler } from '../../lib/einmal';
 import { istGratisGrenze } from '../../lib/proStand';
 import type { Land } from '../beurteilung';
 import { schutzProStand } from '../pro';
@@ -42,6 +43,8 @@ export function UnterweisungNeu() {
   const [keinPro, setKeinPro] = useState(false);
   const [gespeichert, setGespeichert] = useState(false);
   const lock = useRef(false);
+  // Je Entwurf eine feste Kennung: Geht beim Speichern nur die Antwort verloren, entsteht beim zweiten Tippen keine zweite
+  const versuch = useRef(neuerVersuch());
   useUnsavedGuard(!gespeichert && (!!entwurf || busy === 'ki'));
 
   const proStand = () => schutzProStand(app, session ?? null);
@@ -71,6 +74,7 @@ export function UnterweisungNeu() {
         taetigkeit: taetigkeit.trim() || undefined,
         themen: t.length ? t : undefined,
       });
+      versuch.current = neuerVersuch();
       setHerkunft('ki');
       setBearbeiten(false);
       setEntwurf(e);
@@ -89,6 +93,7 @@ export function UnterweisungNeu() {
     try {
       // Grenze schon hier (wie die App) — sonst schreibt man umsonst und erfährt es erst beim Speichern
       if (!(await frei())) return;
+      versuch.current = neuerVersuch();
       setHerkunft('manuell');
       setEntwurf(leererEntwurf());
       setBearbeiten(true);
@@ -108,8 +113,9 @@ export function UnterweisungNeu() {
     setFehler('');
     setBusy('speichern');
     try {
-      if (!(await frei())) return;
-      await speichereUnterweisung(client, {
+      // Schon gespeichert (nur die Antwort ging verloren)? Dann zählt sie an der Gratis-Grenze nicht noch einmal
+      if (!(await schonDa(client, 'briefing', versuch.current)) && !(await frei())) return;
+      const eingabe = {
         orgId: org.id,
         entwurf: bereinigen(entwurf),
         land,
@@ -117,12 +123,13 @@ export function UnterweisungNeu() {
         taetigkeit: taetigkeit.trim() || null,
         thema: themen.trim() || null,
         generiertVon: herkunft,
-      });
+      };
+      await einmalAnlegen(client, 'briefing', versuch.current, eingabe, (id) => speichereUnterweisung(client, eingabe, id));
       setGespeichert(true);
       navigate(liste, { replace: true });
     } catch (e) {
       if (istGratisGrenze(e)) setKeinPro(true);
-      else setFehler(e instanceof Error ? e.message : String(e));
+      else setFehler(versuchsFehler(e, versuch.current, 'Speichern'));
     } finally {
       lock.current = false;
       setBusy('');

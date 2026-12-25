@@ -1,6 +1,7 @@
 import { useAppAuth } from '../auth/AppAuthContext';
 import { useOrg } from '../components/OrgContext';
 import { FormDialog, orNull, s, type FormValues } from '../components/form';
+import type { Versuch } from '../lib/einmal';
 import { adressFelder } from '../pruefen/kartenpunkt';
 import { saveSite } from './api';
 import type { Site } from './types';
@@ -17,7 +18,7 @@ export function SiteDialog({
   const { client } = useAppAuth();
   const { data: org } = useOrg();
 
-  async function onSave(v: FormValues) {
+  async function onSave(v: FormValues, versuch: Versuch) {
     if (!org) throw new Error('Kein Betrieb geladen');
     await saveSite(
       client,
@@ -32,6 +33,7 @@ export function SiteDialog({
         kartenpunkt_neu: v.kartenpunkt_neu === true,
       },
       site === 'new' ? undefined : site,
+      versuch,
     );
     onSaved();
   }

@@ -6,6 +6,7 @@ import {
   type FieldDef,
   type FormValues,
 } from '../components/form';
+import { einmalAnlegen, type Versuch } from '../lib/einmal';
 import { fmtDate, fmtTime } from '../lib/format';
 import { insertTrip, updateTripFull } from './api';
 import { useAppAuth } from '../auth/AppAuthContext';
@@ -90,7 +91,7 @@ export function TripDialog({
     });
   }
 
-  async function onSave(v: FormValues) {
+  async function onSave(v: FormValues, versuch: Versuch) {
     const vehicleId = s(v.vehicleId);
     if (!vehicleId) throw new Error($t('td.dialogs.bitteEinFahrzeugWaehlen'));
     const startTime = zeitAusFeld(v.startTime, existing?.startTime);
@@ -117,7 +118,8 @@ export function TripDialog({
     // Gezählt wird der Monat der Fahrt (wie beim Speichern einer Aufzeichnung in der App); beim Bearbeiten nur, wenn die
     // Fahrt in einen anderen Monat wandert. Pro unklar → letzter sicherer Stand, sonst „gleich nochmal“.
     const zaehlt = !existing || monatVon(existing.startTime).key !== monatVon(startTime).key;
-    if (zaehlt && !(await tripGate(client, () => tourdexProStand(app, session), startTime, existing?.id)).allowed) {
+    // Neu: Die eigene Fahrt aus einem ersten Versuch zählt nicht mit (die Antwort des Servers ging verloren)
+    if (zaehlt && !(await tripGate(client, () => tourdexProStand(app, session), startTime, existing?.id ?? versuch.id)).allowed) {
       throw new Error(TRIP_GATE_TEXT);
     }
     await standVorSpeichern(client, ort, stand, $t('td.dialogs.dieseFahrt'));
@@ -125,7 +127,15 @@ export function TripDialog({
       if (existing) {
         await updateTripFull(client, existing.id, { ...input, confirmed: existing.confirmed || v.confirmed === true });
       } else {
-        await insertTrip(client, userId, input);
+        // Kam der erste Versuch doch an und wurde danach geändert: wie Bearbeiten, die Änderung steht dann im Verlauf der Fahrt
+        await einmalAnlegen(
+          client,
+          { tabelle: 'sync_items', spalte: 'item_id', dazu: { collection: 'trips' } },
+          versuch,
+          input,
+          (id) => insertTrip(client, userId, input, id),
+          (id) => updateTripFull(client, id, { ...input, confirmed: true }),
+        );
       }
     } catch (e) {
       if (istGratisGrenze(e)) throw new Error(TRIP_GATE_TEXT);

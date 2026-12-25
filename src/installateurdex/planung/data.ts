@@ -5,6 +5,7 @@
 
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Role } from '../../lib/orgApi';
+import { einmalAnlegen, neuerVersuch, type Versuch } from '../../lib/einmal';
 import { fetchAllRows } from '../fetchAll';
 import type { Appt, ApptInput, ApptStatus, PlanRequest, TimeEntry, TimePatch, TimeTarget } from './logic';
 import { targetToRow, type WorkTarget } from './zeitbuch';
@@ -14,7 +15,8 @@ export interface PlanungData {
   myUserId(role: Role): Promise<string | null>;
   /** Termine mit Beginn in [from, to) — alle im Betrieb sehen alle (appt_select). */
   appointments(from: Date, to: Date): Promise<Appt[]>;
-  createAppointment(orgId: string, input: ApptInput): Promise<void>;
+  /** `versuch`: feste Kennung aus dem Formular — ein zweites Tippen nach verlorener Antwort legt keinen zweiten Termin an */
+  createAppointment(orgId: string, input: ApptInput, versuch?: Versuch): Promise<void>;
   updateAppointment(id: string, input: ApptInput): Promise<void>;
   setAppointmentStatus(id: string, status: ApptStatus): Promise<void>;
   deleteAppointment(id: string): Promise<void>;
@@ -116,10 +118,14 @@ export function supabasePlanung(sb: SupabaseClient): PlanungData {
       return data;
     },
 
-    async createAppointment(orgId, input) {
-      // id + created_by kommen per DB-Default (gen_random_uuid(), auth.uid()).
-      const { error } = await sb.from('appointment').insert({ ...input, org_id: orgId });
-      if (error) apptError('Termin nicht gespeichert', error);
+    async createAppointment(orgId, input, versuch = neuerVersuch()) {
+      const anlegen = async (id: string) => {
+        // created_by kommt per DB-Default (auth.uid()).
+        const { error } = await sb.from('appointment').insert({ ...input, id, org_id: orgId });
+        if (error?.code === '23505') throw error; // Kennung schon da: einmalAnlegen sieht nach
+        if (error) apptError('Termin nicht gespeichert', error);
+      };
+      await einmalAnlegen(sb, 'appointment', versuch, input, anlegen, (id) => this.updateAppointment(id, input));
     },
 
     async updateAppointment(id, input) {

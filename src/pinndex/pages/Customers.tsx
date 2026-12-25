@@ -4,6 +4,7 @@
 import { useState } from 'react';
 import { MapPin, Pencil, Phone, Plus, Search, Trash2 } from 'lucide-react';
 import { FormDialog, orNull, s, type FieldDef, type FormValues } from '../../components/form';
+import type { Versuch } from '../../lib/einmal';
 import { LoadGuard, useAsync } from '../../components/ui';
 import { usePinn } from '../context';
 import { useJobSheet } from '../JobSheet';
@@ -34,14 +35,14 @@ export function Customers() {
     );
   }
 
-  async function onSave(v: FormValues) {
+  async function onSave(v: FormValues, versuch: Versuch) {
     const address = orNull(v.address);
     const prev = edit && edit !== 'new' ? edit : null;
     // Pin einmalig beim Speichern suchen — nur wenn die Adresse neu/geändert ist (geocode.ts, austauschbar)
     let pos = prev && prev.address === address && prev.lat != null && prev.lng != null ? { lat: prev.lat, lng: prev.lng } : null;
     if (address && !pos) pos = await data.geocode(address);
     const input = { name: s(v.name).slice(0, 120), phone: orNull(v.phone), address, note: orNull(v.note), lat: pos?.lat ?? null, lng: pos?.lng ?? null };
-    await data.saveCustomer(input, prev?.id);
+    await data.saveCustomer(input, prev?.id, versuch);
     setError(address && !pos ? `„${input.name}“ gespeichert — Adresse nicht gefunden, Pin fehlt.` : null);
     state.refresh();
   }

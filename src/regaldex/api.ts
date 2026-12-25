@@ -2,6 +2,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { signPhotos } from '../lib/photos';
 import { withGpsProof } from '../lib/gpsProof';
 import { fail } from '../lib/orgApi';
+import { neuerVersuch, zeileAnlegen, type Versuch } from '../lib/einmal';
 import { fetchAllOf, fetchLatestWindow } from '../lib/completeQueries';
 import { markiereOhneEintrag, mitOhneEintrag } from '../pruefen/ohneEintrag';
 import { weiterOffen, type WeiterOffen } from '../pruefen/weiterOffen';
@@ -98,6 +99,9 @@ export async function saveWarehouse(
   orgId: string,
   input: WarehouseInput,
   existing?: Warehouse,
+  /** Neu: feste Kennung aus dem Formular, dazu die Gratis-Grenze (lib/einmal.ts) */
+  versuch: Versuch = neuerVersuch(),
+  grenze?: () => Promise<void>,
 ): Promise<void> {
   if (existing) {
     // Nur geänderte Spalten (Qualitätsrunde 01.12.2026): ein altes Formular überschreibt sonst, was die App inzwischen
@@ -108,8 +112,7 @@ export async function saveWarehouse(
     if (error) fail('Lager konnte nicht gespeichert werden', error);
     return;
   }
-  const { error } = await sb.from('warehouse').upsert(warehouseRow(orgId, input));
-  if (error) fail('Lager konnte nicht gespeichert werden', error);
+  await zeileAnlegen(sb, 'warehouse', versuch, warehouseRow(orgId, input), 'Lager konnte nicht gespeichert werden', grenze);
 }
 
 /** Neue Einträge aus dem Import (feste ids): „gibt es schon“ bei EINER Zeile = Wiederholung nach verlorener Antwort. */
@@ -146,6 +149,9 @@ export async function saveRack(
   orgId: string,
   input: RackInput,
   existing?: Rack,
+  /** Neu: feste Kennung aus dem Formular, dazu die Gratis-Grenze (lib/einmal.ts) */
+  versuch: Versuch = neuerVersuch(),
+  grenze?: () => Promise<void>,
 ): Promise<void> {
   if (existing) {
     // Nur geänderte Spalten (Qualitätsrunde 01.12.2026): ein altes Formular überschreibt sonst, was die App inzwischen
@@ -156,8 +162,7 @@ export async function saveRack(
     if (error) fail('Regalzeile konnte nicht gespeichert werden', error);
     return;
   }
-  const { error } = await sb.from('rack').upsert(rackRow(orgId, input));
-  if (error) fail('Regalzeile konnte nicht gespeichert werden', error);
+  await zeileAnlegen(sb, 'rack', versuch, rackRow(orgId, input), 'Regalzeile konnte nicht gespeichert werden', grenze);
 }
 
 /** Neue Einträge aus dem Import (feste ids): „gibt es schon“ bei EINER Zeile = Wiederholung nach verlorener Antwort. */

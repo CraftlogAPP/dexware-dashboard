@@ -5,6 +5,7 @@ import { useOrg } from '../../components/OrgContext';
 import { ohneQuelle } from '../../pruefen/landTexte';
 import { LoadGuard, useAsync } from '../../components/ui';
 import { FormDialog, orNull, s, type FormValues } from '../../components/form';
+import { einmalAnlegen, type Versuch } from '../../lib/einmal';
 import { fmtDateTime } from '../../lib/format';
 import {
   addDefect,
@@ -62,7 +63,7 @@ export function Defects() {
     [client, siteId, status],
   );
 
-  async function onAdd(v: FormValues) {
+  async function onAdd(v: FormValues, versuch: Versuch) {
     if (!org || !session) throw new Error('Kein Betrieb geladen');
     const itemId = s(v.item_id);
     const item = baseState.data?.items.find(
@@ -71,7 +72,7 @@ export function Defects() {
     if (!item) throw new Error('Bitte einen PSA-Artikel wählen');
     // Sperr-Vermerk wie in der App: Stufe mit Pflicht-Sperre fragt nach (OK = gesperrt, Abbrechen = noch nicht)
     const gesperrt = sperreBeimMelden(GURTDEX_VOR_ORT, s(v.severity), v.item_blocked === true, true);
-    await addDefect(client, org.org.id, session.user.id, {
+    const eingabe = {
       site_id: item.site_id,
       item_id: item.id,
       title: s(v.title),
@@ -79,7 +80,8 @@ export function Defects() {
       severity: s(v.severity) as DefectSeverity,
       item_blocked: gesperrt,
       reporter_name: orNull(v.reporter_name),
-    });
+    };
+    await einmalAnlegen(client, 'defect', versuch, eingabe, (id) => addDefect(client, org.org.id, session.user.id, { ...eingabe, id }));
     defectsState.reload();
   }
 

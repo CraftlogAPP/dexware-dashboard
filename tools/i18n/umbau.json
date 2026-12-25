@@ -458,6 +458,11 @@
       "pruefung": "tests/ladefehler-rest.test.mjs"
     },
     {
+      "datei": "src/lib/einmal.ts",
+      "grund": "Neuer Eintrag mit fester Kennung: Geht nur die Antwort des Servers verloren, entsteht beim zweiten Tippen nichts doppelt (alle Apps)",
+      "pruefung": "tests/einmal-anlegen.test.mjs"
+    },
+    {
       "datei": "src/lib/photos.ts",
       "grund": "Text im Platzhalter „Foto nicht geladen“ (alle Apps)",
       "pruefung": "tests/ladefehler-klein.test.mjs"

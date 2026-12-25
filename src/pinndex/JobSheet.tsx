@@ -7,6 +7,7 @@ import { fotoFuerSpeicher } from './fotoWeb';
 import { useSearchParams } from 'react-router-dom';
 import { LoadGuard, useAsync } from '../components/ui';
 import { fotoFehltBild } from '../lib/photos';
+import { neuerVersuch, versuchsFehler } from '../lib/einmal';
 import type { GeoPoint } from './geocode';
 import { usePinn } from './context';
 import { darfStempeln, zeitNachAuftrag } from './zeit/stempeln';
@@ -759,6 +760,8 @@ function JobForm({
   const [f, setF] = useState<FormState>(start);
   const [busy, setBusy] = useState(false);
   const busyRef = useRef(false);
+  // Feste Kennungen für den neuen Auftrag und den neuen Kunden: ein zweites Tippen nach verlorener Antwort legt nichts doppelt an
+  const versuche = useRef({ auftrag: neuerVersuch(), kunde: neuerVersuch() });
   const [error, setError] = useState<string | null>(null);
   const [savedCount, setSavedCount] = useState(0);
   const [lastPinMissing, setLastPinMissing] = useState(false);
@@ -817,7 +820,7 @@ function JobForm({
       }
       const pinMissing = !!addr && !pos;
       if (name && !customerId && f.saveCustomer) {
-        const c = await data.saveCustomer({ name, phone: f.phone.trim() || null, address: addr || null, note: null, lat: pos?.lat ?? null, lng: pos?.lng ?? null });
+        const c = await data.saveCustomer({ name, phone: f.phone.trim() || null, address: addr || null, note: null, lat: pos?.lat ?? null, lng: pos?.lng ?? null }, undefined, versuche.current.kunde);
         customerId = c.id;
         customers.refresh();
       } else if (cust && pos && same(cust.address) && cust.lat == null) {
@@ -841,7 +844,8 @@ function JobForm({
       };
       // Bearbeiten: nur geänderte Felder senden — sonst überschrieb das Formular eine inzwischen in der App geänderte
       // Zuweisung/Übernahme mit dem alten Stand (Fund 7)
-      const saved = await data.saveJob(job ? geaenderteFelder(job, input) : input, job?.id);
+      const saved = await data.saveJob(job ? geaenderteFelder(job, input) : input, job?.id, versuche.current.auftrag);
+      versuche.current = { auftrag: neuerVersuch(), kunde: neuerVersuch() };
       bump();
       if (next && !job) {
         // nächster Auftrag: Tag und Monteur bleiben, der Rest wird leer
@@ -853,7 +857,7 @@ function JobForm({
         onSaved(saved, pinMissing);
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : String(err));
+      setError(versuchsFehler(err, versuche.current.auftrag.gesendet !== null ? versuche.current.auftrag : versuche.current.kunde, 'Speichern'));
     } finally {
       busyRef.current = false;
       setBusy(false);

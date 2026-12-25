@@ -168,10 +168,13 @@ export async function getAssessment(sb: SupabaseClient, id: string): Promise<Ass
 export async function createAssessment(
   sb: SupabaseClient,
   input: { orgId: string; entwurf: Entwurf; land: Land; branche: string | null; taetigkeit: string | null; generiertVon: 'ki' | 'manuell' },
+  /** Feste Kennung des Entwurfs (lib/einmal.ts) */
+  neueId: string = crypto.randomUUID(),
 ): Promise<string> {
   const { data, error } = await sb
     .from('assessment')
     .insert({
+      id: neueId,
       org_id: input.orgId,
       titel: input.entwurf.titel,
       land: input.land,

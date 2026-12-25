@@ -6,6 +6,7 @@ import { useOrg } from '../../components/OrgContext';
 import { isOwnerOrAdmin } from '../../lib/orgApi';
 import { LoadGuard, StatusBadge, useAsync } from '../../components/ui';
 import { FormDialog, Modal, orNull, s, type FormValues } from '../../components/form';
+import type { Versuch } from '../../lib/einmal';
 import { fmtDateTime, gpsLabel } from '../../lib/format';
 import {
   fetchDefects,
@@ -84,7 +85,7 @@ export function SiteDetail() {
     return { site, items, inspections, meta, defects };
   }, [client, id]);
 
-  async function onSaveItem(v: FormValues) {
+  async function onSaveItem(v: FormValues, versuch: Versuch) {
     if (!org || !id) throw new Error('Kein Betrieb geladen');
     // Wieder in Betrieb nehmen zählt wie Anlegen (in der App genauso).
     const backInUse = editingItem !== 'new' && editingItem?.retired === true && v.retired !== true;
@@ -92,7 +93,10 @@ export function SiteDetail() {
     // seit NACHTRAG-PAYWALL-2026-11-25 lehnt auch der Server ab (dann derselbe Hinweis).
     const daten = artikelDaten(v);
     const isNew = editingItem === 'new' && v.retired !== true;
-    if ((isNew || backInUse) && !(await unitGate(client, GURTDEX_VOR_ORT)).allowed) throw new Error(gateText(GURTDEX_VOR_ORT, inhaber));
+    const grenze = async () => {
+      if (!(await unitGate(client, GURTDEX_VOR_ORT)).allowed) throw new Error(gateText(GURTDEX_VOR_ORT, inhaber));
+    };
+    if (backInUse) await grenze();
     await mitGrenzText(
       saveItem(
         client,
@@ -111,6 +115,8 @@ export function SiteDetail() {
           retired: v.retired === true,
         },
         editingItem === 'new' ? undefined : (editingItem ?? undefined),
+        versuch,
+        isNew ? grenze : undefined,
       ),
       gateText(GURTDEX_VOR_ORT, inhaber),
     );

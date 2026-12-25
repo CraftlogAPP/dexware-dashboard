@@ -6,6 +6,7 @@ import { useOrg } from '../../components/OrgContext';
 import { isOwnerOrAdmin } from '../../lib/orgApi';
 import { LoadGuard, StatusBadge, useAsync } from '../../components/ui';
 import { FormDialog, orNull, s, type FormValues } from '../../components/form';
+import type { Versuch } from '../../lib/einmal';
 import { fmtDateTime, gpsLabel } from '../../lib/format';
 import {
   fetchDamages,
@@ -64,7 +65,7 @@ export function SiteDetail() {
     return { site, scaffolds, inspections, meta, damages };
   }, [client, id]);
 
-  async function onSaveScaffold(v: FormValues) {
+  async function onSaveScaffold(v: FormValues, versuch: Versuch) {
     if (!org || !id) throw new Error('Kein Betrieb geladen');
     await saveScaffold(
       client,
@@ -82,6 +83,7 @@ export function SiteDetail() {
         retired: v.retired === true,
       },
       editingScaffold === 'new' ? undefined : (editingScaffold ?? undefined),
+      versuch,
     );
     state.reload();
   }

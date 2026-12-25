@@ -5,6 +5,7 @@ import { useOrg } from '../../components/OrgContext';
 import { ohneQuelle } from '../../pruefen/landTexte';
 import { LoadGuard, useAsync } from '../../components/ui';
 import { FormDialog, orNull, s, type FormValues } from '../../components/form';
+import { einmalAnlegen, type Versuch } from '../../lib/einmal';
 import { fmtDateTime } from '../../lib/format';
 import {
   addDefect,
@@ -62,7 +63,7 @@ export function Defects() {
     [client, siteId, status],
   );
 
-  async function onAdd(v: FormValues) {
+  async function onAdd(v: FormValues, versuch: Versuch) {
     if (!org || !session) throw new Error('Kein Betrieb geladen');
     const extinguisherId = s(v.extinguisher_id);
     const extinguisher = baseState.data?.extinguishers.find(
@@ -71,7 +72,7 @@ export function Defects() {
     if (!extinguisher) throw new Error('Bitte einen Feuerlöscher wählen');
     // Sperr-Vermerk wie in der App: Stufe mit Pflicht-Sperre fragt nach (OK = gesperrt, Abbrechen = noch nicht)
     const gesperrt = sperreBeimMelden(FEUERDEX_VOR_ORT, s(v.severity), v.extinguisher_blocked === true, true);
-    await addDefect(client, org.org.id, session.user.id, {
+    const eingabe = {
       site_id: extinguisher.site_id,
       extinguisher_id: extinguisher.id,
       title: s(v.title),
@@ -79,7 +80,8 @@ export function Defects() {
       severity: s(v.severity) as DefectSeverity,
       extinguisher_blocked: gesperrt,
       reporter_name: orNull(v.reporter_name),
-    });
+    };
+    await einmalAnlegen(client, 'defect', versuch, eingabe, (id) => addDefect(client, org.org.id, session.user.id, { ...eingabe, id }));
     defectsState.reload();
   }
 

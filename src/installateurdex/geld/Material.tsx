@@ -451,7 +451,8 @@ function ImportSection({ suppliers, draftRule, onChanged }: { suppliers: Catalog
   );
 }
 
-type Edit = Partial<StoredArticle> & { priceText?: string };
+/** `neueId`: feste Kennung eines neuen Artikels — ein zweites Tippen nach verlorener Antwort trifft denselben */
+type Edit = Partial<StoredArticle> & { priceText?: string; neueId?: string };
 
 function OwnArticles({ version, onChanged }: { version: number; onChanged: () => void }) {
   const { ext, org } = useInst();
@@ -477,7 +478,7 @@ function OwnArticles({ version, onChanged }: { version: number; onChanged: () =>
     setBusy(true);
     setErr(null);
     try {
-      await geld.saveArticle(org.id, { id: edit.id, supplier: '', no: edit.no?.trim() || undefined, name, unit: edit.unit || 'Stk', priceCents: price, priceKind: 'sale' });
+      await geld.saveArticle(org.id, { id: edit.id ?? edit.neueId, supplier: '', no: edit.no?.trim() || undefined, name, unit: edit.unit || 'Stk', priceCents: price, priceKind: 'sale' });
       setEdit(null);
       onChanged();
     } catch (e) {
@@ -510,7 +511,7 @@ function OwnArticles({ version, onChanged }: { version: number; onChanged: () =>
           className="btn small"
           onClick={() => {
             setErr(null);
-            setEdit({ unit: 'Stk', priceText: '' });
+            setEdit({ unit: 'Stk', priceText: '', neueId: crypto.randomUUID() });
           }}
         >
           <Plus className="i" aria-hidden /> Neuer Artikel

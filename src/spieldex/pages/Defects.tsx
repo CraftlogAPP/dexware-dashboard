@@ -4,6 +4,7 @@ import { useAppAuth } from '../../auth/AppAuthContext';
 import { useOrg } from '../../components/OrgContext';
 import { LoadGuard, useAsync } from '../../components/ui';
 import { FormDialog, orNull, s, type FormValues } from '../../components/form';
+import { einmalAnlegen, type Versuch } from '../../lib/einmal';
 import { fmtDateTime } from '../../lib/format';
 import {
   addDefect,
@@ -61,7 +62,7 @@ export function Defects() {
     [client, playgroundId, status],
   );
 
-  async function onAdd(v: FormValues) {
+  async function onAdd(v: FormValues, versuch: Versuch) {
     if (!org || !session) throw new Error('Kein Betrieb geladen');
     // Abgleich wie GerüstDex/App: das Spielgerät muss zum gewählten Spielplatz gehören
     const equipmentId = orNull(v.equipment_id);
@@ -70,7 +71,7 @@ export function Defects() {
     if (equipment && equipment.playground_id !== s(v.playground_id)) throw new Error('Das gewählte Spielgerät gehört nicht zu diesem Spielplatz');
     // Sperr-Vermerk wie in der App: Stufe mit Pflicht-Sperre fragt nach (OK = gesperrt, Abbrechen = noch nicht)
     const gesperrt = sperreBeimMelden(SPIELDEX_VOR_ORT, s(v.severity), v.equipment_blocked === true, !!equipment);
-    await addDefect(client, org.org.id, session.user.id, {
+    const eingabe = {
       playground_id: s(v.playground_id),
       equipment_id: equipment?.id ?? null,
       title: s(v.title),
@@ -78,7 +79,8 @@ export function Defects() {
       severity: s(v.severity) as DefectSeverity,
       equipment_blocked: gesperrt,
       reporter_name: orNull(v.reporter_name),
-    });
+    };
+    await einmalAnlegen(client, 'defect', versuch, eingabe, (id) => addDefect(client, org.org.id, session.user.id, { ...eingabe, id }));
     defectsState.reload();
   }
 

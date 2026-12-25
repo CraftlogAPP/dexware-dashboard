@@ -1,6 +1,7 @@
 import { useAppAuth } from '../auth/AppAuthContext';
 import { useOrg } from '../components/OrgContext';
 import { FormDialog, orNull, s, type FormValues } from '../components/form';
+import type { Versuch } from '../lib/einmal';
 import { adressFelder } from '../pruefen/kartenpunkt';
 import { saveSite } from './api';
 import { mitGrenzText, siteGate, siteGateText } from '../pruefen/pro';
@@ -21,12 +22,15 @@ export function SiteDialog({
   // Großbritannien und Irland: Der Bericht muss Namen und Anschrift des Auftraggebers nennen
   const pflicht = berichtMitPflichtangaben(org?.org.land);
 
-  async function onSave(v: FormValues) {
+  async function onSave(v: FormValues, versuch: Versuch) {
     if (!org) throw new Error('Kein Betrieb geladen');
     // Gratis-Grenze wie in der App (1 aktive Baustelle): Anlegen und Wieder-Aktivieren zählen — sonst ließe sich die
     // Grenze per Stilllegen → neu anlegen → wieder aktivieren umgehen. Pro laut Server; unklar → letzter sicherer Stand, sonst „gleich nochmal“.
     const becomesActive = v.active === true && (site === 'new' || !site.active);
-    if (becomesActive && !(await siteGate(client, GERUESTDEX_VOR_ORT)).allowed) throw new Error(siteGateText(GERUESTDEX_VOR_ORT, org.role === 'owner'));
+    const grenze = async () => {
+      if (!(await siteGate(client, GERUESTDEX_VOR_ORT)).allowed) throw new Error(siteGateText(GERUESTDEX_VOR_ORT, org.role === 'owner'));
+    };
+    if (becomesActive && site !== 'new') await grenze();
     // Lehnt der Server ab (NACHTRAG-PAYWALL-2026-11-25, z. B. zweiter Tab), kommt derselbe Hinweis.
     await mitGrenzText(
       saveSite(
@@ -42,6 +46,8 @@ export function SiteDialog({
           kartenpunkt_neu: v.kartenpunkt_neu === true,
         },
         site === 'new' ? undefined : site,
+        versuch,
+        becomesActive ? grenze : undefined,
       ),
       siteGateText(GERUESTDEX_VOR_ORT, org.role === 'owner'),
     );

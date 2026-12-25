@@ -72,10 +72,13 @@ export function readableDbError(error: { message: string; code?: string }): stri
 export class DbFehler extends Error {
   art: DbFehlerArt | null;
   roh: string;
-  constructor(message: string, art: DbFehlerArt | null, roh: string) {
+  /** Fehlernummer des Servers, z. B. 23505 = „gibt es schon“ */
+  code?: string;
+  constructor(message: string, art: DbFehlerArt | null, roh: string, code?: string) {
     super(message);
     this.art = art;
     this.roh = roh;
+    this.code = code;
   }
 }
 
@@ -84,7 +87,7 @@ export function fail(msg: string, error: { message: string; code?: string } | nu
   const text = readableDbError(error);
   // Originalmeldung für die Fehlersuche in der Konsole, auf der Seite nur der verständliche Text
   if (text !== error.message) console.error(`${msg}:`, error);
-  throw new DbFehler(`${msg}: ${text}`, dbFehlerArt(error), error.message ?? '');
+  throw new DbFehler(`${msg}: ${text}`, dbFehlerArt(error), error.message ?? '', error.code);
 }
 
 /**

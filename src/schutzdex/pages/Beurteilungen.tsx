@@ -5,6 +5,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useAppAuth } from '../../auth/AppAuthContext';
 import { useOrg } from '../../components/OrgContext';
 import { LoadGuard, useAsync, useUnsavedGuard } from '../../components/ui';
+import { einmalAnlegen, neuerVersuch, versuchsFehler } from '../../lib/einmal';
 import { fmtDate, fmtDateTime } from '../../lib/format';
 import { openReportWindowAfter, pdfSaveHint } from '../../lib/print';
 import { istGratisGrenze, proFuerAnzeige, proFuerGrenze } from '../../lib/proStand';
@@ -233,6 +234,8 @@ export function BeurteilungNeu() {
   const [fehler, setFehler] = useState('');
   const [keinPro, setKeinPro] = useState(false);
   const lock = useRef(false);
+  // Je Entwurf eine feste Kennung: Geht beim Speichern nur die Antwort verloren, entsteht beim zweiten Tippen keine zweite
+  const versuch = useRef(neuerVersuch());
   const [gespeichert, setGespeichert] = useState(false);
   useUnsavedGuard(!gespeichert && (!!entwurf || busy === 'ki'));
 
@@ -259,6 +262,7 @@ export function BeurteilungNeu() {
         branche: branche.trim() || 'Allgemein',
         taetigkeit: taetigkeit.trim() || undefined,
       });
+      versuch.current = neuerVersuch();
       setQuelle('ki');
       setEntwurf(e);
     } catch (e) {
@@ -271,6 +275,7 @@ export function BeurteilungNeu() {
 
   function onSelbst() {
     setFehler('');
+    versuch.current = neuerVersuch();
     setQuelle('manuell');
     setEntwurf({ titel: `Gefährdungsbeurteilung ${taetigkeit.trim() || branche.trim() || org?.name || ''}`.trim(), content: [leereGefaehrdung()] });
   }
@@ -289,19 +294,21 @@ export function BeurteilungNeu() {
     setBusy('speichern');
     try {
       if (!(await proPruefen())) return;
-      const id = await createAssessment(client, {
+      const eingabe = {
         orgId: org.id,
         entwurf: sauber,
         land: (org.land ?? 'DE') as Land,
         branche: branche.trim() || null,
         taetigkeit: taetigkeit.trim() || null,
         generiertVon: quelle,
-      });
+      };
+      const v = versuch.current;
+      await einmalAnlegen(client, 'assessment', v, eingabe, (id) => createAssessment(client, eingabe, id), (id) => updateAssessmentContent(client, id, sauber));
       setGespeichert(true);
-      navigate(`${base}/${id}`, { replace: true });
+      navigate(`${base}/${v.id}`, { replace: true });
     } catch (e) {
       if (istGratisGrenze(e)) setKeinPro(true);
-      else setFehler(e instanceof Error ? e.message : String(e));
+      else setFehler(versuchsFehler(e, versuch.current, 'Speichern'));
     } finally {
       lock.current = false;
       setBusy('');

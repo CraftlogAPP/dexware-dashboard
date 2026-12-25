@@ -5,6 +5,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { fetchAllRows } from '../lib/fetchAll';
 import { orgProStand } from '../lib/proStand';
 import { fail } from '../lib/orgApi';
+import { einmalAnlegen, neuerVersuch, type Versuch } from '../lib/einmal';
 import { addDays, dayToUTC, type Day } from './turnus';
 import { parseRole } from './types';
 import type {
@@ -35,7 +36,8 @@ export interface OdData {
   setPropertyActive(id: string, active: boolean): Promise<void>;
   /** alle Leistungen des Betriebs, auch beendete */
   listServices(): Promise<OdService[]>;
-  saveService(s: ServiceInput): Promise<void>;
+  /** `versuch` nur beim Anlegen: feste Kennung, ein zweites Tippen nach verlorener Antwort legt nichts doppelt an */
+  saveService(s: ServiceInput, versuch?: Versuch): Promise<void>;
   setServiceActive(id: string, active: boolean): Promise<void>;
   /** Kennt die Datenbank feste Termine (Abfuhrkalender)? Sonst bietet die Oberfläche sie nicht an. */
   festeTermineMoeglich(): Promise<boolean>;
@@ -242,19 +244,21 @@ export function supabaseData(sb: SupabaseClient, orgId: string): OdData {
       if (data.length) terminSpalten = hatTerminSpalten(data[0]);
       return data.map(leistungLesen);
     },
-    async saveService(s) {
+    async saveService(s, versuch = neuerVersuch()) {
       const row = {
         name: s.name.trim(),
         ...turnusSpalten(s),
         start_on: s.start_on,
         notes: s.notes,
       };
-      const q = s.id
-        ? sb.from('service').update(row).eq('id', s.id).select('id')
-        : sb.from('service').insert({ ...row, org_id: orgId, property_id: s.property_id, template_key: s.template_key ?? null }).select('id');
-      const { data, error } = await q;
-      if (error) fail($t('od.data.leistungNichtGespeichert'), error);
-      if (!data?.length) throw new Error($t('od.data.leistungNichtGespeichertLeistung'));
+      const speichern = async (id: string, neu: boolean) => {
+        const zeile = { ...row, id, org_id: orgId, property_id: s.property_id, template_key: s.template_key ?? null };
+        const { data, error } = await (neu ? sb.from('service').insert(zeile).select('id') : sb.from('service').update(row).eq('id', id).select('id'));
+        if (error) fail($t('od.data.leistungNichtGespeichert'), error);
+        if (!data?.length) throw new Error($t('od.data.leistungNichtGespeichertLeistung'));
+      };
+      if (s.id) await speichern(s.id, false);
+      else await einmalAnlegen(sb, 'service', versuch, s, (id) => speichern(id, true), (id) => speichern(id, false));
     },
     async setServiceActive(id, active) {
       const { data, error } = await sb.from('service').update({ active }).eq('id', id).select('id');

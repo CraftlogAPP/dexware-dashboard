@@ -4,6 +4,7 @@ import { useAppAuth } from '../../auth/AppAuthContext';
 import { useOrg } from '../../components/OrgContext';
 import { LoadGuard, useAsync } from '../../components/ui';
 import { FormDialog, orNull, s, type FormValues } from '../../components/form';
+import { festeId, type Versuch } from '../../lib/einmal';
 import { deleteCustomer, fetchCustomers, fetchDevices, fetchInspectionMeta, saveCustomer, type InspMeta } from '../api';
 import { geraeteStand, lastInspectionByDevice } from '../labels';
 import type { Customer, Device } from '../types';
@@ -29,7 +30,7 @@ export function Customers() {
     return { customers, devices, letzte: lastInspectionByDevice(meta) };
   }, [client]);
 
-  async function onSave(v: FormValues) {
+  async function onSave(v: FormValues, versuch: Versuch) {
     if (!org) throw new Error('Kein Betrieb geladen');
     await saveCustomer(
       client,
@@ -40,6 +41,7 @@ export function Customers() {
         contact: orNull(v.contact),
       },
       editing === 'new' ? undefined : (editing ?? undefined),
+      editing === 'new' ? festeId(versuch) : undefined,
     );
     state.reload();
   }

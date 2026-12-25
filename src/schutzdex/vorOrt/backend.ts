@@ -4,10 +4,11 @@
 
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { fetchAllOf } from '../../lib/completeQueries';
+import { einmalAnlegen, type Versuch } from '../../lib/einmal';
 import { fail } from '../../lib/orgApi';
 import { isNetworkError } from '../../pruefen/backend';
 import { kvGet, kvPut } from '../../pruefen/kv';
-import { insertMember } from '../api';
+import { insertMember, updateMember } from '../api';
 import { memberGate, type MemberGate } from '../pro';
 import type { Briefing, Member } from '../types';
 import { withoutLanguage, withoutNewFields, type CompletionRow } from './rows';
@@ -40,8 +41,11 @@ export interface SdBackend {
    * Nachtrags (Thema, Inhaltsversion, unterweisende Person) noch nicht, wird ohne sie gespeichert (wie die App).
    */
   insertCompletion(row: CompletionRow): Promise<{ fieldsDropped: boolean }>;
-  /** Mitarbeiter anlegen (Name, Tätigkeit) — wie addMember in der App. */
-  addMember(orgId: string, input: { name: string; taetigkeit: string | null }): Promise<void>;
+  /**
+   * Mitarbeiter anlegen (Name, Tätigkeit) — wie addMember in der App. `versuch`: feste Kennung, ein zweites Tippen nach
+   * verlorener Antwort legt niemanden doppelt an. `grenze` prüft die Gratis-Grenze, bevor wirklich jemand dazukommt.
+   */
+  addMember(orgId: string, input: { name: string; taetigkeit: string | null }, versuch: Versuch, grenze: () => Promise<void>): Promise<void>;
   /** Gratis-Grenze: 2 aktive Mitarbeiter ohne Pro. Unklar (Zählung/Pro) → ProUnklarError („gleich nochmal“), nie still erlauben. */
   memberGate(): Promise<MemberGate>;
 }
@@ -95,8 +99,13 @@ export function supabaseSdBackend(sb: SupabaseClient, proStand: () => Promise<bo
       return { fieldsDropped };
     },
 
-    async addMember(orgId, input) {
-      await insertMember(sb, orgId, { name: input.name, taetigkeit: input.taetigkeit, email: null, telefon: null, eintritt_am: null, aktiv: true });
+    async addMember(orgId, input, versuch, grenze) {
+      const zeile = { name: input.name, taetigkeit: input.taetigkeit, email: null, telefon: null, eintritt_am: null, aktiv: true };
+      const anlegen = async (id: string) => {
+        await grenze();
+        await insertMember(sb, orgId, zeile, id);
+      };
+      await einmalAnlegen(sb, 'member', versuch, input, anlegen, (id) => updateMember(sb, id, zeile));
     },
 
     memberGate: () => memberGate(sb, proStand),

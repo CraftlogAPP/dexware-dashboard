@@ -213,10 +213,12 @@ export async function insertTrip(
   sb: SupabaseClient,
   userId: string,
   input: TripInput,
+  /** Feste Kennung aus dem Formular (lib/einmal.ts) */
+  id: string = uid('trip_'),
 ): Promise<void> {
   const now = new Date().toISOString();
   const trip: TripData = {
-    id: uid('trip_'),
+    id,
     vehicleId: input.vehicleId,
     startTime: input.startTime,
     endTime: input.endTime,
@@ -395,6 +397,8 @@ export async function saveVehicle(
   userId: string,
   input: VehicleInput,
   existing?: Vehicle,
+  /** Neu: feste Kennung aus dem Formular — ein zweites Senden trifft denselben Eintrag */
+  id: string = crypto.randomUUID(),
 ): Promise<void> {
   if (existing) {
     await patchSyncItem(
@@ -407,7 +411,7 @@ export async function saveVehicle(
     return;
   }
   const vehicle: Vehicle = {
-    id: crypto.randomUUID(),
+    id,
     ...input,
     isDefault: false,
     createdAt: new Date().toISOString(),
@@ -495,10 +499,12 @@ export async function insertPlace(
   sb: SupabaseClient,
   userId: string,
   input: PlaceInput,
+  /** Feste Kennung aus dem Formular — ein zweites Senden trifft denselben Eintrag */
+  id: string = uid('plc_'),
 ): Promise<void> {
   const now = new Date().toISOString();
   const place: SavedPlace = {
-    id: uid('plc_'),
+    id,
     label: input.label,
     type: input.type,
     latitude: 0,

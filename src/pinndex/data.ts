@@ -8,6 +8,7 @@ import type { RealtimeChannel, SupabaseClient } from '@supabase/supabase-js';
 import { fetchAllOf } from '../lib/completeQueries';
 import { fetchAllRows } from '../lib/fetchAll';
 import { fail as failRoh, kontoId } from '../lib/orgApi';
+import { einmalAnlegen, neuerVersuch, type Versuch } from '../lib/einmal';
 import { geocodeAddress, type GeoPoint } from './geocode';
 import { NICHTS_GEAENDERT, newId, officeRuleMessage, serverText, umhaengenGesperrt, UMHAENGEN_TEXT } from './logic';
 import type {
@@ -129,12 +130,13 @@ export interface PinnData {
   /** Ereignisse mehrerer Karten bestimmter Arten (z. B. letzte Starts, Korrekturen). */
   eventsOf(jobIds: string[], kinds: JobEvent['kind'][]): Promise<JobEvent[]>;
   /** Anlegen (ohne id, alle Felder) oder Stammdaten ändern (mit id — nur die geänderten Felder, Fund 7). */
-  saveJob(input: JobInput | Partial<JobInput>, id?: string): Promise<Job>;
+  /** `versuch` nur beim Anlegen: feste Kennung, ein zweites Tippen nach verlorener Antwort legt nichts doppelt an */
+  saveJob(input: JobInput | Partial<JobInput>, id?: string, versuch?: Versuch): Promise<Job>;
   /** Ziehen auf der Pinnwand: Monteur und/oder Tag ändern. */
   moveJob(id: string, patch: { assignee_id?: string | null; scheduled_at?: string | null }): Promise<void>;
   setStatus(id: string, to: JobStatus, extra?: StatusExtra): Promise<void>;
   fixTime(id: string, seconds: number, note: string): Promise<void>;
-  saveCustomer(input: CustomerInput, id?: string): Promise<Customer>;
+  saveCustomer(input: CustomerInput, id?: string, versuch?: Versuch): Promise<Customer>;
   deleteCustomer(id: string): Promise<void>;
   teamCode(renew: boolean): Promise<TeamCodeInfo | null>;
   seats(): Promise<{ limit: number; members: number } | null>;
@@ -332,7 +334,7 @@ export function supabaseData(sb: SupabaseClient, orgId: string, opts: { zeit?: b
       return out;
     },
 
-    async saveJob(input, id) {
+    async saveJob(input, id, versuch = neuerVersuch()) {
       if (id) await umhaengenPruefen(id, input.assignee_id);
       if (id) {
         // nichts geändert → nichts schreiben (kein leerer Verlauf, keine Mitteilung)
@@ -346,12 +348,24 @@ export function supabaseData(sb: SupabaseClient, orgId: string, opts: { zeit?: b
         if (error) fail('Auftrag konnte nicht gespeichert werden', error);
         return data as Job;
       }
-      // created_by/status/… setzt der Server (Spaltenrechte erlauben nur Stammdaten + id/org_id)
-      const row = { ...input, id: newId(), org_id: orgId };
-      const { data, error } = await sb.from('job').insert(row).select(JOB_COLS).single();
-      officeRule(error);
-      if (error) fail('Auftrag konnte nicht angelegt werden', error);
-      return data as Job;
+      let job: Job | null = null;
+      await einmalAnlegen(
+        sb,
+        'job',
+        versuch,
+        input,
+        async (neu) => {
+          // created_by/status/… setzt der Server (Spaltenrechte erlauben nur Stammdaten + id/org_id)
+          const { data, error } = await sb.from('job').insert({ ...input, id: neu, org_id: orgId }).select(JOB_COLS).single();
+          officeRule(error);
+          if (error) fail('Auftrag konnte nicht angelegt werden', error);
+          job = data as Job;
+        },
+        async (da) => {
+          job = await this.saveJob(input, da);
+        },
+      );
+      return job ?? (await this.saveJob({}, versuch.id)); // schon da und unverändert: nur laden
     },
 
     async moveJob(id, patch) {
@@ -379,15 +393,28 @@ export function supabaseData(sb: SupabaseClient, orgId: string, opts: { zeit?: b
       if (error) fail('Zeit konnte nicht korrigiert werden', error);
     },
 
-    async saveCustomer(input, id) {
+    async saveCustomer(input, id, versuch = neuerVersuch()) {
       if (id) {
         const { data, error } = await sb.from('customer').update(input).eq('id', id).eq('org_id', orgId).select(CUSTOMER_COLS).single();
         if (error) fail('Kunde konnte nicht gespeichert werden', error);
         return data as Customer;
       }
-      const { data, error } = await sb.from('customer').insert({ ...input, id: newId(), org_id: orgId }).select(CUSTOMER_COLS).single();
-      if (error) fail('Kunde konnte nicht angelegt werden', error);
-      return data as Customer;
+      let kunde: Customer | null = null;
+      await einmalAnlegen(
+        sb,
+        'customer',
+        versuch,
+        input,
+        async (neu) => {
+          const { data, error } = await sb.from('customer').insert({ ...input, id: neu, org_id: orgId }).select(CUSTOMER_COLS).single();
+          if (error) fail('Kunde konnte nicht angelegt werden', error);
+          kunde = data as Customer;
+        },
+        async (da) => {
+          kunde = await this.saveCustomer(input, da);
+        },
+      );
+      return kunde ?? (await this.saveCustomer(input, versuch.id));
     },
 
     async deleteCustomer(id) {

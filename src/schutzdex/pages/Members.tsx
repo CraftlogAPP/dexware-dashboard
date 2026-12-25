@@ -3,6 +3,7 @@ import { useAppAuth } from '../../auth/AppAuthContext';
 import { useOrg } from '../../components/OrgContext';
 import { LoadGuard, StatusBadge, useAsync } from '../../components/ui';
 import { FormDialog, orNull, s, type FormValues } from '../../components/form';
+import { einmalAnlegen, type Versuch } from '../../lib/einmal';
 import { fmtDate, fmtDateTime } from '../../lib/format';
 import {
   countAssignments,
@@ -39,7 +40,7 @@ export function Members() {
     return { members, briefings, completions };
   }, [client]);
 
-  async function onSave(v: FormValues) {
+  async function onSave(v: FormValues, versuch: Versuch) {
     if (!org) throw new Error('Kein Betrieb geladen');
     const input = {
       name: s(v.name),
@@ -52,13 +53,22 @@ export function Members() {
     // Gratis-Grenze wie in der App: ohne Pro 2 aktive Mitarbeiter (neu anlegen oder wieder aktiv setzen).
     // Pro unklar → letzter sicherer Stand, sonst „gleich nochmal“ (vorher: im Zweifel erlaubt; ohne Sitzung gar nicht geprüft).
     const becomesActive = input.aktiv && (editing === 'new' || (!!editing && !editing.aktiv));
-    if (becomesActive) {
+    const grenze = async () => {
+      if (!becomesActive) return;
       const gate = await memberGate(client, () => schutzProStand(app, session ?? null));
       if (!gate.allowed) throw new Error(MEMBER_GATE_TEXT);
-    }
+    };
     try {
-      if (editing === 'new') await insertMember(client, org.org.id, input);
-      else if (editing) await updateMember(client, editing.id, input);
+      if (editing === 'new') {
+        const anlegen = async (id: string) => {
+          await grenze();
+          await insertMember(client, org.org.id, input, id);
+        };
+        await einmalAnlegen(client, 'member', versuch, input, anlegen, (id) => updateMember(client, id, input));
+      } else if (editing) {
+        await grenze();
+        await updateMember(client, editing.id, input);
+      }
     } catch (e) {
       // Lehnt der Server wegen der Gratis-Grenze ab (falls ein Nachtrag sie dort prüft): derselbe Hinweis
       if (istGratisGrenze(e)) throw new Error(MEMBER_GATE_TEXT);

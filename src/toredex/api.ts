@@ -2,6 +2,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { signPhotos } from '../lib/photos';
 import { withGpsProof } from '../lib/gpsProof';
 import { fail } from '../lib/orgApi';
+import { neuerVersuch, zeileAnlegen, type Versuch } from '../lib/einmal';
 import { fetchAllOf, fetchLatestWindow } from '../lib/completeQueries';
 import { markiereOhneEintrag, mitOhneEintrag } from '../pruefen/ohneEintrag';
 import { weiterOffen, type WeiterOffen } from '../pruefen/weiterOffen';
@@ -95,6 +96,9 @@ export async function saveSite(
   orgId: string,
   input: SiteInput,
   existing?: Site,
+  /** Neu: feste Kennung aus dem Formular, dazu die Gratis-Grenze (lib/einmal.ts) */
+  versuch: Versuch = neuerVersuch(),
+  grenze?: () => Promise<void>,
 ): Promise<void> {
   if (existing) {
     // Nur geänderte Spalten (Qualitätsrunde 01.12.2026): ein altes Formular überschreibt sonst, was die App inzwischen
@@ -105,8 +109,7 @@ export async function saveSite(
     if (error) fail('Objekt konnte nicht gespeichert werden', error);
     return;
   }
-  const { error } = await sb.from('site').upsert(siteRow(orgId, input));
-  if (error) fail('Objekt konnte nicht gespeichert werden', error);
+  await zeileAnlegen(sb, 'site', versuch, siteRow(orgId, input), 'Objekt konnte nicht gespeichert werden', grenze);
 }
 
 /** Neue Einträge aus dem Import (feste ids): „gibt es schon“ bei EINER Zeile = Wiederholung nach verlorener Antwort. */
@@ -144,6 +147,9 @@ export async function saveGate(
   orgId: string,
   input: GateInput,
   existing?: Gate,
+  /** Neu: feste Kennung aus dem Formular, dazu die Gratis-Grenze (lib/einmal.ts) */
+  versuch: Versuch = neuerVersuch(),
+  grenze?: () => Promise<void>,
 ): Promise<void> {
   if (existing) {
     // Nur geänderte Spalten (Qualitätsrunde 01.12.2026): ein altes Formular überschreibt sonst, was die App inzwischen
@@ -154,8 +160,7 @@ export async function saveGate(
     if (error) fail('Tor konnte nicht gespeichert werden', error);
     return;
   }
-  const { error } = await sb.from('gate').upsert(gateRow(orgId, input));
-  if (error) fail('Tor konnte nicht gespeichert werden', error);
+  await zeileAnlegen(sb, 'gate', versuch, gateRow(orgId, input), 'Tor konnte nicht gespeichert werden', grenze);
 }
 
 /** Neue Einträge aus dem Import (feste ids): „gibt es schon“ bei EINER Zeile = Wiederholung nach verlorener Antwort. */

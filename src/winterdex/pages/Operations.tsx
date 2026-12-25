@@ -21,6 +21,7 @@ import {
   s,
   type FormValues,
 } from '../../components/form';
+import { einmalAnlegen, type Versuch } from '../../lib/einmal';
 import { fmtDateTime, parseLocalDate, toInputDate } from '../../lib/format';
 import { gritLabel, propertyNameMap, quelleListe, weatherLabel } from '../labels';
 import { streuFreitextSpeichern } from '../streuUS';
@@ -35,7 +36,6 @@ export function Operations() {
   const { data: org } = useOrg();
   const [adding, setAdding] = useState(false);
   // eine Kennung je geöffnetem Formular: „Speichern“ nach verlorener Antwort nochmal = derselbe Einsatz, nicht doppelt
-  const [neuId, setNeuId] = useState<string | null>(null);
   // Gratis nach Ablauf von Pro: Ablehnung des Servers → Auswahl/Tausch bzw. Pro statt Formular-Fehler
   const [gratis, setGratis] = useState<{ art: GratisArt; propertyId: string } | null>(null);
   const { pathname } = useLocation();
@@ -72,7 +72,7 @@ export function Operations() {
   );
   useLiveRefresh([opsState.refresh]);
 
-  async function onAdd(v: FormValues) {
+  async function onAdd(v: FormValues, versuch: Versuch) {
     if (!org || !session) throw new Error($t('wd.pages.Operations.keinBetriebGeladen'));
     const started = isoFromLocal(v.started_at);
     if (!started) throw new Error($t('wd.pages.Operations.bitteEinenGueltigenZeitpunkt'));
@@ -81,7 +81,7 @@ export function Operations() {
     const ended = isoFromLocal(v.ended_at);
     if (ended && Date.parse(ended) < Date.parse(started)) throw new Error($t('wd.pages.Operations.dasEndeLiegtVor'));
     try {
-      await addOperation(client, org.org.id, session.user.id, {
+      const eingabe = {
         property_id: s(v.property_id),
         started_at: started,
         ended_at: isoFromLocal(v.ended_at),
@@ -91,8 +91,9 @@ export function Operations() {
         notes: orNull(v.notes),
         performer_name: orNull(v.performer_name),
         ausfuehrung: leseAusfuehrung(v.ausfuehrung),
-        id: neuId ?? undefined,
-      });
+      };
+      // Einsätze sind unveränderlich: Kam der erste Versuch doch an und wurde danach etwas geändert, sagt das der Fehler
+      await einmalAnlegen(client, 'operation', versuch, eingabe, (id) => addOperation(client, org.org.id, session.user.id, { ...eingabe, id }));
     } catch (e) {
       const art = gratisArt(e);
       if (!art) throw e;
@@ -150,10 +151,7 @@ export function Operations() {
         {canBackfill && (
           <button
             className="btn"
-            onClick={() => {
-              setNeuId(crypto.randomUUID());
-              setAdding(true);
-            }}
+            onClick={() => setAdding(true)}
           >
             {$t('wd.pages.Operations.einsatzNachtragen')}
           </button>

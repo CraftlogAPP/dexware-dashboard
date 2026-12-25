@@ -6,6 +6,7 @@ import { useOrg } from '../../components/OrgContext';
 import { isOwnerOrAdmin } from '../../lib/orgApi';
 import { LoadGuard, StatusBadge, useAsync } from '../../components/ui';
 import { FormDialog, Modal, orNull, s, type FormValues } from '../../components/form';
+import type { Versuch } from '../../lib/einmal';
 import { fmtDateTime, gpsLabel } from '../../lib/format';
 import {
   fetchDefects,
@@ -92,7 +93,7 @@ export function SiteDetail() {
     return { site, items, inspections, meta, defects };
   }, [client, id]);
 
-  async function onSaveItem(v: FormValues) {
+  async function onSaveItem(v: FormValues, versuch: Versuch) {
     if (!org || !id) throw new Error('Kein Betrieb geladen');
     const wllText = s(v.wll);
     const wll = wllText ? parseWll(wllText) : undefined;
@@ -107,7 +108,10 @@ export function SiteDetail() {
     // Neu anlegen zählt wie Wieder-in-Betrieb-Nehmen — beim Speichern erneut geprüft (Dialog lange offen, zweiter Tab),
     // seit NACHTRAG-PAYWALL-2026-11-25 lehnt auch der Server ab (dann derselbe Hinweis).
     const isNew = editingItem === 'new' && !retired;
-    if ((isNew || backInUse) && !(await unitGate(client, HEBEDEX_VOR_ORT)).allowed) throw new Error(gateText(HEBEDEX_VOR_ORT, inhaber));
+    const grenze = async () => {
+      if (!(await unitGate(client, HEBEDEX_VOR_ORT)).allowed) throw new Error(gateText(HEBEDEX_VOR_ORT, inhaber));
+    };
+    if (backInUse) await grenze();
     await mitGrenzText(
       saveItem(
         client,
@@ -130,6 +134,8 @@ export function SiteDetail() {
           retire_reason: orNull(v.retire_reason),
         },
         editingItem === 'new' ? undefined : (editingItem ?? undefined),
+        versuch,
+        isNew ? grenze : undefined,
       ),
       gateText(HEBEDEX_VOR_ORT, inhaber),
     );

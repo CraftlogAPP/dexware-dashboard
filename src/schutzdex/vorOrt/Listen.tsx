@@ -6,6 +6,7 @@ import { Link } from 'react-router-dom';
 import { ChevronRight, CloudOff, Plus, Search, Smartphone } from 'lucide-react';
 import { Modal } from '../../components/form';
 import { LoadGuard } from '../../components/ui';
+import { neuerVersuch, versuchsFehler } from '../../lib/einmal';
 import { fmtDateTime } from '../../lib/format';
 import { MEMBER_GATE_TEXT } from '../pro';
 import type { SdState } from './backend';
@@ -120,6 +121,8 @@ export function Mitarbeiter() {
   const [error, setError] = useState<string | null>(null);
   // Doppeltipp: ohne Sperre würde der Mitarbeiter doppelt angelegt (zählt auch gegen die Gratis-Grenze)
   const lock = useRef(false);
+  // Je geöffnetem Formular eine feste Kennung: Geht nur die Antwort verloren, legt ein zweites Tippen niemanden doppelt an
+  const versuch = useRef(neuerVersuch());
 
   const startNew = async () => {
     if (lock.current) return;
@@ -135,6 +138,7 @@ export function Mitarbeiter() {
       }
       if (!g.allowed) return setGate(true);
       setError(null);
+      versuch.current = neuerVersuch();
       setAdding(true);
     } finally {
       lock.current = false;
@@ -146,19 +150,23 @@ export function Mitarbeiter() {
     lock.current = true;
     setBusy(true);
     setError(null);
+    let voll = false;
+    const grenze = async () => {
+      voll = !(await be.memberGate()).allowed;
+      if (voll) throw new Error(MEMBER_GATE_TEXT);
+    };
     try {
-      const g = await be.memberGate();
-      if (!g.allowed) {
-        setAdding(false);
-        return setGate(true);
-      }
-      await be.addMember(orgId, { name: name.trim(), taetigkeit: job.trim() || null });
+      await be.addMember(orgId, { name: name.trim(), taetigkeit: job.trim() || null }, versuch.current, grenze);
       setName('');
       setJob('');
       setAdding(false);
       state.reload();
     } catch (e) {
-      setError(`Speichern fehlgeschlagen: ${e instanceof Error ? e.message : String(e)}`);
+      if (voll) {
+        setAdding(false);
+        return setGate(true);
+      }
+      setError(`Speichern fehlgeschlagen: ${versuchsFehler(e, versuch.current, 'Mitarbeiter hinzufügen')}`);
     } finally {
       setBusy(false);
       lock.current = false;

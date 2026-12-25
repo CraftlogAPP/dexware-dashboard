@@ -4,6 +4,7 @@ import { useOrg } from '../../components/OrgContext';
 import { LoadGuard, useAsync } from '../../components/ui';
 import { LadeHinweis } from '../../components/LadeHinweis';
 import { FormDialog, orNull, s, type FormValues } from '../../components/form';
+import { einmalAnlegen, type Versuch } from '../../lib/einmal';
 import { fmtDate } from '../../lib/format';
 import { addAssignment, fetchAssignments, fetchBriefings, fetchMembers } from '../api';
 import { AssignmentBadge } from '../badges';
@@ -34,14 +35,15 @@ export function Assignments() {
     [client, memberId],
   );
 
-  async function onAdd(v: FormValues) {
+  async function onAdd(v: FormValues, versuch: Versuch) {
     if (!org) throw new Error('Kein Betrieb geladen');
-    await addAssignment(client, org.org.id, {
+    const eingabe = {
       briefing_id: s(v.briefing_id),
       member_id: s(v.member_id),
       faellig_am: orNull(v.faellig_am),
       wiederholung: s(v.wiederholung) || 'jaehrlich',
-    });
+    };
+    await einmalAnlegen(client, 'assignment', versuch, eingabe, (id) => addAssignment(client, org.org.id, eingabe, id));
     asgState.reload();
   }
 

@@ -215,6 +215,8 @@ function NewCustomer({ r }: { r: ServiceRequest }) {
   const { data, org, base, can } = useInst();
   const isOwner = can('kunden'); // RLS site_insert: Inhaber oder Recht „Kunden & Anlagen“
   const navigate = useNavigate();
+  // Feste Kennung: Geht nur die Antwort verloren, legt ein zweites Tippen keinen zweiten Kunden an (insertSites)
+  const [id] = useState(() => crypto.randomUUID());
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const intro =
@@ -227,7 +229,6 @@ function NewCustomer({ r }: { r: ServiceRequest }) {
     setBusy(true);
     setError(null);
     try {
-      const id = crypto.randomUUID();
       const name = (r.contact_name ?? '').trim().slice(0, 120) || 'Neuer Kunde';
       const email = (r.contact_email ?? '').trim();
       await data.insertSites([

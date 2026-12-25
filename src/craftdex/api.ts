@@ -234,11 +234,13 @@ export async function insertProject(
   sb: SupabaseClient,
   userId: string,
   input: ProjectHeadInput,
+  /** Feste Kennung aus dem Formular (lib/einmal.ts) */
+  id: string = crypto.randomUUID(),
 ): Promise<void> {
   const waehrung = input.budget != null ? await fetchWaehrungVorgabe(sb) : 'EUR';
   const now = Date.now();
   const project: ProjectData = {
-    id: crypto.randomUUID(),
+    id,
     title: input.title,
     category: input.category,
     status: input.status,

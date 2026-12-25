@@ -2,6 +2,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { signPhotos } from '../lib/photos';
 import { withGpsProof } from '../lib/gpsProof';
 import { fail } from '../lib/orgApi';
+import { einmalAnlegen, type Versuch } from '../lib/einmal';
 import { fetchAllOf, fetchLatestWindow } from '../lib/completeQueries';
 import type {
   Customer,
@@ -110,8 +111,10 @@ export async function saveCustomer(
   orgId: string,
   input: CustomerInput,
   existing?: Customer,
+  /** Neu: feste Kennung aus dem Formular — ein zweites Senden trifft denselben Kunden */
+  neueId?: string,
 ): Promise<void> {
-  const { error } = await sb.from('customer').upsert(customerRow(orgId, input, existing));
+  const { error } = await sb.from('customer').upsert({ ...customerRow(orgId, input, existing), ...(neueId ? { id: neueId } : {}) });
   if (error) fail('Kunde konnte nicht gespeichert werden', error);
 }
 
@@ -161,7 +164,7 @@ export async function saveDevice(
   sb: SupabaseClient,
   orgId: string,
   input: DeviceInput | Partial<DeviceInput>,
-  existing?: Device,
+  existing?: Pick<Device, 'id'>,
   /** feste id für ein neues Gerät (die Geräte-ID „PD-…“ hängt daran; Wiederholen legt kein zweites an) */
   neueId?: string,
 ): Promise<void> {
@@ -221,20 +224,29 @@ export interface InspectionInput {
   notes: string | null;
 }
 
-/** Prüfung erfassen; die Frist am Gerät folgt der jüngsten gültigen Prüfung (wie App + Server). */
+/**
+ * Prüfung erfassen; die Frist am Gerät folgt der jüngsten gültigen Prüfung (wie App + Server).
+ * `grenze` prüft die Gratis-Grenze, bevor eine neue Prüfung entsteht. War sie nach einer verlorenen Antwort schon da, zählt
+ * sie dort nicht noch einmal. Die Frist wird auch dann nachgerechnet (dabei ging die Verbindung ja verloren).
+ */
 export async function addInspection(
   sb: SupabaseClient,
   orgId: string,
   input: InspectionInput,
+  versuch: Versuch,
+  grenze: () => Promise<void> = async () => {},
 ): Promise<string | null> {
-  const { error } = await sb.from('inspection').insert({
-    id: crypto.randomUUID(),
-    org_id: orgId,
-    ...input,
-    photo_urls: [],
-    created_at: new Date().toISOString(),
+  await einmalAnlegen(sb, 'inspection', versuch, input, async (id) => {
+    await grenze();
+    const { error } = await sb.from('inspection').insert({
+      id,
+      org_id: orgId,
+      ...input,
+      photo_urls: [],
+      created_at: new Date().toISOString(),
+    });
+    if (error) fail('Prüfung konnte nicht gespeichert werden', error);
   });
-  if (error) fail('Prüfung konnte nicht gespeichert werden', error);
   // Die Frist am Gerät gehört der JÜNGSTEN gültigen Prüfung (Server-Trigger inspection_set_device_due, App seit 10.11.).
   // Nicht blind die eben erfasste Frist setzen: eine nachgetragene ältere Prüfung würde sonst die Frist einer neueren
   // überschreiben. Die Neuberechnung liefert dasselbe wie der Trigger und trägt auch, falls er (noch) fehlt.

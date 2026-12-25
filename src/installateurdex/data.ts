@@ -567,7 +567,8 @@ export function supabaseData(sb: SupabaseClient): InstData {
     async insertSites(rows) {
       if (!rows.length) return;
       const { error } = await sb.from('site').insert(rows);
-      if (error) fail('Objekte konnten nicht angelegt werden', error);
+      // „gibt es schon“ bei EINER Zeile mit fester Kennung = Wiederholung nach verlorener Antwort
+      if (error && !(rows.length === 1 && error.code === '23505')) fail('Objekte konnten nicht angelegt werden', error);
     },
 
     async insertAssets(rows) {

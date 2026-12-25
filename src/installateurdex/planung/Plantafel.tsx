@@ -10,6 +10,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { AlertTriangle, CalendarDays, CalendarPlus, ChevronLeft, ChevronRight, Clock, Plus, X } from 'lucide-react';
 import { LoadGuard, useAsync, useLiveRefresh } from '../../components/ui';
 import { Modal } from '../../components/form';
+import { neuerVersuch, type Versuch } from '../../lib/einmal';
 import { useInst } from '../context';
 import { kindInfo, type Asset, type Site } from '../types';
 import {
@@ -1180,10 +1181,10 @@ export function Plantafel() {
                   canEdit={!draft.orig || canEdit(draft.orig)}
                   canDelete={!!draft.orig && canDelete(draft.orig)}
                   base={base}
-                  onSave={async (input) => {
+                  onSave={async (input, versuch) => {
                     const p = ext.planung;
                     if (draft.id) await p.updateAppointment(draft.id, input);
-                    else await p.createAppointment(org.id, input);
+                    else await p.createAppointment(org.id, input, versuch);
                     // wie App: Anfrage bekommt den Termin mit (Status „Termin geplant“) — Fehler halten nichts auf
                     const req = input.request_id ? openReqs.find((r) => r.id === input.request_id) : undefined;
                     if (req && req.status === 'new') await p.markRequestScheduled(req.id).catch(() => {});
@@ -1299,9 +1300,10 @@ function ApptDialog({
   canEdit: boolean;
   canDelete: boolean;
   base: string;
-  onSave: (input: ApptInput) => Promise<void>;
+  onSave: (input: ApptInput, versuch: Versuch) => Promise<void>;
   onDelete: () => Promise<void>;
 }) {
+  const [versuch] = useState(neuerVersuch);
   const [query, setQuery] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -1360,7 +1362,7 @@ function ApptDialog({
     };
     setBusy(true);
     try {
-      await onSave(input);
+      await onSave(input, versuch);
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err));
       setBusy(false);

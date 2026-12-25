@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useAppAuth } from '../../auth/AppAuthContext';
 import { LoadGuard, useAsync } from '../../components/ui';
 import { FormDialog, num, orNull, s, type FormValues } from '../../components/form';
+import { festeId, type Versuch } from '../../lib/einmal';
 import { fmtDate, fmtNum } from '../../lib/format';
 import {
   fetchTripSummaries,
@@ -35,7 +36,7 @@ export function Vehicles() {
     [client],
   );
 
-  async function onSave(v: FormValues) {
+  async function onSave(v: FormValues, versuch: Versuch) {
     if (!session) throw new Error($t('td.pages.Vehicles.nichtAngemeldet'));
     const stand = num(v.initialOdometerKm);
     await saveVehicle(
@@ -50,6 +51,7 @@ export function Vehicles() {
         initialOdometerKm: stand == null ? undefined : streckeAusFeld(stand, editing === 'new' ? null : editing?.initialOdometerKm, 0),
       },
       editing === 'new' ? undefined : (editing ?? undefined),
+      editing === 'new' ? festeId(versuch) : undefined,
     );
     state.reload();
   }

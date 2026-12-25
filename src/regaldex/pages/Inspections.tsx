@@ -11,6 +11,7 @@ import {
   s,
   type FormValues,
 } from '../../components/form';
+import type { Versuch } from '../../lib/einmal';
 import { fmtDateTime, parseLocalDate, toInputDate } from '../../lib/format';
 import { ExcelButton } from '../../components/ExcelButton';
 import { checkPeriod } from '../../lib/pruefExport';
@@ -41,7 +42,7 @@ export function Inspections() {
   const { client, session } = useAppAuth();
   const { data: org } = useOrg();
   const [adding, setAdding] = useState(false);
-  const buero = useBueroMaengel(REGALDEX_VOR_ORT, adding);
+  const buero = useBueroMaengel(REGALDEX_VOR_ORT);
   const [canceling, setCanceling] = useState<Inspection | null>(null);
   const [warehouseId, setWarehouseId] = useState('');
   const [type, setType] = useState('');
@@ -66,7 +67,7 @@ export function Inspections() {
     [client, warehouseId, type, from, to],
   );
 
-  async function onAdd(v: FormValues) {
+  async function onAdd(v: FormValues, versuch: Versuch) {
     if (!org || !session) throw new Error('Kein Betrieb geladen');
     const started = isoFromLocal(v.started_at);
     if (!started) throw new Error('Bitte einen gültigen Zeitpunkt angeben');
@@ -75,6 +76,8 @@ export function Inspections() {
     for (const item of CHECKLIST) checklist[item.id] = s(v[`chk_${item.id}`]) as CheckResult;
     // Jeder Punkt auf „Schaden“ wird mit der Inspektion als offener Schaden gespeichert, sonst wäre danach alles grün
     await buero.speichern({
+      versuch,
+      eingabe: v,
       punkte: CHECKLIST.filter((c) => checklist[c.id] === 'defect'),
       einheiten: async () => (await fetchRacks(client, s(v.warehouse_id))).filter((u) => !u.retired).map((u) => ({ value: u.id, label: u.name })),
       pruefung: (id) =>

@@ -362,7 +362,8 @@ console.log('\n[45b] Einsatz nachtragen: eine Kennung je Formular (Regel 1 zu Fu
 {
   const op = lies('src/winterdex/pages/Operations.tsx');
   const api = lies('src/winterdex/api.ts');
-  check('Kennung beim Öffnen des Formulars festgelegt, nicht je Klick auf Speichern', /setNeuId\(crypto\.randomUUID\(\)\);\s*setAdding\(true\)/.test(op) && /id: neuId \?\? undefined/.test(op));
+  // Die Kennung vergibt der gemeinsame Dialog je Öffnen (tests/einmal-anlegen.test.mjs)
+  check('Kennung beim Öffnen des Formulars festgelegt, nicht je Klick auf Speichern', /einmalAnlegen\(client, 'operation', versuch, eingabe, \(id\) => addOperation\([^\n]*\{ \.\.\.eingabe, id \}\)\)/.test(op) && !/randomUUID/.test(op));
   check('addOperation nimmt die feste Kennung, 23505 mit fester Kennung = schon gespeichert', /id: input\.id \?\? crypto\.randomUUID\(\)/.test(api) && /!\(input\.id && error\.code === '23505'\)/.test(api));
   // Verhalten mit nachgestelltem Server: erster Versuch kommt an (Antwort verloren), zweiter trifft dieselbe Kennung
   const zeilen = new Map();

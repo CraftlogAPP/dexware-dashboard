@@ -1,6 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { fail, kontoId, type OrgContextData, VERWALTER_NICHT_BEREIT, verwalterNichtBereit } from '../lib/orgApi';
 import { fetchAllOf } from '../lib/completeQueries';
+import { einmalAnlegen, type Versuch } from '../lib/einmal';
 import { mitLetzterUvv, UVV_STAND_COLS, type UvvStand } from './due';
 import type {
   Driver,
@@ -167,16 +168,17 @@ export type VehicleRow = VehicleInput & { id: string; org_id: string };
 export const normPlate = (plate: string) => plate.trim().toUpperCase().replace(/\s+/g, ' ');
 
 /** Neues Fahrzeug wie das Formular „Fahrzeug anlegen“ — eine Quelle für das Formular und den Import (feste id). */
-export function vehicleRow(orgId: string, input: VehicleInput): VehicleRow {
-  return { id: crypto.randomUUID(), org_id: orgId, ...input, plate: normPlate(input.plate) };
+export function vehicleRow(orgId: string, input: VehicleInput, id: string = crypto.randomUUID()): VehicleRow {
+  return { id, org_id: orgId, ...input, plate: normPlate(input.plate) };
 }
 
 export async function insertVehicle(
   sb: SupabaseClient,
   orgId: string,
   input: VehicleInput,
+  id?: string,
 ): Promise<void> {
-  const { error } = await sb.from('vehicle').insert(vehicleRow(orgId, input));
+  const { error } = await sb.from('vehicle').insert(vehicleRow(orgId, input, id));
   if (error) fail($t('kd.api.fahrzeugKonnteNichtAngelegt'), error);
 }
 
@@ -228,16 +230,17 @@ export interface DriverInput {
 export type DriverRow = DriverInput & { id: string; org_id: string };
 
 /** Neuer Fahrer wie das Formular „Fahrer anlegen“ — eine Quelle für das Formular und den Import (feste id). */
-export function driverRow(orgId: string, input: DriverInput): DriverRow {
-  return { id: crypto.randomUUID(), org_id: orgId, ...input };
+export function driverRow(orgId: string, input: DriverInput, id: string = crypto.randomUUID()): DriverRow {
+  return { id, org_id: orgId, ...input };
 }
 
 export async function insertDriver(
   sb: SupabaseClient,
   orgId: string,
   input: DriverInput,
+  id?: string,
 ): Promise<void> {
-  const { error } = await sb.from('driver').insert(driverRow(orgId, input));
+  const { error } = await sb.from('driver').insert(driverRow(orgId, input, id));
   if (error) fail($t('kd.api.fahrerKonnteNichtAngelegt'), error);
 }
 
@@ -280,9 +283,13 @@ export async function addUvvInspection(
     defects: string | null;
     checklist: Record<string, boolean>;
   },
+  versuch: Versuch,
 ): Promise<string | null> {
-  const { error } = await sb.from('uvv_inspection').insert({ org_id: orgId, ...input });
-  if (error) fail($t('kd.api.uvvPruefungKonnteNicht'), error);
+  // War sie nach einer verlorenen Antwort schon da, wird unten trotzdem die Frist nachgetragen (dabei ging ja die Verbindung verloren)
+  await einmalAnlegen(sb, 'uvv_inspection', versuch, input, async (id) => {
+    const { error } = await sb.from('uvv_inspection').insert({ id, org_id: orgId, ...input });
+    if (error) fail($t('kd.api.uvvPruefungKonnteNicht'), error);
+  });
   if (input.result !== 'bestanden') return null;
   // Bestandene Prüfung startet die 12-Monats-Frist neu (wie die App).
   const { error: upError } = await sb
@@ -303,11 +310,12 @@ export async function addLicenseCheck(
   sb: SupabaseClient,
   orgId: string,
   input: { driver_id: string; date: string; checked_by: string },
+  versuch: Versuch,
 ): Promise<string | null> {
-  const { error } = await sb
-    .from('license_check')
-    .insert({ org_id: orgId, ...input, photo_uri: null });
-  if (error) fail($t('kd.api.fuehrerscheinkontrolleKonnteNich'), error);
+  await einmalAnlegen(sb, 'license_check', versuch, input, async (id) => {
+    const { error } = await sb.from('license_check').insert({ id, org_id: orgId, ...input, photo_uri: null });
+    if (error) fail($t('kd.api.fuehrerscheinkontrolleKonnteNich'), error);
+  });
   const { error: upError } = await sb
     .from('driver')
     .update({ last_check: input.date, updated_at: new Date().toISOString() })

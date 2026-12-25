@@ -12,6 +12,7 @@ import {
   s,
   type FormValues,
 } from '../../components/form';
+import type { Versuch } from '../../lib/einmal';
 import { fmtDateTime, parseLocalDate, toInputDate } from '../../lib/format';
 import { ExcelButton } from '../../components/ExcelButton';
 import { checkPeriod } from '../../lib/pruefExport';
@@ -53,7 +54,7 @@ export function Inspections() {
   const { data: org } = useOrg();
   const land = org?.org.land;
   const [adding, setAdding] = useState(false);
-  const buero = useBueroMaengel(GURTDEX_VOR_ORT, adding);
+  const buero = useBueroMaengel(GURTDEX_VOR_ORT);
   // Ablegereife wie die App: je Artikel einmal „Ablegereife & Gebrauchsdauer“ auf Mangel vorbelegen
   const lifetimePrefill = useRef<string | null>(null);
   const [canceling, setCanceling] = useState<Inspection | null>(null);
@@ -86,7 +87,7 @@ export function Inspections() {
     [client, siteId, type, from, to],
   );
 
-  async function onAdd(v: FormValues) {
+  async function onAdd(v: FormValues, versuch: Versuch) {
     if (!org || !session) throw new Error('Kein Betrieb geladen');
     const itemId = s(v.item_id);
     const item = baseState.data?.items.find(
@@ -100,6 +101,8 @@ export function Inspections() {
     for (const item of CHECKLIST) checklist[item.id] = s(v[`chk_${item.id}`]) as CheckResult;
     // Jeder Punkt auf „Mangel“ wird mit der Prüfung als offener Mangel gespeichert, sonst wäre danach alles grün
     await buero.speichern({
+      versuch,
+      eingabe: v,
       punkte: CHECKLIST.filter((c) => checklist[c.id] === 'defect'),
       pruefung: (id) =>
         addInspection(client, org.org.id, session.user.id, {

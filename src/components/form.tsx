@@ -3,6 +3,7 @@ import { X } from 'lucide-react';
 import { $t } from '../i18n/index.ts';
 import '../i18n/de/rahmen.ts';
 import { brauchtLeerEintrag } from '../lib/formWerte';
+import { neuerVersuch, versuchsFehler, type Versuch } from '../lib/einmal';
 
 /**
  * Generische Formular-Infrastruktur für die Bearbeiten-Funktionen:
@@ -164,8 +165,11 @@ export function FormDialog({
   initial?: FormValues;
   submitLabel?: string;
   onClose: () => void;
-  /** Wirft bei Fehler — die Meldung erscheint im Dialog. Bei Erfolg schließt der Dialog. */
-  onSave: (values: FormValues) => Promise<void>;
+  /**
+   * Wirft bei Fehler — die Meldung erscheint im Dialog. Bei Erfolg schließt der Dialog.
+   * `versuch`: feste Kennung für neue Einträge, damit ein zweites Tippen nichts doppelt anlegt (lib/einmal.ts).
+   */
+  onSave: (values: FormValues, versuch: Versuch) => Promise<void>;
   /** Optional: nach einer Eingabe weitere Felder nachziehen wie die App (z. B. GurtDex: ablegereifer Artikel → Mangel) */
   ableiten?: (key: string, values: FormValues) => Partial<FormValues> | null;
   /** Optional: Hinweis oben im Formular (z. B. „Zuletzt geändert vor 4 Min.“) */
@@ -179,6 +183,7 @@ export function FormDialog({
     return v;
   });
   const [values, setValues] = useState<FormValues>(start);
+  const [versuch] = useState(neuerVersuch);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const dirty = fields.some((f) => values[f.key] !== start[f.key]);
@@ -213,10 +218,10 @@ export function FormDialog({
     }
     setBusy(true);
     setError(null);
-    onSave(values)
+    onSave(values, versuch)
       .then(onClose)
       .catch((err) => {
-        setError(err instanceof Error ? err.message : String(err));
+        setError(versuchsFehler(err, versuch, submitLabel));
         setBusy(false);
       });
   }

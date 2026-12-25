@@ -2,6 +2,7 @@
 import { useAppAuth } from '../auth/AppAuthContext';
 import { useOrg } from '../components/OrgContext';
 import { FormDialog, num, orNull, s, type FormValues } from '../components/form';
+import { einmalAnlegen, type Versuch } from '../lib/einmal';
 import { fmtDate, toInputDate } from '../lib/format';
 import {
   addLicenseCheck,
@@ -47,7 +48,7 @@ export function VehicleDialog({
   const { client } = useAppAuth();
   const { data: org } = useOrg();
 
-  async function onSave(v: FormValues) {
+  async function onSave(v: FormValues, versuch: Versuch) {
     if (!org) throw new Error($t('kd.dialogs.keinBetriebGeladen'));
     const input = {
       plate: s(v.plate),
@@ -56,7 +57,16 @@ export function VehicleDialog({
       first_registration: orNull(v.first_registration),
       last_uvv: orNull(v.last_uvv),
     };
-    if (vehicle === 'new') await neuMitGrenze(client, 'vehicle', () => insertVehicle(client, org.org.id, input));
+    if (vehicle === 'new') {
+      await einmalAnlegen(
+        client,
+        'vehicle',
+        versuch,
+        input,
+        (id) => neuMitGrenze(client, 'vehicle', () => insertVehicle(client, org.org.id, input, id)),
+        (id) => updateVehicle(client, id, input),
+      );
+    }
     // Nur Geändertes schicken — sonst setzt ein lange offenes Formular eine neuere UVV aus der App zurück.
     else await updateVehicle(client, vehicle.id, nurGeaendert(vehicle as unknown as Record<string, unknown>, input));
     onSaved();
@@ -115,7 +125,7 @@ export function UvvDialog({
   const { client } = useAppAuth();
   const { data: org } = useOrg();
 
-  async function onInspect(v: FormValues) {
+  async function onInspect(v: FormValues, versuch: Versuch) {
     if (!org) throw new Error($t('kd.dialogs.keinBetriebGeladen'));
     const date = s(v.date);
     if (date > todayIso()) throw new Error($t('kd.dialogs.dasPruefdatumDarfNicht'));
@@ -124,7 +134,7 @@ export function UvvDialog({
     // Ergebnis folgt der Checkliste wie in der App und unter „Vor Ort“ (eine Quelle: vorOrt/rows.ts) — nichts vorbelegt,
     // weil die Prüfung mit Prüfcode versiegelt wird und danach nicht mehr änderbar ist.
     const row = buildUvvRow({
-      id: crypto.randomUUID(),
+      id: versuch.id,
       orgId: org.org.id,
       vehicleId: vehicle.id,
       date,
@@ -139,14 +149,19 @@ export function UvvDialog({
       )
     )
       return;
-    const warning = await addUvvInspection(client, org.org.id, {
-      vehicle_id: row.vehicle_id,
-      date: row.date,
-      inspector: row.inspector,
-      result: row.result,
-      defects: row.defects,
-      checklist: row.checklist,
-    });
+    const warning = await addUvvInspection(
+      client,
+      org.org.id,
+      {
+        vehicle_id: row.vehicle_id,
+        date: row.date,
+        inspector: row.inspector,
+        result: row.result,
+        defects: row.defects,
+        checklist: row.checklist,
+      },
+      versuch,
+    );
     onSaved();
     if (warning) alert(warning);
   }
@@ -192,7 +207,7 @@ export function DriverDialog({
   const { client } = useAppAuth();
   const { data: org } = useOrg();
 
-  async function onSave(v: FormValues) {
+  async function onSave(v: FormValues, versuch: Versuch) {
     if (!org) throw new Error($t('kd.dialogs.keinBetriebGeladen'));
     const input = {
       name: s(v.name),
@@ -201,7 +216,16 @@ export function DriverDialog({
       last_check: orNull(v.last_check),
       active: v.active === true,
     };
-    if (driver === 'new') await neuMitGrenze(client, 'driver', () => insertDriver(client, org.org.id, input));
+    if (driver === 'new') {
+      await einmalAnlegen(
+        client,
+        'driver',
+        versuch,
+        input,
+        (id) => neuMitGrenze(client, 'driver', () => insertDriver(client, org.org.id, input, id)),
+        (id) => updateDriver(client, id, input),
+      );
+    }
     // Nur Geändertes schicken — sonst setzt ein lange offenes Formular eine neuere Kontrolle aus der App zurück.
     else await updateDriver(client, driver.id, nurGeaendert(driver as unknown as Record<string, unknown>, input));
     onSaved();
@@ -252,13 +276,14 @@ export function LicenseCheckDialog({
   const { client } = useAppAuth();
   const { data: org } = useOrg();
 
-  async function onCheck(v: FormValues) {
+  async function onCheck(v: FormValues, versuch: Versuch) {
     if (!org) throw new Error($t('kd.dialogs.keinBetriebGeladen'));
-    const warning = await addLicenseCheck(client, org.org.id, {
-      driver_id: driver.id,
-      date: s(v.date),
-      checked_by: s(v.checked_by),
-    });
+    const warning = await addLicenseCheck(
+      client,
+      org.org.id,
+      { driver_id: driver.id, date: s(v.date), checked_by: s(v.checked_by) },
+      versuch,
+    );
     onSaved();
     if (warning) alert(warning);
   }

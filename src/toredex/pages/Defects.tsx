@@ -4,6 +4,7 @@ import { useAppAuth } from '../../auth/AppAuthContext';
 import { useOrg } from '../../components/OrgContext';
 import { LoadGuard, useAsync } from '../../components/ui';
 import { FormDialog, orNull, s, type FormValues } from '../../components/form';
+import { einmalAnlegen, type Versuch } from '../../lib/einmal';
 import { fmtDateTime } from '../../lib/format';
 import {
   addDefect,
@@ -61,7 +62,7 @@ export function Defects() {
     [client, siteId, status],
   );
 
-  async function onAdd(v: FormValues) {
+  async function onAdd(v: FormValues, versuch: Versuch) {
     if (!org || !session) throw new Error('Kein Betrieb geladen');
     const gateId = s(v.gate_id);
     const gate = baseState.data?.gates.find(
@@ -70,7 +71,7 @@ export function Defects() {
     if (!gate) throw new Error('Bitte ein Tor wählen');
     // Sperr-Vermerk wie in der App: Stufe mit Pflicht-Sperre fragt nach (OK = gesperrt, Abbrechen = noch nicht)
     const gesperrt = sperreBeimMelden(TOREDEX_VOR_ORT, s(v.severity), v.gate_blocked === true, true);
-    await addDefect(client, org.org.id, session.user.id, {
+    const eingabe = {
       site_id: gate.site_id,
       gate_id: gate.id,
       title: s(v.title),
@@ -78,7 +79,8 @@ export function Defects() {
       severity: s(v.severity) as DefectSeverity,
       gate_blocked: gesperrt,
       reporter_name: orNull(v.reporter_name),
-    });
+    };
+    await einmalAnlegen(client, 'defect', versuch, eingabe, (id) => addDefect(client, org.org.id, session.user.id, { ...eingabe, id }));
     defectsState.reload();
   }
 

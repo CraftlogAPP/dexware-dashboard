@@ -1,5 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { FormDialog, isoFromLocal, localFromIso, num, orNull, s, type FormValues } from '../components/form';
+import { einmalAnlegen, type Versuch } from '../lib/einmal';
 import { fetchWaehrungVorgabe, insertProject, updateProjectHead, type ProjectHeadInput } from './api';
 import { positiverBetrag, statusAusFormular } from './kopfRegeln';
 import { CATEGORY_LABELS, STATUS_LABELS, bereichVon, type ProjectStatus } from './types';
@@ -85,7 +86,7 @@ export function ProjectDialog({
   const fest = editing === 'new' ? null : editing.waehrung;
   const vorgabe = useAsync<string>(() => (fest ? Promise.resolve(fest) : fetchWaehrungVorgabe(client)), [client, fest]);
   const zeichen = vorgabe.data ? ` (${waehrungZeichen(vorgabe.data)})` : '';
-  async function onSave(v: FormValues) {
+  async function onSave(v: FormValues, versuch: Versuch) {
     const deadline = isoFromLocal(v.deadline);
     const budget = num(v.budget);
     if (budget != null && positiverBetrag(budget) == null) throw new Error($t('cd.dialogs.bitteEinBudgetGroesser'));
@@ -105,9 +106,12 @@ export function ProjectDialog({
       if (!userId) throw new Error($t('cd.dialogs.nichtAngemeldet'));
       // Gratis-Grenze wie in der App (2 Aufträge) — beim Speichern geprüft; Pro unklar → letzter sicherer Stand, sonst
       // „gleich nochmal“. Bis 25.11.2026 legte das Dashboard ohne jede Grenze an.
-      if (!(await projectGate(client, () => craftProStand(app, session, client))).allowed) throw new Error(PROJECT_GATE_TEXT);
+      const anlegen = async (id: string) => {
+        if (!(await projectGate(client, () => craftProStand(app, session, client))).allowed) throw new Error(PROJECT_GATE_TEXT);
+        await insertProject(client, userId, input, id);
+      };
       try {
-        await insertProject(client, userId, input);
+        await einmalAnlegen(client, 'projects', versuch, input, anlegen, (id) => updateProjectHead(client, id, input));
       } catch (e) {
         if (istGratisGrenze(e)) throw new Error(PROJECT_GATE_TEXT);
         throw e;

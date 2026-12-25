@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useAppAuth } from '../../auth/AppAuthContext';
 import { LoadGuard, useAsync } from '../../components/ui';
 import { FormDialog, orNull, s, type FormValues } from '../../components/form';
+import { festeId, type Versuch } from '../../lib/einmal';
 import { gpsLabel } from '../../lib/format';
 import { deletePlace, fetchPlaces, insertPlace, updatePlace } from '../api';
 import { CategoryBadge } from '../badges';
@@ -23,7 +24,7 @@ export function Places() {
 
   const state = useAsync<SavedPlace[]>(() => fetchPlaces(client), [client]);
 
-  async function onSave(v: FormValues) {
+  async function onSave(v: FormValues, versuch: Versuch) {
     if (!editing) throw new Error($t('td.pages.Places.keinOrtGewaehlt'));
     const input = {
       label: s(v.label),
@@ -33,7 +34,7 @@ export function Places() {
     };
     if (editing === 'new') {
       if (!session) throw new Error($t('td.pages.Places.nichtAngemeldet'));
-      await insertPlace(client, session.user.id, input);
+      await insertPlace(client, session.user.id, input, festeId(versuch));
     } else {
       await updatePlace(client, editing.id, { ...input, ...standortAenderung(editing, v) });
     }

@@ -5,6 +5,7 @@ import { useOrg } from '../../components/OrgContext';
 import { ohneQuelle } from '../../pruefen/landTexte';
 import { LoadGuard, useAsync } from '../../components/ui';
 import { FormDialog, orNull, s, type FormValues } from '../../components/form';
+import { einmalAnlegen, type Versuch } from '../../lib/einmal';
 import { fmtDateTime } from '../../lib/format';
 import { addDamage, fetchDamages, fetchInspectionMeta, fetchScaffolds, fetchSites, resolveDamage } from '../api';
 import { dueOverview } from '../../lib/pruefExport';
@@ -55,7 +56,7 @@ export function Defects() {
     [client, siteId, status],
   );
 
-  async function onAdd(v: FormValues) {
+  async function onAdd(v: FormValues, versuch: Versuch) {
     if (!org || !session) throw new Error('Kein Betrieb geladen');
     const site = baseState.data?.sites.find((st) => st.id === s(v.site_id));
     if (!site) throw new Error('Bitte eine Baustelle wählen');
@@ -68,7 +69,7 @@ export function Defects() {
     }
     // Sperr-Vermerk wie in der App: Stufe mit Pflicht-Sperre fragt nach (OK = gesperrt, Abbrechen = noch nicht)
     const gesperrt = sperreBeimMelden(GERUESTDEX_VOR_ORT, s(v.severity), v.scaffold_blocked === true, !!scaffold);
-    await addDamage(client, org.org.id, session.user.id, {
+    const eingabe = {
       site_id: site.id,
       scaffold_id: scaffold?.id ?? null,
       title: s(v.title),
@@ -76,7 +77,8 @@ export function Defects() {
       severity: s(v.severity) as DamageSeverity,
       scaffold_blocked: gesperrt,
       reporter_name: orNull(v.reporter_name),
-    });
+    };
+    await einmalAnlegen(client, 'damage', versuch, eingabe, (id) => addDamage(client, org.org.id, session.user.id, { ...eingabe, id }));
     damagesState.reload();
   }
 

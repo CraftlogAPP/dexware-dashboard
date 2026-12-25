@@ -4,6 +4,7 @@ import { useAppAuth } from '../../auth/AppAuthContext';
 import { useOrg } from '../../components/OrgContext';
 import { LoadGuard, useAsync } from '../../components/ui';
 import { FormDialog, orNull, s, type FormValues } from '../../components/form';
+import { einmalAnlegen, type Versuch } from '../../lib/einmal';
 import { fmtDateTime } from '../../lib/format';
 import {
   addDamage,
@@ -61,7 +62,7 @@ export function Damages() {
     [client, warehouseId, status],
   );
 
-  async function onAdd(v: FormValues) {
+  async function onAdd(v: FormValues, versuch: Versuch) {
     if (!org || !session) throw new Error('Kein Betrieb geladen');
     // Abgleich wie GerüstDex/App: die Regalzeile muss zum gewählten Lager gehören (sonst Schaden am falschen Ort)
     const rackId = orNull(v.rack_id);
@@ -70,7 +71,7 @@ export function Damages() {
     if (rack && rack.warehouse_id !== s(v.warehouse_id)) throw new Error('Die gewählte Regalzeile gehört nicht zu diesem Lager');
     // Sperr-Vermerk wie in der App: Stufe mit Pflicht-Sperre fragt nach (OK = gesperrt, Abbrechen = noch nicht)
     const gesperrt = sperreBeimMelden(REGALDEX_VOR_ORT, s(v.severity), v.rack_blocked === true, !!rack);
-    await addDamage(client, org.org.id, session.user.id, {
+    const eingabe = {
       warehouse_id: s(v.warehouse_id),
       rack_id: rack?.id ?? null,
       title: s(v.title),
@@ -78,7 +79,8 @@ export function Damages() {
       severity: s(v.severity) as DamageSeverity,
       rack_blocked: gesperrt,
       reporter_name: orNull(v.reporter_name),
-    });
+    };
+    await einmalAnlegen(client, 'damage', versuch, eingabe, (id) => addDamage(client, org.org.id, session.user.id, { ...eingabe, id }));
     damagesState.reload();
   }
 

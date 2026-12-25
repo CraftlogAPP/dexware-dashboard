@@ -2,12 +2,13 @@
 // fragte ein Fenster „gleich melden?“; mit „nur speichern“ ging der Mangel verloren, und das Teil war überall „Geprüft“.
 // Gespeichert wird erst, wenn alle Punkte eingestuft sind; „Zurück“ speichert nichts, die Eingaben bleiben stehen.
 // Wiederholen ist unschädlich: feste Kennungen, und nach einem Teil-Erfolg kommen nur noch die Mängel dran.
-import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
+import { useRef, useState, type FormEvent, type ReactNode } from 'react';
 import './dashListen.css';
-import { Modal } from '../components/form';
+import { useAppAuth } from '../auth/AppAuthContext';
+import { Modal, type FormValues } from '../components/form';
+import { einmalAnlegen, ersterStandGespeichert, type Versuch } from '../lib/einmal';
 import { sperreBeimMelden } from './bueroMangel';
 import { blockWords, canBlock, isSiteMode, severityOf, wordsOf, type PruefConfig } from './config';
-import { newId } from './data';
 import { mangelIdFuer } from './rows';
 
 export interface BueroMangel {
@@ -24,6 +25,10 @@ type Einheit = { value: string; label: string };
 type Entwurf = Punkt & { severity: string; blocked: boolean; text: string; einheit: string };
 
 interface Auftrag {
+  /** Vom Formular: feste Kennung der neuen Prüfung */
+  versuch: Versuch;
+  /** Eingaben des Formulars. Nach einer verlorenen Antwort geändert → es bleibt beim ersten Stand (Prüfungen sind unveränderlich). */
+  eingabe: FormValues;
   /** Punkte auf „Mangel“ */
   punkte: Punkt[];
   /** Orts-Modus: Einheiten des Orts zur Auswahl */
@@ -33,17 +38,16 @@ interface Auftrag {
   maengel: (inspectionId: string, liste: BueroMangel[]) => Promise<void>;
 }
 
-/** @param offen Formular „Prüfung erfassen“ ist offen — jedes Öffnen beginnt eine neue Prüfung. */
-export function useBueroMaengel(cfg: PruefConfig, offen: boolean): { speichern: (a: Auftrag) => Promise<void>; dialog: ReactNode } {
+export function useBueroMaengel(cfg: PruefConfig): { speichern: (a: Auftrag) => Promise<void>; dialog: ReactNode } {
   const W = wordsOf(cfg);
+  const { client } = useAppAuth();
   const [frage, setFrage] = useState<{ punkte: Punkt[]; einheiten: Einheit[]; antwort: (m: Entwurf[] | null) => void } | null>(null);
-  const versuch = useRef<{ id: string; offene: BueroMangel[] | null }>({ id: '', offene: null });
-  useEffect(() => {
-    if (offen) versuch.current = { id: newId(), offene: null };
-  }, [offen]);
+  /** `offene`: Prüfung steht, diese Mängel fehlen noch. `gesendet`: womit die Prüfung zuletzt hinausging */
+  const stand = useRef<{ id: string; offene: BueroMangel[] | null; gesendet: { a: Auftrag; liste: BueroMangel[] } | null }>({ id: '', offene: null, gesendet: null });
 
   const speichern = async (a: Auftrag) => {
-    const v = versuch.current;
+    if (stand.current.id !== a.versuch.id) stand.current = { id: a.versuch.id, offene: null, gesendet: null }; // neu geöffnetes Formular
+    const v = stand.current;
     if (!v.offene) {
       let liste: BueroMangel[] = [];
       if (a.punkte.length > 0) {
@@ -60,7 +64,16 @@ export function useBueroMaengel(cfg: PruefConfig, offen: boolean): { speichern: 
           einheit: m.einheit || null,
         }));
       }
-      await a.pruefung(v.id);
+      const anlegen = (id: string) => {
+        v.gesendet = { a, liste };
+        return a.pruefung(id);
+      };
+      await einmalAnlegen(client, 'inspection', a.versuch, a.eingabe, anlegen, async (id) => {
+        // Der frühere Stand kam doch an: Seine Mängel gehören dazu, sonst stünde das Teil auf „Geprüft“
+        const g = v.gesendet;
+        if (g?.liste.length) await g.a.maengel(id, g.liste);
+        throw new Error(ersterStandGespeichert());
+      });
       v.offene = liste;
     }
     if (v.offene.length === 0) return;

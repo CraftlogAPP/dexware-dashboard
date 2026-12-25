@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { useAppAuth } from '../auth/AppAuthContext';
 import { getPrefs, setPrefs } from '../pruefen/data';
@@ -10,6 +9,7 @@ import {
   type FieldDef,
   type FormValues,
 } from '../components/form';
+import { einmalAnlegen, type Versuch } from '../lib/einmal';
 import { fmtDate, toInputDate } from '../lib/format';
 import { addInspection, findDeviceByQR, saveDevice } from './api';
 import { geraeteId, idVergebenText, inspectorWithQualification, splitInspector } from './pruefer';
@@ -57,12 +57,9 @@ export function DeviceDialog({
   onClose: () => void;
   onSaved: () => void;
 }) {
-  // feste id je Dialog wie die App (d.id): die automatische Geräte-ID „PD-…“ hängt daran
-  const [neueId] = useState(() => crypto.randomUUID());
-  const geraetId = device === 'new' ? neueId : device.id;
-  async function onSave(v: FormValues) {
-    // Gratis-Grenze wie in der App: ohne Pro 3 Geräte im Bestand (Pro unklar → letzter sicherer Stand, sonst „gleich nochmal“)
-    if (device === 'new' && !(await deviceGate(client)).allowed) throw new Error(GATE_TEXT.devices);
+  async function onSave(v: FormValues, versuch: Versuch) {
+    // feste id je Dialog wie die App (d.id): die automatische Geräte-ID „PD-…“ hängt daran
+    const geraetId = device === 'new' ? versuch.id : device.id;
     // Geräte-ID wie die App: leer = automatisch „PD-…“, und eindeutig — sonst findet der Scanner das falsche Gerät
     const qr = geraeteId(v.qr_code, geraetId);
     const clash = await findDeviceByQR(client, qr);
@@ -82,8 +79,15 @@ export function DeviceDialog({
       };
     // Bearbeiten schickt nur Geändertes: die Frist schreibt sonst ein offenes Formular über die Frist einer
     // inzwischen in der App erfassten Prüfung (Server-Trigger setzt sie bei jeder Prüfung neu).
+    const anlegen = async (id: string) => {
+      // Gratis-Grenze wie in der App: ohne Pro 3 Geräte im Bestand (Pro unklar → letzter sicherer Stand, sonst „gleich nochmal“)
+      if (!(await deviceGate(client)).allowed) throw new Error(GATE_TEXT.devices);
+      await saveDevice(client, orgId, input, undefined, id);
+    };
     await mitGrenzText(
-      saveDevice(client, orgId, device === 'new' ? input : nurGeaendert(device as unknown as Record<string, unknown>, input), device === 'new' ? undefined : device, device === 'new' ? neueId : undefined),
+      device === 'new'
+        ? einmalAnlegen(client, 'device', versuch, input, anlegen, (id) => saveDevice(client, orgId, input, { id }))
+        : saveDevice(client, orgId, nurGeaendert(device as unknown as Record<string, unknown>, input), device),
       GATE_TEXT.devices,
     );
     onSaved();
@@ -180,7 +184,7 @@ export function InspectionDialog({
   const { session } = useAppAuth();
   const userId = session?.user.id ?? '';
 
-  async function onSave(v: FormValues) {
+  async function onSave(v: FormValues, versuch: Versuch) {
     const deviceIdSel = lockedDeviceId ?? s(v.device_id);
     const inspectedAt = s(v.inspected_at);
     const device = devices.find((d) => d.id === deviceIdSel);
@@ -230,9 +234,11 @@ export function InspectionDialog({
       notes: orNull(v.notes),
     };
     // Gratis-Grenze wie in der App: ohne Pro 5 Prüfungen (Pro unklar → letzter sicherer Stand, sonst „gleich nochmal“)
-    if (!(await inspectionGate(client)).allowed) throw new Error(GATE_TEXT.inspections);
+    const grenze = async () => {
+      if (!(await inspectionGate(client)).allowed) throw new Error(GATE_TEXT.inspections);
+    };
     // Prüfungen sind unveränderlich — der Dialog legt nur neue an (Korrektur per Storno).
-    const warning = await mitGrenzText(addInspection(client, orgId, payload), GATE_TEXT.inspections);
+    const warning = await mitGrenzText(addInspection(client, orgId, payload, versuch, grenze), GATE_TEXT.inspections);
     if (userId) setPrefs('pruefdex', userId, { name: s(v.inspector_name).trim(), qualification: s(v.qualification).trim() });
     onSaved(warning);
   }

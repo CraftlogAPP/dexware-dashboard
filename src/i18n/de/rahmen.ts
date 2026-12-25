@@ -657,6 +657,10 @@ registrieren({
   'rahmen.lib.logoutGuard.ist': 'ist',
   'rahmen.lib.logoutGuard.sind': 'sind',
   'rahmen.lib.logoutGuard.sieBleibenHierGespeichert': 'Sie bleiben hier gespeichert, werden aber erst gesendet, wenn du dich auf diesem Gerät wieder mit diesem Konto anmeldest.\n\nTrotzdem abmelden?',
+  // src/lib/einmal.ts
+  'rahmen.lib.einmal.vielleichtAngekommen': 'Vielleicht ist der Eintrag trotzdem angekommen. Tipp einfach noch einmal auf „{{knopf}}“, es entsteht nichts doppelt.',
+  'rahmen.lib.einmal.nichtNachgesehen': 'Es ließ sich nicht nachsehen, ob der Eintrag schon gespeichert ist',
+  'rahmen.lib.einmal.ersterStandGespeichert': 'Dein erster Versuch ist schon gespeichert, deine Änderung danach nicht. Bitte schließ das Formular und lade die Seite neu.',
   // src/lib/orgApi.ts
   'rahmen.lib.orgApi.mitarbeiter': 'Mitarbeiter',
   'rahmen.lib.orgApi.inhaber': 'Inhaber',

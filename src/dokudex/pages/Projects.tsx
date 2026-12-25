@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { useAppAuth } from '../../auth/AppAuthContext';
 import { LoadGuard, useAsync } from '../../components/ui';
 import { FormDialog, s, type FormValues } from '../../components/form';
+import { festeId, type Versuch } from '../../lib/einmal';
 import { fmtDate } from '../../lib/format';
 import {
   deleteProject,
@@ -27,13 +28,14 @@ export function Projects() {
     [client],
   );
 
-  async function onSave(v: FormValues) {
+  async function onSave(v: FormValues, versuch: Versuch) {
     if (!session) throw new Error('Nicht angemeldet');
     await saveProject(
       client,
       session.user.id,
       s(v.name),
       editing === 'new' ? undefined : (editing ?? undefined),
+      editing === 'new' ? festeId(versuch) : undefined,
     );
     state.reload();
   }

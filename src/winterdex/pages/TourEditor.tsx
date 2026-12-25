@@ -12,6 +12,7 @@ import { useAppAuth } from '../../auth/AppAuthContext';
 import { useOrg } from '../../components/OrgContext';
 import { LoadGuard, useAsync, useUnsavedGuard } from '../../components/ui';
 import { isOwnerOrAdmin } from '../../lib/orgApi';
+import { einmalAnlegen, neuerVersuch } from '../../lib/einmal';
 import { fetchProperties } from '../api';
 import { fetchRoute, fetchRoutes, fmtDistance, type Route } from '../routes';
 import { FREE_ROUTES, PRO_HOW, istGratisGrenze, orgProStand } from '../pro';
@@ -78,6 +79,8 @@ export function TourEditor() {
     [client],
   );
   const navigate = useNavigate();
+  // Neue Tour: Kennung bleibt bei jedem Tippen auf „Speichern“ gleich — geht nur die Antwort verloren, entsteht keine zweite
+  const [versuch] = useState(neuerVersuch);
   const [pro, setPro] = useState<boolean | null>(null);
   useEffect(() => {
     let weg = false;
@@ -121,26 +124,31 @@ export function TourEditor() {
           pro={pro}
           netzSpeicher={netzSpeicher}
           speichern={async (t) => {
-            if (d.route) {
-              const { data, error } = await client.from('route').update({ name: t.name, path: t.path, abschnitte: t.abschnitte }).eq('id', d.route.id).select('id');
+            const aendern = async (rid: string) => {
+              const { data, error } = await client.from('route').update({ name: t.name, path: t.path, abschnitte: t.abschnitte }).eq('id', rid).select('id');
               if (error) throw error;
               if (!data?.length) throw new Error('permission denied');
+            };
+            if (d.route) {
+              await aendern(d.route.id);
               return d.route.id;
             }
-            const rid = crypto.randomUUID();
-            const { error } = await client.from('route').insert({
-              id: rid,
-              org_id: org!.org.id,
-              name: t.name,
-              notes: null,
-              path: t.path,
-              source: 'recorded',
-              property_ids: [],
-              active: true,
-              abschnitte: t.abschnitte,
-            });
-            if (error) throw error;
-            return rid;
+            const anlegen = async (rid: string) => {
+              const { error } = await client.from('route').insert({
+                id: rid,
+                org_id: org!.org.id,
+                name: t.name,
+                notes: null,
+                path: t.path,
+                source: 'recorded',
+                property_ids: [],
+                active: true,
+                abschnitte: t.abschnitte,
+              });
+              if (error) throw error;
+            };
+            await einmalAnlegen(client, 'route', versuch, [t.name, t.path, t.abschnitte], anlegen, aendern);
+            return versuch.id;
           }}
           fertig={(rid) => navigate(`../strecken/${rid}`, { replace: true })}
         />

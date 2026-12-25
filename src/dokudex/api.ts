@@ -137,10 +137,12 @@ export async function saveProject(
   userId: string,
   name: string,
   existing?: Project,
+  /** Neu: feste Kennung aus dem Formular — ein zweites Senden trifft dasselbe Projekt */
+  neueId: string = crypto.randomUUID(),
 ): Promise<void> {
   const now = new Date().toISOString();
   const project = {
-    ...(existing ?? { id: crypto.randomUUID(), createdAt: now }),
+    ...(existing ?? { id: neueId, createdAt: now }),
     name,
     updatedAt: now,
   };

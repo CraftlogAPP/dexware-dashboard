@@ -12,6 +12,7 @@ import {
   s,
   type FormValues,
 } from '../../components/form';
+import type { Versuch } from '../../lib/einmal';
 import { fmtDateTime, parseLocalDate, toInputDate } from '../../lib/format';
 import { ExcelButton } from '../../components/ExcelButton';
 import { checkPeriod } from '../../lib/pruefExport';
@@ -45,7 +46,7 @@ export function Inspections() {
   const land = org?.org.land;
   const punkte = mitLand(GERUESTDEX_VOR_ORT, { land }).checklist;
   const [adding, setAdding] = useState(false);
-  const buero = useBueroMaengel(GERUESTDEX_VOR_ORT, adding);
+  const buero = useBueroMaengel(GERUESTDEX_VOR_ORT);
   const [canceling, setCanceling] = useState<Inspection | null>(null);
   const [siteId, setSiteId] = useState('');
   const [type, setType] = useState('');
@@ -70,7 +71,7 @@ export function Inspections() {
     [client, siteId, type, from, to],
   );
 
-  async function onAdd(v: FormValues) {
+  async function onAdd(v: FormValues, versuch: Versuch) {
     if (!org || !session) throw new Error('Kein Betrieb geladen');
     const site = baseState.data?.find((st) => st.id === s(v.site_id));
     if (!site) throw new Error('Bitte eine Baustelle wählen');
@@ -81,6 +82,8 @@ export function Inspections() {
     for (const item of CHECKLIST) checklist[item.id] = s(v[`chk_${item.id}`]) as CheckResult;
     // Jeder Punkt auf „Mangel“ wird mit der Prüfung als offener Mangel gespeichert, sonst wäre danach alles grün
     await buero.speichern({
+      versuch,
+      eingabe: v,
       punkte: CHECKLIST.filter((c) => checklist[c.id] === 'defect'),
       einheiten: async () => (await fetchScaffolds(client, site.id)).filter((u) => !u.retired).map((u) => ({ value: u.id, label: u.name })),
       pruefung: (id) =>

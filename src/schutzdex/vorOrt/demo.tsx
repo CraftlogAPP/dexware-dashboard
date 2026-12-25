@@ -78,8 +78,9 @@ function createBackend(netz: () => Netz, log: (line: string) => void): SdBackend
       log(`completion ${JSON.stringify({ ...row, signature_path: `${row.signature_path.slice(0, 22)}… (${row.signature_path.length} Zeichen)` })}`);
       return { fieldsDropped: false };
     },
-    async addMember(_orgId, input) {
+    async addMember(_orgId, input, _versuch, grenze) {
       await gate();
+      await grenze();
       members.push(m(members.length + 1, input.name, input.taetigkeit));
       log(`member ${JSON.stringify(input)}`);
     },

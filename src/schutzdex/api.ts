@@ -41,8 +41,9 @@ export async function insertMember(
   sb: SupabaseClient,
   orgId: string,
   input: MemberInput,
+  id: string = crypto.randomUUID(),
 ): Promise<void> {
-  const { error } = await sb.from('member').insert({ org_id: orgId, ...input });
+  const { error } = await sb.from('member').insert({ id, org_id: orgId, ...input });
   if (error) fail('Mitarbeiter konnte nicht angelegt werden', error);
 }
 
@@ -101,8 +102,9 @@ export async function addAssignment(
   sb: SupabaseClient,
   orgId: string,
   input: AssignmentInput,
+  id: string = crypto.randomUUID(),
 ): Promise<void> {
-  const { error } = await sb.from('assignment').insert({ org_id: orgId, ...input });
+  const { error } = await sb.from('assignment').insert({ id, org_id: orgId, ...input });
   if (error) fail('Zuweisung konnte nicht angelegt werden', error);
 }
 

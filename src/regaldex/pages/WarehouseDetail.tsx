@@ -6,6 +6,7 @@ import { useOrg } from '../../components/OrgContext';
 import { isOwnerOrAdmin } from '../../lib/orgApi';
 import { LoadGuard, StatusBadge, useAsync } from '../../components/ui';
 import { FormDialog, orNull, s, type FormValues } from '../../components/form';
+import type { Versuch } from '../../lib/einmal';
 import { fmtDateTime, gpsLabel } from '../../lib/format';
 import {
   fetchDamages,
@@ -56,7 +57,7 @@ export function WarehouseDetail() {
     return { warehouse, racks, inspections, meta, damages };
   }, [client, id]);
 
-  async function onSaveRack(v: FormValues) {
+  async function onSaveRack(v: FormValues, versuch: Versuch) {
     if (!org || !id) throw new Error('Kein Betrieb geladen');
     await saveRack(
       client,
@@ -73,6 +74,7 @@ export function WarehouseDetail() {
         retired: v.retired === true,
       },
       editingRack === 'new' ? undefined : (editingRack ?? undefined),
+      versuch,
     );
     state.reload();
   }

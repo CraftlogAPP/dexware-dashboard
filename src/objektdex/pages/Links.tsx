@@ -55,6 +55,7 @@ export function Links() {
       state.reload();
     } catch (e) {
       setError(istGratisGrenze(e) ? linkGrenzeText(false) : e instanceof Error ? e.message : String(e));
+      state.refresh(); // ging nur die Antwort verloren, steht der neue Link jetzt unten und lässt sich widerrufen
     } finally {
       setBusy(false);
     }

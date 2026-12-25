@@ -2,6 +2,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { signPhotos } from '../lib/photos';
 import { withGpsProof } from '../lib/gpsProof';
 import { fail } from '../lib/orgApi';
+import { neuerVersuch, zeileAnlegen, type Versuch } from '../lib/einmal';
 import { fetchAllOf, fetchLatestWindow } from '../lib/completeQueries';
 import { markiereOhneEintrag, mitOhneEintrag } from '../pruefen/ohneEintrag';
 import { weiterOffen, type WeiterOffen } from '../pruefen/weiterOffen';
@@ -98,6 +99,9 @@ export async function savePlayground(
   orgId: string,
   input: PlaygroundInput,
   existing?: Playground,
+  /** Neu: feste Kennung aus dem Formular, dazu die Gratis-Grenze (lib/einmal.ts) */
+  versuch: Versuch = neuerVersuch(),
+  grenze?: () => Promise<void>,
 ): Promise<void> {
   if (existing) {
     // Nur geänderte Spalten (Qualitätsrunde 01.12.2026): ein altes Formular überschreibt sonst, was die App inzwischen
@@ -108,8 +112,7 @@ export async function savePlayground(
     if (error) fail('Spielplatz konnte nicht gespeichert werden', error);
     return;
   }
-  const { error } = await sb.from('playground').upsert(playgroundRow(orgId, input));
-  if (error) fail('Spielplatz konnte nicht gespeichert werden', error);
+  await zeileAnlegen(sb, 'playground', versuch, playgroundRow(orgId, input), 'Spielplatz konnte nicht gespeichert werden', grenze);
 }
 
 /** Neue Einträge aus dem Import (feste ids): „gibt es schon“ bei EINER Zeile = Wiederholung nach verlorener Antwort. */
@@ -144,6 +147,9 @@ export async function saveEquipment(
   orgId: string,
   input: EquipmentInput,
   existing?: Equipment,
+  /** Neu: feste Kennung aus dem Formular, dazu die Gratis-Grenze (lib/einmal.ts) */
+  versuch: Versuch = neuerVersuch(),
+  grenze?: () => Promise<void>,
 ): Promise<void> {
   if (existing) {
     // Nur geänderte Spalten (Qualitätsrunde 01.12.2026): ein altes Formular überschreibt sonst, was die App inzwischen
@@ -154,8 +160,7 @@ export async function saveEquipment(
     if (error) fail('Spielgerät konnte nicht gespeichert werden', error);
     return;
   }
-  const { error } = await sb.from('equipment').upsert(equipmentRow(orgId, input));
-  if (error) fail('Spielgerät konnte nicht gespeichert werden', error);
+  await zeileAnlegen(sb, 'equipment', versuch, equipmentRow(orgId, input), 'Spielgerät konnte nicht gespeichert werden', grenze);
 }
 
 /** Neue Einträge aus dem Import (feste ids): „gibt es schon“ bei EINER Zeile = Wiederholung nach verlorener Antwort. */

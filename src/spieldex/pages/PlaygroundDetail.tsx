@@ -6,6 +6,7 @@ import { useOrg } from '../../components/OrgContext';
 import { isOwnerOrAdmin } from '../../lib/orgApi';
 import { LoadGuard, StatusBadge, useAsync } from '../../components/ui';
 import { FormDialog, orNull, s, type FormValues } from '../../components/form';
+import type { Versuch } from '../../lib/einmal';
 import { fmtDateTime, gpsLabel } from '../../lib/format';
 import {
   fetchDefects,
@@ -56,7 +57,7 @@ export function PlaygroundDetail() {
     return { playground, equipment, inspections, meta, defects };
   }, [client, id]);
 
-  async function onSaveEq(v: FormValues) {
+  async function onSaveEq(v: FormValues, versuch: Versuch) {
     if (!org || !id) throw new Error('Kein Betrieb geladen');
     await saveEquipment(
       client,
@@ -71,6 +72,7 @@ export function PlaygroundDetail() {
         retired: v.retired === true,
       },
       editingEq === 'new' ? undefined : (editingEq ?? undefined),
+      versuch,
     );
     state.reload();
   }

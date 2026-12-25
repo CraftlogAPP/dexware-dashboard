@@ -4,6 +4,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { FormDialog, Modal, orNull, s, type FormValues } from '../../components/form';
+import { neuerVersuch, versuchsFehler } from '../../lib/einmal';
 import { LoadGuard, useAsync } from '../../components/ui';
 import { isOwnerOrAdmin } from '../../lib/orgApi';
 import { useOd } from '../context';
@@ -544,6 +545,7 @@ function ServiceDialog({
   };
   const [start, setStart] = useState(formatDay(service?.start_on ?? today));
   const [notes, setNotes] = useState(service?.notes ?? '');
+  const [versuch] = useState(neuerVersuch);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const startDay = parseDay(start);
@@ -602,14 +604,14 @@ function ServiceDialog({
         notes: notes.trim() || null,
         // Termine nur mitschicken, wenn hier geändert — sonst bleibt, was inzwischen in der App dazukam. null = keine festen Termine mehr
         ...(cadence === 'dates' ? (termineNeu ? alsSpalten(liste) : {}) : service?.cadence === 'dates' ? { due_dates: null, due_until: null } : {}),
-      });
+      }, versuch);
       if (cadence === 'dates' && tonne && termineNeu) rausstellenMerken(wann);
       // Auch wenn sich dadurch kein Termin geändert hat: Genau dann sieht man die Wahl den Terminen nicht an
       if (cadence === 'dates' && service && wannNeu !== null) await data.rausstellenNachziehen([service.id], wannNeu);
       onSaved();
       onClose();
     } catch (e) {
-      setErr(e instanceof Error ? e.message : String(e));
+      setErr(versuchsFehler(e, versuch, $t('od.pages.PropertyDetail.speichern')));
     } finally {
       setBusy(false);
     }
