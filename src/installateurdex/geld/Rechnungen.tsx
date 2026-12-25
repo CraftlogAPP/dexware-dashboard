@@ -237,7 +237,7 @@ function Liste() {
         </div>
       </div>
       <p className="muted" style={{ marginTop: 6 }}>
-        Dieselben Belege wie in der App. Nummern vergibt der Server lückenlos beim Ausstellen; ausgestellte Belege lassen
+        Dieselben Belege wie in der App. Nummern vergibt der Server fortlaufend beim Ausstellen; ausgestellte Belege lassen
         sich nicht mehr ändern — nur stornieren (mit Stornorechnung).
       </p>
 

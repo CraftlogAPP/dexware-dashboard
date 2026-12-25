@@ -243,7 +243,7 @@ function Form({ initial }: { initial: StoredProfile }) {
           <input value={p.quotePrefix ?? 'AN'} onChange={(e) => set('quotePrefix', e.target.value.replace(/[^A-Za-z0-9]/g, '').slice(0, 6))} />
         </label>
         <p className="small muted idx-geld-wide" style={{ margin: 0 }}>
-          Nummern laufen lückenlos je Jahr: {p.prefix || 'RE'}-{new Date().getFullYear()}-0001 … (vergibt der Server beim Ausstellen)
+          Nummern zählen je Jahr fortlaufend hoch: {p.prefix || 'RE'}-{new Date().getFullYear()}-0001 … (vergibt der Server beim Ausstellen)
           {Object.keys(p.materialPrices ?? {}).length > 0 &&
             ` · 💡 Deine Preisliste kennt schon ${Object.keys(p.materialPrices ?? {}).length} Artikel — sie lernt mit jeder Rechnung dazu.`}
         </p>
