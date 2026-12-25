@@ -242,7 +242,7 @@
  "wd.pages.Operations.dasEndeLiegtVor": "Slutningen ligger før starten – tjek tiderne.",
  "wd.pages.Operations.betriebNichtGeladen": "Virksomheden er ikke indlæst.",
  "wd.pages.Operations.imGewaehltenZeitraumGibt": "Der er ingen opgaver i den valgte periode.",
- "wd.pages.Operations.csvOhneWetter": "Filen er gemt, men uden vejrhistorikken, som ikke kunne indlæses lige nu. Opret filen igen senere.",
+ "wd.pages.Operations.csvOhneWetter": "Filen er gemt, men uden vejrforløbet, som ikke kunne indlæses lige nu. Opret filen igen senere.",
  "wd.pages.Operations.winterdexEinsatzliste": "WinterDex opgaveliste {{periodLabel}}",
  "wd.pages.Operations.keinEinsatzGewaehlt": "Ingen opgave valgt",
  "wd.pages.Operations.einsaetze": "opgaver",
