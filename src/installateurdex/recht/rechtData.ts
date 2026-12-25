@@ -31,7 +31,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     ],
     "minKw": null,
     "maxKwExclusive": null,
-    "conditions": "Nur NEUE Baulichkeiten (Neubau bzw. Neubau auf alten Fundamenten/Außenwänden). Gilt seit 29.02.2024. Erfasst jede Wärmeerzeugung (Raumheizung/Warmwasser), die mit fossilen Brennstoffen betrieben werden KANN: Heizöl, Kohle/Koks/Torf (feste fossile; in der App ggf. kind pellet), Flüssiggas, Erdgas. Ausnahmen: Altfälle (Kauf ohne Zulassungspflicht bzw. Antrag vor 29.02.2024, § 3 Abs. 2) und Anlagen mit erneuerbarem Gas aus eigener Erzeugung über Direktleitung (§ 3 Abs. 3).",
+    "conditions": "Nur NEUE Baulichkeiten (Neubau bzw. Neubau auf alten Fundamenten/Außenwänden). Gilt seit 29.02.2024. Erfasst jede Wärmeerzeugung (Raumheizung/Warmwasser), die mit fossilen Brennstoffen betrieben werden KANN: Heizöl, Kohle/Koks/Torf (feste fossile), Flüssiggas, Erdgas. Ausnahmen: Altfälle (Kauf ohne Zulassungspflicht bzw. Antrag vor 29.02.2024, § 3 Abs. 2) und Anlagen mit erneuerbarem Gas aus eigener Erzeugung über Direktleitung (§ 3 Abs. 3).",
     "intervalMonths": null,
     "firstMonths": null,
     "minUnits": null,
@@ -46,7 +46,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Bauherr/Betreiber: In neuen Baulichkeiten darf keine Anlage zur Wärmebereitstellung errichtet werden, die mit fossilen Brennstoffen betrieben werden kann. Der Installateur sollte auf das Verbot hinweisen und so einen Einbau nicht ausführen.",
     "appHint": "Bei Anlage „Neubau“ + kind gas/oil (oder Kohlekessel) eine rote Warnung „Im Neubau unzulässig (EWG § 3)“ zeigen.",
     "legalRef": "§ 3 Abs. 1–3, § 2 Abs. 1 Z 1–8 EWG (BGBl. I Nr. 8/2024)",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=Bundesnormen&Gesetzesnummer=20012541",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=20012541&Paragraf=3",
     "verified": "wortlaut"
    },
    {
@@ -77,7 +77,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Bauherr: Anschluss an Fernwärme im Neubau nur, wenn sie qualitätsgesichert im Sinn des § 2 Abs. 1 Z 13 EWG ist.",
     "appHint": "Bei Neubau + district Hinweis: Bestätigung „qualitätsgesicherte Fernwärme“ vom Fernwärmeversorger dokumentieren.",
     "legalRef": "§ 3 Abs. 1 Satz 2, § 2 Abs. 1 Z 13 EWG",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=Bundesnormen&Gesetzesnummer=20012541",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=20012541&Paragraf=3",
     "verified": "wortlaut"
    },
    {
@@ -109,7 +109,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Für bestehende Gebäude schreibt das Bundesrecht weder einen Austausch noch ein Betriebsverbot fossiler Heizungen vor; ein Tausch gegen Gas/Öl ist bundesrechtlich nicht verboten.",
     "appHint": "Beim Kesseltausch im Bestand keine Bundes-Warnung zeigen, aber die Landesregel des Betriebs-Bundeslands prüfen.",
     "legalRef": "Langtitel und § 3 Abs. 1 EWG („für neue Baulichkeiten“)",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=Bundesnormen&Gesetzesnummer=20012541",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=20012541&Paragraf=3",
     "verified": "wortlaut"
    },
    {
@@ -140,7 +140,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Das Ölkesseleinbauverbotsgesetz (ÖKEVG 2019, BGBl. I Nr. 6/2020) ist mit Inkrafttreten des EWG am 29.02.2024 außer Kraft getreten (nur für damals anhängige Verfahren weiter anwendbar).",
     "appHint": "ÖKEVG nicht mehr als Rechtsgrundlage anzeigen; stattdessen EWG bzw. Landesrecht.",
     "legalRef": "§ 6 Abs. 1 EWG (Verfassungsbestimmung)",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=Bundesnormen&Gesetzesnummer=20012541",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=20012541&Paragraf=6",
     "verified": "wortlaut"
    },
    {
@@ -171,7 +171,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Aufstellung und Einbau solcher Kessel ist verboten; Betreiber/Bauherr verantwortlich.",
     "appHint": "Bei bgld + Gebäude-Bewilligung nach 2019 + Öl/Kohle: Warnung „verboten (§ 6 Abs. 1 Bgld. HKG)“.",
     "legalRef": "§ 6 Abs. 1 Bgld. Heizungs- und Klimaanlagengesetz (LGBl. Nr. 33/2019 idF LGBl. Nr. 40/2026)",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrBgld&Gesetzesnummer=20001217",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrBgld&Gesetzesnummer=20001217&Paragraf=6",
     "verified": "wortlaut"
    },
    {
@@ -203,7 +203,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Bei der Errichtung von Heizungsanlagen gelten die Vorgaben des EWG als Bestimmungen des Oö. LuftREnTG.",
     "appHint": "Für ooe die EWG-Neubauregel anzeigen; Verweis § 18 Abs. 2a Oö. LuftREnTG.",
     "legalRef": "§ 18 Abs. 2a Oö. LuftREnTG (LGBl. Nr. 114/2002 idF LGBl. Nr. 30/2026)",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrOO&Gesetzesnummer=20000208",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrOO&Gesetzesnummer=20000208&Paragraf=18",
     "verified": "wortlaut"
    },
    {
@@ -235,7 +235,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Ob fossile Wärmebereitstellungsanlagen in neuen Baulichkeiten zulässig sind, richtet sich nach dem EWG (also unzulässig).",
     "appHint": "Für sbg die EWG-Neubauregel anzeigen.",
     "legalRef": "§ 33a Abs. 1 Sbg. Bautechnikgesetz 2015 (LGBl Nr 1/2016 idF LGBl Nr 78/2025)",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrSbg&Gesetzesnummer=20001000",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrSbg&Gesetzesnummer=20001000&Paragraf=33a",
     "verified": "wortlaut"
    },
    {
@@ -266,7 +266,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Vorher ist der Einsatz hocheffizienter alternativer Systeme zu prüfen und in der Baubeschreibung zu dokumentieren; sind sie verfügbar, MÜSSEN sie eingesetzt werden. Der Austausch eines Kessels gegen einen Öl-/Kohlekessel ist baubewilligungspflichtig (kein Mitteilungsverfahren).",
     "appHint": "Bei sbg + Tausch auf Öl/Kohle: Hinweis „Baubewilligung + dokumentierte Alternativenprüfung nötig“.",
     "legalRef": "§ 33a Abs. 2 Sbg. BauTG 2015; § 2 Abs. 1 Z 4 und § 3a Abs. 1 Z 2 Sbg. Baupolizeigesetz 1997 (idF LGBl Nr 78/2025)",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrSbg&Gesetzesnummer=20001000",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrSbg&Gesetzesnummer=20001000&Paragraf=33a",
     "verified": "wortlaut"
    },
    {
@@ -299,7 +299,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "In diesen Fällen dürfen keine nach § 3 EWG unzulässigen Wärmeanlagen (fossil oder nicht qualitätsgesicherte Fernwärme) errichtet werden.",
     "appHint": "Für stmk die EWG-Regel auch bei „Umbau zu beheiztem Raum“ anzeigen.",
     "legalRef": "§ 80c Abs. 1 und 2 Stmk. Baugesetz (idF LGBl. Nr. 20/2026)",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrStmk&Gesetzesnummer=20000070",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrStmk&Gesetzesnummer=20000070&Paragraf=80c",
     "verified": "wortlaut"
    },
    {
@@ -331,7 +331,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Einsatz hocheffizienter alternativer Systeme (erneuerbare dezentrale Systeme, KWK, Fern-/Nahwärme, Wärmepumpe) prüfen; einsetzen, wenn verfügbar und zumutbar.",
     "appHint": "Bei stmk + Tausch auf Gas/Öl: Checkliste „Alternativenprüfung dokumentiert?“ + ggf. Meldung an die Gemeinde.",
     "legalRef": "§ 80c Abs. 3, § 80b Abs. 1 und 2, § 21 Abs. 2 Z 10 und Abs. 3 Z 6 Stmk. BauG",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrStmk&Gesetzesnummer=20000070",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrStmk&Gesetzesnummer=20000070&Paragraf=80c",
     "verified": "wortlaut"
    },
    {
@@ -363,7 +363,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Die Baubehörde hat ein Bauansuchen abzuweisen, wenn es § 3 EWG widerspricht.",
     "appHint": "Für tirol die EWG-Neubauregel anzeigen.",
     "legalRef": "§ 34 Abs. 4 lit. f Tiroler Bauordnung 2022 (LGBl. Nr. 44/2022 idF LGBl. Nr. 51/2026)",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrT&Gesetzesnummer=20000911",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrT&Gesetzesnummer=20000911&Paragraf=34",
     "verified": "wortlaut"
    },
    {
@@ -395,7 +395,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Bei neuen Gebäuden muss der gesamte jährliche Energiebedarf durch erneuerbare Energie (am Standort/in der Nähe, Energiegemeinschaft), effiziente Fernwärme/-kälte oder kohlenstofffreie Quellen gedeckt werden; dazu gilt das EWG. In Energieraumplan-Gebieten sind für Heizung/Warmwasser in Neubauten nur diese Energieformen zulässig.",
     "appHint": "Für wien bei Neubau + Gas/Öl rote Warnung.",
     "legalRef": "§ 118b Abs. 2, § 2b Abs. 2 Bauordnung für Wien (idF LGBl. Nr. 28/2026)",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrW&Gesetzesnummer=20000006",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrW&Gesetzesnummer=20000006&Paragraf=118b",
     "verified": "wortlaut"
    },
    {
@@ -426,7 +426,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Errichtung von Wärmebereitstellungsanlagen für feste und flüssige fossile Brennstoffe ist unzulässig. Die Änderung ist vom Eigentümer zu dokumentieren (ggf. im Bauwerksbuch).",
     "appHint": "Bei wien + Tausch auf Öl/Kohle: rote Warnung „unzulässig (§ 118c Abs. 6 BO)“.",
     "legalRef": "§ 118c Abs. 6 und 7 Bauordnung für Wien",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrW&Gesetzesnummer=20000006",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrW&Gesetzesnummer=20000006&Paragraf=118c",
     "verified": "wortlaut"
    },
    {
@@ -457,7 +457,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Bei Änderungen am gebäudetechnischen System muss der Energiebedarf aus erneuerbarer Energie, Energiegemeinschaft, effizienter Fernwärme oder kohlenstofffreien Quellen gedeckt werden, soweit realisierbar; ein reiner Gas-zu-Gas-Tausch passt nur, wenn das nicht realisierbar ist (Begründung dokumentieren).",
     "appHint": "Bei wien + Gaskesseltausch: Feld „Begründung, warum keine erneuerbare Lösung“.",
     "legalRef": "§ 118c Abs. 2 Bauordnung für Wien",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrW&Gesetzesnummer=20000006",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrW&Gesetzesnummer=20000006&Paragraf=118c",
     "verified": "wortlaut"
    },
    {
@@ -489,7 +489,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Im Neubau gilt das EWG unmittelbar; für den Bestand ist keine Kärntner Tauschpflicht belegt.",
     "appHint": "Für ktn nur die EWG-Neubauregel anzeigen.",
     "legalRef": "EWG § 3; Kärntner Landesrecht ohne Treffer",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrK&Gesetzesnummer=20000257",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=20012541&Paragraf=3",
     "verified": "unsicher"
    },
    {
@@ -521,7 +521,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Im Neubau gilt das EWG unmittelbar; für den Bestand ist keine Vorarlberger Tauschpflicht belegt.",
     "appHint": "Für vbg nur die EWG-Neubauregel anzeigen; BTV-Neufassung beobachten.",
     "legalRef": "EWG § 3; Vbg. BTV ohne Treffer",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrVbg&Gesetzesnummer=20000735",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=20012541&Paragraf=3",
     "verified": "unsicher"
    },
    {
@@ -552,7 +552,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Gasinstallateure arbeiten bei Errichtung, Dichtheitsprüfung, Inbetriebnahme und Instandhaltung von Kunden-Erdgasanlagen nach der ÖVGW-Regelwerksreihe G K (Flüssiggas: F G).",
     "appHint": "Protokollvorlagen für Gas (Dichtheit, Inbetriebnahme, Wartung) mit Feld „Regel: ÖVGW G K63/G K71“ ausstatten, ohne Normtext zu zitieren.",
     "legalRef": "§ 4 und Normenliste Tiroler Gassicherheitsverordnung 2014 (G K11–G K72, Ausgaben 2016–2018); § 34 Oö. Gasverordnung",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrT&Gesetzesnummer=20000571",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrT&Gesetzesnummer=20000571&Paragraf=4",
     "verified": "wortlaut"
    },
    {
@@ -583,7 +583,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Betreiber muss jede bewilligungs-, mitteilungspflichtige oder bewilligungsfreie ortsfeste Gasanlage vor Inbetriebnahme prüfen lassen; Prüfer stellt Abnahmebefund aus (Dichtheit, Einstellung, Lüftung, Abgasführung).",
     "appHint": "Inbetriebnahme-Protokoll Gas als „Abnahmebefund nach § 11 Bgld. GSG 2008“ (Muster der Bgld. Gassicherheitsverordnung 2011) erzeugen.",
     "legalRef": "§ 11 Abs. 1, 2, 4 Bgld. Gassicherheitsgesetz 2008 (LGBl. Nr. 47/2009 idF LGBl. Nr. 5/2019)",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrBgld&Gesetzesnummer=20000733",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrBgld&Gesetzesnummer=20000733&Paragraf=11",
     "verified": "wortlaut"
    },
    {
@@ -614,7 +614,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Betreiber lässt die Anlage höchstens alle 15 Jahre prüfen; Prüfer stellt Prüfbefund aus, Zweitausfertigung an den Netzbetreiber, Prüfergebnis per Aufkleber an der Anlage sichtbar machen.",
     "appHint": "Für bgld + gas ohne Wartungsvertrag Frist 15 Jahre ab letztem Prüfbefund; Aufkleber-Hinweis.",
     "legalRef": "§ 12 Abs. 3–5 Bgld. GSG 2008",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrBgld&Gesetzesnummer=20000733",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrBgld&Gesetzesnummer=20000733&Paragraf=12",
     "verified": "wortlaut"
    },
    {
@@ -645,7 +645,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Betreiber lässt die Anlage alle 5 Jahre (sofern der Bescheid nichts anderes sagt) wiederkehrend prüfen; Prüfbefund mit Zweitausfertigung an das Verteilerunternehmen.",
     "appHint": "Bei bgld + Flüssiggas (Tank) Frist 5 Jahre.",
     "legalRef": "§ 5 Abs. 1, § 12 Abs. 1, § 13 Abs. 5 Bgld. GSG 2008",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrBgld&Gesetzesnummer=20000733",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrBgld&Gesetzesnummer=20000733&Paragraf=12",
     "verified": "wortlaut"
    },
    {
@@ -676,7 +676,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Neu errichtete oder wesentlich geänderte Gasanlage erst nach Prüfungsbefund (Dichtheit, Einstellung/Funktion, Sicherheitseinrichtungen, Aufstellung) in Betrieb nehmen und beliefern.",
     "appHint": "Inbetriebnahme-Protokoll Gas als „Prüfungsbefund nach § 7 K-GG“.",
     "legalRef": "§ 7 Abs. 1, 2, 4, 7 Kärntner Gasgesetz (LGBl Nr 7/2000 idF LGBl Nr 21/2020)",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrK&Gesetzesnummer=20000008",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrK&Gesetzesnummer=20000008&Paragraf=7",
     "verified": "wortlaut"
    },
    {
@@ -707,7 +707,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Besitzer lässt die Anlage höchstens alle 5 Jahre prüfen; Befund aufbewahren.",
     "appHint": "Für ktn nur bei Flüssiggas eine 5-Jahres-Frist setzen; bei Erdgas keine gesetzliche Gasleitungs-Frist (nur Herstellerwartung).",
     "legalRef": "§ 3 Abs. 1 lit. b, § 7 Abs. 3 und 4 K-GG",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrK&Gesetzesnummer=20000008",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrK&Gesetzesnummer=20000008&Paragraf=7",
     "verified": "wortlaut"
    },
    {
@@ -738,7 +738,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Betreiber lässt höchstens alle 5 Jahre prüfen (Bescheid kann abweichen); Befund bis zur nächsten Prüfung aufbewahren.",
     "appHint": "Für sbg nur bei Flüssiggas-Tank 5-Jahres-Frist; bei Netz-Erdgas Hinweis „Meldung an Netzbetreiber vor Errichtung“.",
     "legalRef": "§ 5 Abs. 1, 3, 4 und § 11 Abs. 1 Sbg. Gassicherheitsgesetz (LGBl Nr 82/2000 idF LGBl Nr 14/2024)",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrSbg&Gesetzesnummer=20000069",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrSbg&Gesetzesnummer=20000069&Paragraf=5",
     "verified": "wortlaut"
    },
    {
@@ -769,7 +769,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Betreiber lässt Gasverbrauchseinrichtungen nach ÖVGW G K71 (5.2/5.3) bzw. F G71 warten; Wartungsprotokoll + Wartungsplakette.",
     "appHint": "Für tirol + gas Wartungsfrist 24 Monate mit Plaketten-Feld im Protokoll.",
     "legalRef": "§ 14 Abs. 1 lit. a TGHKG 2013; § 13 Abs. 1 lit. a und § 14 Abs. 1 Tiroler Gassicherheitsverordnung 2014",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrT&Gesetzesnummer=20000571",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrT&Gesetzesnummer=20000571&Paragraf=13",
     "verified": "wortlaut"
    },
    {
@@ -800,7 +800,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Wiederkehrende Überprüfung der Gasanlage nach ÖVGW G K71 Abschnitt 5.5 höchstens alle 12 Jahre; Prüfbericht.",
     "appHint": "Für tirol + Erdgas 12-Jahres-Frist „Gasanlage“ neben der 2-Jahres-Wartung.",
     "legalRef": "§ 13 Abs. 1 lit. b, Abs. 2 Tiroler GSVO 2014 (LGBl. Nr. 112/2014 idF LGBl. Nr. 88/2020); § 14, § 32 TGHKG (idF LGBl. Nr. 51/2026)",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrT&Gesetzesnummer=20000571",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrT&Gesetzesnummer=20000571&Paragraf=13",
     "verified": "wortlaut"
    },
    {
@@ -831,7 +831,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Wiederkehrende Überprüfung der Flüssiggasanlage nach ÖVGW F G71 Abschnitt 6.5 höchstens alle 6 Jahre.",
     "appHint": "Für tirol + Flüssiggas 6-Jahres-Frist.",
     "legalRef": "§ 14 Abs. 1 lit. b Tiroler GSVO 2014",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrT&Gesetzesnummer=20000571",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrT&Gesetzesnummer=20000571&Paragraf=14",
     "verified": "wortlaut"
    },
    {
@@ -862,7 +862,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Besitzer lässt neue Anlage vor Inbetriebnahme und danach höchstens alle 6 Jahre prüfen; Prüfungsbefund aufbewahren, Mängel unverzüglich beheben.",
     "appHint": "Für vbg + Flüssiggas 6-Jahres-Frist; bei Netz-Erdgas keine Gasgesetz-Frist.",
     "legalRef": "§ 4 Abs. 1–4 Vbg. Gasgesetz (LGBl.Nr. 30/1965 idF LGBl.Nr. 44/2013)",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrVbg&Gesetzesnummer=20000620",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrVbg&Gesetzesnummer=20000620&Paragraf=4",
     "verified": "wortlaut"
    },
    {
@@ -883,7 +883,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     ],
     "minKw": 0,
     "maxKwExclusive": 50.01,
-    "conditions": "Gesamtleistung der Wärmebereitstellung ≤ 50 kW (Grenzen 50/200 kW gehören zum unteren Band, daher .01) und spezifischer Wasserinhalt < 50 l/kW. Bei ≥ 50 l/kW gilt für alle Leistungen ≤ 0,1 mmol/l. Quelle ist eine Herstellerbroschüre (05/2022) mit Bezug auf ÖNORM H 5195-1 – vermutlich Ausgabe 2016; die aktuelle Ausgabe 2024-01-01 wurde nicht eingesehen. Herstellervorgaben gehen vor.",
+    "conditions": "Gesamtleistung der Wärmebereitstellung ≤ 50 kW (Grenzen 50/200 kW gehören zum unteren Band, daher .01) und spezifischer Wasserinhalt < 50 l/kW. Bei ≥ 50 l/kW gilt für alle Leistungen ≤ 0,1 mmol/l. Werte aus der Tabelle Gesamthärte der ÖNORM H 5195-1, zitiert nach einer Herstellerbroschüre (JUDO, 05/2022; seit 12/2026 nicht mehr online) – vermutlich Ausgabe 2016; die aktuelle Ausgabe 2024-01-01 (Abschnitt 5.2 Gesamthärte) wurde nicht eingesehen. Der Link führt zur Norm bei Austrian Standards. Herstellervorgaben gehen vor.",
     "intervalMonths": null,
     "firstMonths": null,
     "minUnits": null,
@@ -897,8 +897,8 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "prereq": null,
     "duty": "Füll- und Ergänzungswasser geschlossener Heizanlagen: Summe Erdalkalien (Gesamthärte) höchstens 1,0 mmol/l (5,6 °dH); sonst enthärten/entsalzen. Bei Aluminium-/Eisenwerkstoffen, > 60 °C Kontakttemperatur oder Chlorid > 30 mg/l erhöhte Korrosionsgefahr.",
     "appHint": "Im Inbetriebnahme-Protokoll Feld „Gesamthärte Füllwasser (mmol/l)“ gegen diesen Wert prüfen und Wasserinhalt pro kW abfragen.",
-    "legalRef": "ÖNORM H 5195-1 (Tabelle Gesamthärte) – zitiert nach JUDO „Heizungsschutz-Werkzeuge ÖNORM“ 05/2022",
-    "sourceUrl": "https://judo.eu/app/downloads/files/de/8060080/brochures/1931110.pdf",
+    "legalRef": "ÖNORM H 5195-1 (Tabelle Gesamthärte)",
+    "sourceUrl": "https://www.austrian-standards.at/de/shop/onorm-h-5195-1-2024-01-01~p2896634",
     "verified": "sekundaer"
    },
    {
@@ -919,7 +919,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     ],
     "minKw": 50.01,
     "maxKwExclusive": 200.01,
-    "conditions": "Gesamtleistung der Wärmebereitstellung > 50 bis ≤ 200 kW (Grenzen 50/200 kW gehören zum unteren Band, daher .01) und spezifischer Wasserinhalt < 50 l/kW. Bei ≥ 50 l/kW gilt für alle Leistungen ≤ 0,1 mmol/l. Quelle ist eine Herstellerbroschüre (05/2022) mit Bezug auf ÖNORM H 5195-1 – vermutlich Ausgabe 2016; die aktuelle Ausgabe 2024-01-01 wurde nicht eingesehen. Herstellervorgaben gehen vor.",
+    "conditions": "Gesamtleistung der Wärmebereitstellung > 50 bis ≤ 200 kW (Grenzen 50/200 kW gehören zum unteren Band, daher .01) und spezifischer Wasserinhalt < 50 l/kW. Bei ≥ 50 l/kW gilt für alle Leistungen ≤ 0,1 mmol/l. Werte aus der Tabelle Gesamthärte der ÖNORM H 5195-1, zitiert nach einer Herstellerbroschüre (JUDO, 05/2022; seit 12/2026 nicht mehr online) – vermutlich Ausgabe 2016; die aktuelle Ausgabe 2024-01-01 (Abschnitt 5.2 Gesamthärte) wurde nicht eingesehen. Der Link führt zur Norm bei Austrian Standards. Herstellervorgaben gehen vor.",
     "intervalMonths": null,
     "firstMonths": null,
     "minUnits": null,
@@ -933,8 +933,8 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "prereq": null,
     "duty": "Füll- und Ergänzungswasser geschlossener Heizanlagen: Summe Erdalkalien (Gesamthärte) höchstens 0,5 mmol/l (2,8 °dH); sonst enthärten/entsalzen. Bei Aluminium-/Eisenwerkstoffen, > 60 °C Kontakttemperatur oder Chlorid > 30 mg/l erhöhte Korrosionsgefahr.",
     "appHint": "Im Inbetriebnahme-Protokoll Feld „Gesamthärte Füllwasser (mmol/l)“ gegen diesen Wert prüfen und Wasserinhalt pro kW abfragen.",
-    "legalRef": "ÖNORM H 5195-1 (Tabelle Gesamthärte) – zitiert nach JUDO „Heizungsschutz-Werkzeuge ÖNORM“ 05/2022",
-    "sourceUrl": "https://judo.eu/app/downloads/files/de/8060080/brochures/1931110.pdf",
+    "legalRef": "ÖNORM H 5195-1 (Tabelle Gesamthärte)",
+    "sourceUrl": "https://www.austrian-standards.at/de/shop/onorm-h-5195-1-2024-01-01~p2896634",
     "verified": "sekundaer"
    },
    {
@@ -955,7 +955,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     ],
     "minKw": 200.01,
     "maxKwExclusive": null,
-    "conditions": "Gesamtleistung der Wärmebereitstellung > 200 kW (Grenzen 50/200 kW gehören zum unteren Band, daher .01) und spezifischer Wasserinhalt < 50 l/kW. Bei ≥ 50 l/kW gilt für alle Leistungen ≤ 0,1 mmol/l. Quelle ist eine Herstellerbroschüre (05/2022) mit Bezug auf ÖNORM H 5195-1 – vermutlich Ausgabe 2016; die aktuelle Ausgabe 2024-01-01 wurde nicht eingesehen. Herstellervorgaben gehen vor.",
+    "conditions": "Gesamtleistung der Wärmebereitstellung > 200 kW (Grenzen 50/200 kW gehören zum unteren Band, daher .01) und spezifischer Wasserinhalt < 50 l/kW. Bei ≥ 50 l/kW gilt für alle Leistungen ≤ 0,1 mmol/l. Werte aus der Tabelle Gesamthärte der ÖNORM H 5195-1, zitiert nach einer Herstellerbroschüre (JUDO, 05/2022; seit 12/2026 nicht mehr online) – vermutlich Ausgabe 2016; die aktuelle Ausgabe 2024-01-01 (Abschnitt 5.2 Gesamthärte) wurde nicht eingesehen. Der Link führt zur Norm bei Austrian Standards. Herstellervorgaben gehen vor.",
     "intervalMonths": null,
     "firstMonths": null,
     "minUnits": null,
@@ -969,8 +969,8 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "prereq": null,
     "duty": "Füll- und Ergänzungswasser geschlossener Heizanlagen: Summe Erdalkalien (Gesamthärte) höchstens 0,1 mmol/l (0,6 °dH); sonst enthärten/entsalzen. Bei Aluminium-/Eisenwerkstoffen, > 60 °C Kontakttemperatur oder Chlorid > 30 mg/l erhöhte Korrosionsgefahr.",
     "appHint": "Im Inbetriebnahme-Protokoll Feld „Gesamthärte Füllwasser (mmol/l)“ gegen diesen Wert prüfen und Wasserinhalt pro kW abfragen.",
-    "legalRef": "ÖNORM H 5195-1 (Tabelle Gesamthärte) – zitiert nach JUDO „Heizungsschutz-Werkzeuge ÖNORM“ 05/2022",
-    "sourceUrl": "https://judo.eu/app/downloads/files/de/8060080/brochures/1931110.pdf",
+    "legalRef": "ÖNORM H 5195-1 (Tabelle Gesamthärte)",
+    "sourceUrl": "https://www.austrian-standards.at/de/shop/onorm-h-5195-1-2024-01-01~p2896634",
     "verified": "sekundaer"
    },
    {
@@ -1072,7 +1072,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "tolerance": null,
     "installerRole": "nur_hinweis",
     "prereq": null,
-    "duty": "Warmwasser beim Verlassen des Wassererwärmers mindestens 60 °C; im gesamten Warmwasser-/Zirkulationssystem nicht unter 55 °C; Zirkulationsrücklauf zum Speicher ≥ 55 °C; Abkühlung in Leitungen ≤ 5 K.",
+    "duty": "Warmwasser beim Verlassen des Wassererwärmers mindestens 60 °C; im gesamten Warmwasser-/Zirkulationssystem nicht unter 55 °C (bei 60 °C ab Speicher also höchstens 5 K Abkühlung bis zur Entnahmestelle); Zirkulationsrücklauf zum Speicher ≥ 55 °C.",
     "appHint": "Bei dhw_tank im Wartungsprotokoll Felder „Speicheraustritt °C“ und „Zirkulationsrücklauf °C“ mit Warnung unter 60/55 °C.",
     "legalRef": "ÖNORM B 5019 (2007; aktuell 2020-03-01) – zitiert nach EU-OSHA-Fallstudie Legionella AT",
     "sourceUrl": "https://osha.europa.eu/sites/default/files/Legionella-CS-AT-FINAL.pdf",
@@ -1109,7 +1109,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Wasser für den menschlichen Gebrauch muss die Qualitätsanforderungen der TWV erfüllen; Hausinstallation, Enthärter, Filter und Druckerhöhung dürfen die Wasserqualität nicht verschlechtern.",
     "appHint": "Bei Trinkwasser-Komponenten nur Hinweis „Trinkwasserqualität (TWV) – Materialien/Hygiene beachten“.",
     "legalRef": "§§ 1, 2 TWV; Anhang (Probenahme Gebäudeinstallationen)",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=Bundesnormen&Gesetzesnummer=20001483",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=20001483&Paragraf=1",
     "verified": "wortlaut"
    },
    {
@@ -1585,7 +1585,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Der Betrieb braucht ein Unternehmenszertifikat; Voraussetzung sind ausreichend zertifizierte Mitarbeiter und Werkzeug. Ohne Zertifikat: Verwaltungsstrafe 360–19.000 € (Wiederholung bis 38.000 €).",
     "appHint": "Unternehmenszertifikatsnummer in den Betriebsdaten speichern und auf jedes F-Gas-Protokoll drucken.",
     "legalRef": "Art. 10 Abs. 2 VO (EU) 2024/573; § 4 Abs. 7, § 7 Abs. 1 Z 2 lit. c FTHG 2009; § 4 Kälte-Zertifizierungs-VO BGBl. II Nr. 2/2011 idF BGBl. II Nr. 69/2018",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=Bundesnormen&Gesetzesnummer=20006451",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=20006451&Paragraf=4",
     "verified": "wortlaut"
    },
    {
@@ -1643,7 +1643,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Die Prüfstelle der Landesinnung berücksichtigt u. a. Lehrabschluss Kälteanlagen-/Heizungs- und Lüftungstechnik sowie Meister-/Befähigungsprüfung Kälte- und Klimatechnik, Heizungstechnik, Lüftungstechnik, Gas- und Sanitärtechnik für Kategorie I; das Zertifikat stellt die Zertifizierungsstelle der Bundesinnung aus.",
     "appHint": "Beim Anlegen eines Monteurs Zertifikatskategorie (I–IV bzw. A1–E) und ausstellende Stelle abfragen.",
     "legalRef": "§ 2 Abs. 1–4, § 3 Verordnung über Qualifizierungs- und Zertifizierungsmaßnahmen im Zusammenhang mit Kälte- und Klimaanlagen sowie Wärmepumpen, BGBl. II Nr. 2/2011 idF BGBl. II Nr. 69/2018",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=Bundesnormen&Gesetzesnummer=20007102",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=20007102&Paragraf=2",
     "verified": "wortlaut"
    },
    {
@@ -1967,7 +1967,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Der Betriebsinhaber muss die Kälteanlage nach größeren Störungen/Instandsetzungen, jedenfalls mindestens jährlich, auf Betriebssicherheit überprüfen lassen und ein Prüfbuch führen, das so lange aufbewahrt wird, wie die Anlage im Betrieb steht.",
     "appHint": "Bei Objekt-Typ „Betrieb/Gewerbe“ und Füllmenge > 1,5 kg zusätzliche Frist „Kälteanlagen-Überprüfung (KAV)“ 12 Monate und Prüfbuch-Eintrag anlegen.",
     "legalRef": "§§ 1, 16, 17, 22, 23 Kälteanlagenverordnung BGBl. Nr. 305/1969 idF BGBl. Nr. 450/1994",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=Bundesnormen&Gesetzesnummer=10008237",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=10008237&Paragraf=22",
     "verified": "wortlaut"
    },
    {
@@ -1996,7 +1996,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Fehlende Dichtheitskontrolle, fehlende Nachkontrolle binnen eines Monats nach Reparatur, unvollständige Aufzeichnungen, Arbeiten ohne Personen-/Unternehmenszertifikat: Geldstrafe 360–19.000 €, im Wiederholungsfall bis 38.000 €; sonstige Verstöße bis 9.000 €.",
     "appHint": "Nur Hinweis in Hilfe/KI-Texten; Überwachung durch den Landeshauptmann.",
     "legalRef": "§ 6, § 7 Abs. 1 und 2 Fluorierte Treibhausgase-Gesetz 2009, BGBl. I Nr. 103/2009 idF BGBl. I Nr. 140/2020",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=Bundesnormen&Gesetzesnummer=20006451",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=20006451&Paragraf=7",
     "verified": "wortlaut"
    },
    {
@@ -2296,7 +2296,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
      "alle"
     ],
     "topic": "rechnung",
-    "title": "E-Rechnung B2B: in AT 2026 keine Pflicht",
+    "title": "E-Rechnung B2B: in AT derzeit keine Pflicht",
     "kinds": null,
     "minKw": null,
     "maxKwExclusive": null,
@@ -2312,7 +2312,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "tolerance": null,
     "installerRole": "nur_hinweis",
     "prereq": null,
-    "duty": "Rechnungen an österreichische Firmenkunden dürfen 2026 weiterhin auf Papier oder als PDF (mit Zustimmung) gestellt werden; Entwicklung beobachten.",
+    "duty": "Rechnungen an österreichische Firmenkunden dürfen weiterhin auf Papier oder als PDF (mit Zustimmung) gestellt werden; Entwicklung beobachten.",
     "appHint": "Kein Zwang zu XML-Rechnungen im Inland; Hinweis bei Kunden mit Sitz in Deutschland bzw. ab 2030 für EU-Kunden.",
     "legalRef": "§ 11 Abs. 2 UStG 1994; RL (EU) 2025/516 (ViDA) – nicht wortlautgeprüft",
     "sourceUrl": "https://kpmg.com/at/de/insights/2026/03/vida-herausforderungen-und-chancen-in-der-umsatzsteuer.html",
@@ -2325,7 +2325,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
      "alle"
     ],
     "topic": "sonstiges",
-    "title": "Handwerkerbonus: für 2026 keine neue Runde",
+    "title": "Handwerkerbonus: derzeit keine neue Runde",
     "kinds": null,
     "minKw": null,
     "maxKwExclusive": null,
@@ -2344,7 +2344,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Kunden nicht mit dem Handwerkerbonus werben; für Heizungstausch stattdessen aktuelle Bundes-/Landesförderungen prüfen.",
     "appHint": "Keinen Handwerkerbonus-Hinweis auf Rechnungen/Angeboten 2026 drucken.",
     "legalRef": "§ 2 Abs. 7 und § 5 Bundesgesetz über die Förderung von Handwerkerleistungen (idF BGBl. I Nr. 26/2025)",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=Bundesnormen&Gesetzesnummer=20008829",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=20008829&Paragraf=2",
     "verified": "wortlaut"
    },
    {
@@ -2605,7 +2605,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Kommt ein Mangel innerhalb von 6 Monaten (ABGB) bzw. 1 Jahr (VGG) nach Übergabe hervor, wird vermutet, dass er schon bei Übergabe bestand – der Betrieb muss das Gegenteil beweisen.",
     "appHint": "Übergabeprotokoll mit Fotos/Messwerten speichern, damit der Betrieb den mangelfreien Zustand bei Übergabe belegen kann.",
     "legalRef": "§ 924 ABGB; § 11 Abs. 1 VGG",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=Bundesnormen&Gesetzesnummer=20011654",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=20011654&Paragraf=11",
     "verified": "wortlaut"
    },
    {
@@ -2634,7 +2634,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Wird ein Mangel durch Verbesserung (Reparatur) behoben, verlängert sich die Gewährleistungsfrist einmal um ein Jahr. Vor der Abhilfe muss der Betrieb den Verbraucher über sein Wahlrecht (Verbesserung oder Austausch) und diese mögliche Verlängerung informieren.",
     "appHint": "Bei Gewährleistungs-Reparatur an Privatkunden (Vertrag ab 01.10.2026) Info-Text zur Unterschrift anzeigen und Gewährleistungsende +12 Monate setzen.",
     "legalRef": "§ 10 Abs. 2a, § 12 Abs. 2a, § 31 Abs. 4 VGG (idF BGBl. I Nr. 60/2026)",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=Bundesnormen&Gesetzesnummer=20011654",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=20011654&Paragraf=10",
     "verified": "wortlaut"
    },
    {
@@ -2668,7 +2668,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Der Betreiber muss die Anlage einfach überprüfen lassen (CO, CO2/O2, Temperaturen, Förderdruck, Abgasverlust). Der Prüfberechtigte erstellt den Prüfbericht und trägt ihn in die Anlagendatenbank ein.",
     "appHint": "Frist 48 Monate ab der letzten HKG-Überprüfung, Fenster 3 Monate vorher bis 1 Monat danach, ohne den Folgetermin zu verschieben.",
     "legalRef": "§ 27 Abs. 1 Z 1 Bgld. HKG (LGBl. Nr. 33/2019 idF LGBl. Nr. 40/2026)",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrBgld&Gesetzesnummer=20001217",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrBgld&Gesetzesnummer=20001217&Paragraf=27",
     "verified": "wortlaut"
    },
    {
@@ -2702,7 +2702,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Der Betreiber muss die Anlage alle zwei Jahre einfach überprüfen lassen; Prüfbericht und Eintrag in die Anlagendatenbank durch den Prüfberechtigten.",
     "appHint": "Frist 24 Monate ab der letzten HKG-Überprüfung, Fenster 3 Monate vorher bis 1 Monat danach.",
     "legalRef": "§ 27 Abs. 1 Z 2 Bgld. HKG (LGBl. Nr. 33/2019 idF LGBl. Nr. 40/2026)",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrBgld&Gesetzesnummer=20001217",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrBgld&Gesetzesnummer=20001217&Paragraf=27",
     "verified": "wortlaut"
    },
    {
@@ -2737,7 +2737,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Der Betreiber muss die Anlage alle zwei Jahre einfach überprüfen lassen; Prüfbericht und Eintrag in die Anlagendatenbank durch den Prüfberechtigten.",
     "appHint": "Frist 24 Monate ab der letzten HKG-Überprüfung, Fenster 3 Monate vorher bis 1 Monat danach.",
     "legalRef": "§ 27 Abs. 1 Z 2 und Abs. 2 Bgld. HKG (LGBl. Nr. 33/2019 idF LGBl. Nr. 40/2026)",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrBgld&Gesetzesnummer=20001217",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrBgld&Gesetzesnummer=20001217&Paragraf=27",
     "verified": "wortlaut"
    },
    {
@@ -2773,7 +2773,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Der Betreiber muss die Anlage jährlich einfach überprüfen lassen; Prüfbericht und Eintrag in die Anlagendatenbank durch den Prüfberechtigten.",
     "appHint": "Frist 12 Monate ab der letzten HKG-Überprüfung, Fenster 3 Monate vorher bis 1 Monat danach; über 400 kW Hinweis „umfassende Prüfung“.",
     "legalRef": "§ 27 Abs. 1 Z 3, § 28 Abs. 1 und 2 Bgld. HKG (LGBl. Nr. 33/2019 idF LGBl. Nr. 40/2026)",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrBgld&Gesetzesnummer=20001217",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrBgld&Gesetzesnummer=20001217&Paragraf=27",
     "verified": "wortlaut"
    },
    {
@@ -2806,7 +2806,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Der Betreiber muss Feuerungsanlagen über 400 kW binnen 4 Wochen nach Inbetriebnahme umfassend überprüfen lassen, durch amtliche Sachverständige oder Prüfer nach § 34 EG-K 2013.",
     "appHint": "Über 400 kW Hinweis: „Umfassende Erstprüfung durch EG-K-Prüfer nötig, normaler Prüfberechtigter reicht nicht.“",
     "legalRef": "§ 28 Abs. 1 Z 1 lit. b und Abs. 5 Bgld. HKG (LGBl. Nr. 33/2019 idF LGBl. Nr. 40/2026)",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrBgld&Gesetzesnummer=20001217",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrBgld&Gesetzesnummer=20001217&Paragraf=28",
     "verified": "wortlaut"
    },
    {
@@ -2839,7 +2839,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Die erstmalige Überprüfung einer neu errichteten fanggebundenen Anlage lässt der Betreiber von der Überwachungsstelle (zuständiger Rauchfangkehrer) durchführen, nicht vom Installateur.",
     "appHint": "Bei Neuanlage mit Fang: Erinnerung „Rauchfangkehrer für Erstprüfung binnen 4 Wochen beauftragen“ statt eigener Prüfung.",
     "legalRef": "§ 25 Abs. 4 Satz 2, § 23 Abs. 2a Z 1 Bgld. HKG (LGBl. Nr. 33/2019 idF LGBl. Nr. 40/2026)",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrBgld&Gesetzesnummer=20001217",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrBgld&Gesetzesnummer=20001217&Paragraf=25",
     "verified": "wortlaut"
    },
    {
@@ -2872,7 +2872,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Der Errichter füllt die nötigen Formulare (Anlagendatenblatt) aus, unterschreibt sie und gibt sie dem Betreiber. Er informiert den Betreiber nachweislich: wer die Erstprüfung macht (bei Fang nur der Rauchfangkehrer), dass die Anlage in die Anlagendatenbank muss und ob sie wiederkehrend prüfpflichtig ist.",
     "appHint": "Im Inbetriebnahme-Protokoll Bgld. einen Block „Belehrung nach § 23 Abs. 2a Bgld. HKG“ mit Unterschrift des Kunden einbauen.",
     "legalRef": "§ 23 Abs. 1 Z 6 und Abs. 2a Bgld. HKG (LGBl. Nr. 33/2019 idF LGBl. Nr. 40/2026)",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrBgld&Gesetzesnummer=20001217",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrBgld&Gesetzesnummer=20001217&Paragraf=23",
     "verified": "wortlaut"
    },
    {
@@ -2905,7 +2905,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Der Betreiber meldet die Errichtung oder den Tausch spätestens 4 Wochen nach Inbetriebnahme der Überwachungsstelle (Rauchfangkehrer); diese erfasst die Anlage in der Anlagendatenbank.",
     "appHint": "Nach Inbetriebnahme Erinnerung an den Kunden: „Meldung an den Rauchfangkehrer bis <Datum + 4 Wochen>“.",
     "legalRef": "§ 23 Abs. 2 und 3 Bgld. HKG (LGBl. Nr. 33/2019 idF LGBl. Nr. 40/2026)",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrBgld&Gesetzesnummer=20001217",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrBgld&Gesetzesnummer=20001217&Paragraf=23",
     "verified": "wortlaut"
    },
    {
@@ -2936,7 +2936,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Warmwasserbereiter sind von der Überprüfung nach § 25 ausgenommen. Der Betreiber muss die Ausnahme dem Prüfberechtigten und der Überwachungsstelle nachweisen.",
     "appHint": "Für dhw_tank in Bgld keine HKG-Frist anlegen.",
     "legalRef": "§ 25 Abs. 2 Bgld. HKG (LGBl. Nr. 33/2019 idF LGBl. Nr. 40/2026)",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrBgld&Gesetzesnummer=20001217",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrBgld&Gesetzesnummer=20001217&Paragraf=25",
     "verified": "wortlaut"
    },
    {
@@ -2968,7 +2968,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Ein Prüfberechtigter prüft das Gerät einmalig binnen 4 Wochen nach Inbetriebnahme (Typenschild, CE, Doku, Brennstoff, Verbrennungsluft, Kaminbefund) ohne Emissionsmessung; Eintrag in Anlagendatenblatt, Prüfbericht und Anlagendatenbank.",
     "appHint": "Bei Ofen-Inbetriebnahme in Bgld einmalige Erinnerung „Erstprüfung § 26“ ohne Folgefrist.",
     "legalRef": "§ 26 Bgld. HKG (LGBl. Nr. 33/2019 idF LGBl. Nr. 40/2026)",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrBgld&Gesetzesnummer=20001217",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrBgld&Gesetzesnummer=20001217&Paragraf=26",
     "verified": "wortlaut"
    },
    {
@@ -3005,7 +3005,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Der Betreiber lässt die Anlage binnen 4 Wochen nach Inbetriebnahme und dann alle 3 Jahre durch einen Prüfberechtigten überprüfen (Sichtprüfung, Regelung, Reinigung Filter/Wärmetauscher, Anlagendaten inkl. Kältemittel, Verdichter, F-Gas-Intervalle). Prüfbericht ins Prüfbuch, Eintrag in die Anlagendatenbank.",
     "appHint": "Frist 36 Monate ab der letzten Überprüfung, Fenster 3 Monate vorher bis 1 Monat danach; F-Gas-Dichtheitskontrolle im selben Termin abfragen.",
     "legalRef": "§ 35 Abs. 1 und 2 Bgld. HKG (LGBl. Nr. 33/2019 idF LGBl. Nr. 40/2026)",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrBgld&Gesetzesnummer=20001217",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrBgld&Gesetzesnummer=20001217&Paragraf=35",
     "verified": "wortlaut"
    },
    {
@@ -3039,7 +3039,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Der Betreiber lässt Wirkungsgrad und Dimensionierung des Wärmeerzeugers im Verhältnis zum Heizbedarf beurteilen; Inspektionsbericht mit Verbesserungsvorschlägen, Eintrag in die Anlagendatenbank, Bericht an die Unabhängige Kontrollstelle bis zum 10. des Folgemonats.",
     "appHint": "Über 70 kW zusätzliche 144-Monats-Frist „Effizienz-Inspektion“ führen.",
     "legalRef": "§ 36a Abs. 1, 4–6, § 34 Abs. 2 Bgld. HKG (LGBl. Nr. 33/2019 idF LGBl. Nr. 40/2026)",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrBgld&Gesetzesnummer=20001217",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrBgld&Gesetzesnummer=20001217&Paragraf=36a",
     "verified": "wortlaut"
    },
    {
@@ -3073,7 +3073,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Der Betreiber lässt Wirkungsgrad und Dimensionierung im Verhältnis zum Kühl- bzw. Heizbedarf beurteilen (Stromaufnahme messen, Vorschläge erarbeiten); Inspektionsbericht und Eintrag in die Anlagendatenbank.",
     "appHint": "Über 70 kW zusätzliche 144-Monats-Frist „Effizienz-Inspektion“ führen.",
     "legalRef": "§ 36a Abs. 2–7 Bgld. HKG (LGBl. Nr. 33/2019 idF LGBl. Nr. 40/2026)",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrBgld&Gesetzesnummer=20001217",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrBgld&Gesetzesnummer=20001217&Paragraf=36a",
     "verified": "wortlaut"
    },
    {
@@ -3110,7 +3110,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Der Prüfberechtigte setzt die Frist und vermerkt sie im Prüfbericht und in der Anlagendatenbank. Der Betreiber weist die Behebung nach; sonst verständigt der Prüfer die Überwachungsstelle (Feuerung) bzw. die Behörde (Klima/WP).",
     "appHint": "Bei Prüfergebnis „Mangel“ eine Nachkontrolle mit Frist (Standard 8 Wochen) anlegen.",
     "legalRef": "§ 32 Abs. 1–4, § 36 Abs. 1 Bgld. HKG (LGBl. Nr. 33/2019 idF LGBl. Nr. 40/2026)",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrBgld&Gesetzesnummer=20001217",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrBgld&Gesetzesnummer=20001217&Paragraf=32",
     "verified": "wortlaut"
    },
    {
@@ -3147,7 +3147,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Der Prüfberechtigte erfasst die Ergebnisse jeder Überprüfung in der Anlagendatenbank (§ 48) und dort auch seine Messgeräte mit Kalibrierdatum.",
     "appHint": "Nach einer Bgld-Prüfung Aufgabe „in HKADB eintragen“ anlegen; Export später prüfen.",
     "legalRef": "§ 25 Abs. 7 und 8, § 35 Abs. 6 und 7, § 37 Abs. 7 Bgld. HKG (LGBl. Nr. 33/2019 idF LGBl. Nr. 40/2026)",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrBgld&Gesetzesnummer=20001217",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrBgld&Gesetzesnummer=20001217&Paragraf=25",
     "verified": "wortlaut"
    },
    {
@@ -3184,7 +3184,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Der Prüfer händigt den Prüfbericht dem Betreiber aus. Der Betreiber bewahrt ihn im Prüfbuch bei der Anlage auf, solange sie betrieben wird, und legt ihn auf Verlangen vor.",
     "appHint": "Prüfbericht als PDF dem Kunden schicken und im Anlagenpass dauerhaft speichern.",
     "legalRef": "§ 25 Abs. 6, § 35 Abs. 5 Bgld. HKG (LGBl. Nr. 33/2019 idF LGBl. Nr. 40/2026)",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrBgld&Gesetzesnummer=20001217",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrBgld&Gesetzesnummer=20001217&Paragraf=25",
     "verified": "wortlaut"
    },
    {
@@ -3221,7 +3221,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Der Prüfer empfiehlt dem Betreiber eine Energieberatung (Klima/WP: oder Energieausweis) und vermerkt das im Prüfbericht und in der Anlagendatenbank.",
     "appHint": "Im Prüfprotokoll Bgld. Frage „Gebäude in den letzten 10 Jahren saniert?“ mit Textbaustein für die Empfehlung.",
     "legalRef": "§ 25 Abs. 5, § 35 Abs. 3 Bgld. HKG (LGBl. Nr. 33/2019 idF LGBl. Nr. 40/2026)",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrBgld&Gesetzesnummer=20001217",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrBgld&Gesetzesnummer=20001217&Paragraf=25",
     "verified": "wortlaut"
    },
    {
@@ -3250,7 +3250,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Prüfen darf nur, wer in der Landesliste steht und eine Prüfnummer hat. Mitarbeiter dürfen als Prüforgane prüfen, wenn sie die Kenntnisse haben; die Verantwortung bleibt beim Prüfberechtigten. Die Prüfnummer steht auf jedem Datenblatt und Bericht.",
     "appHint": "In den Betriebseinstellungen Feld „Bgld. Prüfnummer“; ohne Nummer HKG-Fristen nur als Kundenhinweis zeigen, nicht als eigenen Auftrag.",
     "legalRef": "§§ 37, 39, 40 Abs. 4, 5, 7, 8, § 41 Bgld. HKG (LGBl. Nr. 33/2019 idF LGBl. Nr. 40/2026)",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrBgld&Gesetzesnummer=20001217",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrBgld&Gesetzesnummer=20001217&Paragraf=37",
     "verified": "wortlaut"
    },
    {
@@ -3279,7 +3279,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Der Prüfberechtigte lässt seine Messgeräte vor dem ersten Einsatz und dann mindestens jährlich eichen oder kalibrieren, hebt die Befunde mindestens 3 Jahre auf und trägt das Kalibrierdatum in die Anlagendatenbank ein.",
     "appHint": "Betriebsweite Frist „Messgerät kalibrieren“ alle 12 Monate je Gerät.",
     "legalRef": "§ 37 Abs. 7 Bgld. HKG (LGBl. Nr. 33/2019 idF LGBl. Nr. 40/2026)",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrBgld&Gesetzesnummer=20001217",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrBgld&Gesetzesnummer=20001217&Paragraf=37",
     "verified": "wortlaut"
    },
    {
@@ -3310,7 +3310,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Der Betreiber muss die Anlage binnen 4 Wochen nach Inbetriebnahme und danach alle 4 Jahre von einem Prüforgan mit Prüfnummer messen lassen (CO, CO2/O2, Temperaturen, Förderdruck, Abgasverlust). Prüfbericht nach Anlage 2a.",
     "appHint": "Bei Gas unter 26 kW in Kärnten Frist 4 Jahre ab letzter Messung setzen; nach Inbetriebnahme 4-Wochen-Erinnerung anlegen.",
     "legalRef": "§ 15 Abs. 1 Z 1 K-HeizVO (LGBl. Nr. 19/2015 idF LGBl. Nr. 73/2024)",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrK&Gesetzesnummer=20000402",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrK&Gesetzesnummer=20000402&Paragraf=15",
     "verified": "wortlaut"
    },
    {
@@ -3341,7 +3341,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Betreiber lässt alle 2 Jahre eine einfache Überprüfung (Abgasmessung) durch ein Prüforgan mit Prüfnummer machen.",
     "appHint": "Gas 26–49,9 kW in Kärnten: 24-Monats-Frist.",
     "legalRef": "§ 15 Abs. 1 Z 2 K-HeizVO (LGBl. Nr. 19/2015 idF LGBl. Nr. 73/2024)",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrK&Gesetzesnummer=20000402",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrK&Gesetzesnummer=20000402&Paragraf=15",
     "verified": "wortlaut"
    },
    {
@@ -3372,7 +3372,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Betreiber lässt alle 2 Jahre eine Abgasmessung durch ein Prüforgan mit Prüfnummer machen; Prüfbericht nach Anlage 2a.",
     "appHint": "Öl unter 50 kW in Kärnten: 24-Monats-Frist, Rußzahl im Protokoll vorsehen.",
     "legalRef": "§ 15 Abs. 1 Z 2, Abs. 2 K-HeizVO (LGBl. Nr. 19/2015 idF LGBl. Nr. 73/2024)",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrK&Gesetzesnummer=20000402",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrK&Gesetzesnummer=20000402&Paragraf=15",
     "verified": "wortlaut"
    },
    {
@@ -3403,7 +3403,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Betreiber lässt alle 2 Jahre eine Abgasmessung durch ein Prüforgan machen; Prüfbericht nach Anlage 2b (feste Brennstoffe). Bei der Erstprüfung wird auch der Pufferspeicher kontrolliert.",
     "appHint": "Pellet/Stückholz-Zentralheizung unter 50 kW: 24-Monats-Frist; Brennstoff-Art im Anlagenprofil abfragen.",
     "legalRef": "§ 15 Abs. 1 Z 2, § 14 Abs. 2 K-HeizVO (LGBl. Nr. 19/2015 idF LGBl. Nr. 73/2024); § 3 Z 53 K-HeizG (LGBl. Nr. 1/2014 idF LGBl. Nr. 58/2026)",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrK&Gesetzesnummer=20000402",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrK&Gesetzesnummer=20000402&Paragraf=15",
     "verified": "wortlaut"
    },
    {
@@ -3434,7 +3434,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Betreiber lässt die Anlage binnen 4 Wochen umfassend prüfen und danach jährlich eine einfache Überprüfung machen.",
     "appHint": "Wenn Brennstoff „nicht genormt“ gewählt ist, Intervall auf 12 Monate setzen und Hinweis auf umfassende Erstprüfung zeigen.",
     "legalRef": "§ 15 Abs. 1 Z 3, § 16 Abs. 1 Z 1 K-HeizVO (LGBl. Nr. 19/2015 idF LGBl. Nr. 73/2024); § 24 Abs. 2 K-HeizG (LGBl. Nr. 1/2014 idF LGBl. Nr. 58/2026)",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrK&Gesetzesnummer=20000402",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrK&Gesetzesnummer=20000402&Paragraf=15",
     "verified": "wortlaut"
    },
    {
@@ -3467,7 +3467,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Betreiber lässt jedes Jahr eine einfache Überprüfung (Abgasmessung) durch ein Prüforgan mit Prüfnummer machen.",
     "appHint": "Ab 50 kW in Kärnten Frist 12 Monate setzen.",
     "legalRef": "§ 15 Abs. 1 Z 3, § 16 K-HeizVO (LGBl. Nr. 19/2015 idF LGBl. Nr. 73/2024)",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrK&Gesetzesnummer=20000402",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrK&Gesetzesnummer=20000402&Paragraf=15",
     "verified": "wortlaut"
    },
    {
@@ -3500,7 +3500,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Betreiber lässt die neue Anlage binnen 4 Wochen umfassend nach den Regeln der Technik messen; Prüfbericht nach Regeln der Technik.",
     "appHint": "Bei Inbetriebnahme über 400 kW Hinweis: umfassende Erstprüfung nur durch EG-K-befugte Stelle, Frist 4 Wochen.",
     "legalRef": "§ 16 Abs. 1 Z 1, Abs. 2 K-HeizVO (LGBl. Nr. 19/2015 idF LGBl. Nr. 73/2024); § 21 Abs. 2 lit. b, § 24 Abs. 2 K-HeizG (LGBl. Nr. 1/2014 idF LGBl. Nr. 58/2026)",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrK&Gesetzesnummer=20000402",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrK&Gesetzesnummer=20000402&Paragraf=16",
     "verified": "wortlaut"
    },
    {
@@ -3533,7 +3533,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Betreiber lässt alle 3 Jahre eine umfassende Überprüfung machen; in den Jahren dazwischen jährliche einfache Überprüfung.",
     "appHint": "Nur für Großanlagen relevant; App kann Hinweis zeigen, Fachplaner einbinden.",
     "legalRef": "§§ 6a, 16 Abs. 1 Z 2 und 3, § 17 K-HeizVO (LGBl. Nr. 19/2015 idF LGBl. Nr. 73/2024); § 20a K-HeizG (LGBl. Nr. 1/2014 idF LGBl. Nr. 58/2026)",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrK&Gesetzesnummer=20000402",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrK&Gesetzesnummer=20000402&Paragraf=6a",
     "verified": "wortlaut"
    },
    {
@@ -3564,7 +3564,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Betreiber lässt befeuerte Warmwasserbereiter ab 26 kW alle 2 Jahre messen; unter 26 kW keine Prüfpflicht nach K-HeizVO.",
     "appHint": "Bei Warmwasserspeicher nur dann Frist setzen, wenn „direkt befeuert“ markiert ist.",
     "legalRef": "§ 14 Abs. 1 Z 5, § 15 Abs. 1 Z 2 und 3 K-HeizVO (LGBl. Nr. 19/2015 idF LGBl. Nr. 73/2024)",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrK&Gesetzesnummer=20000402",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrK&Gesetzesnummer=20000402&Paragraf=14",
     "verified": "wortlaut"
    },
    {
@@ -3597,7 +3597,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Betreiber lässt alle 6 Jahre eine regelmäßige Inspektion (Wirkungsgrad, Dimensionierung, Steuerung, Umwälzpumpe) machen. Das Prüforgan erstellt einen Inspektionsbericht nach Anlage 3 mit Verbesserungsempfehlungen und übermittelt die Daten elektronisch an die Landesregierung.",
     "appHint": "Neben der Abgasmessung zweite Frist „Effizienz-Inspektion“ (72 Monate) anlegen und Inspektionsbericht-Vorlage nach Anlage 3 nutzen.",
     "legalRef": "§ 19 Abs. 1–5, § 20 K-HeizVO (LGBl. Nr. 19/2015 idF LGBl. Nr. 73/2024); § 21 Abs. 4 und 5, § 25 Abs. 2 K-HeizG (LGBl. Nr. 1/2014 idF LGBl. Nr. 58/2026)",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrK&Gesetzesnummer=20000402",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrK&Gesetzesnummer=20000402&Paragraf=19",
     "verified": "wortlaut"
    },
    {
@@ -3628,7 +3628,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Betreiber lässt alle 4 Jahre die Effizienz-Inspektion machen; Inspektionsbericht nach Anlage 3, Daten an die Landesregierung.",
     "appHint": "Gas über 100 kW: Inspektionsfrist 48 Monate zusätzlich zur jährlichen Abgasmessung.",
     "legalRef": "§ 19 Abs. 3 Z 2 K-HeizVO (LGBl. Nr. 19/2015 idF LGBl. Nr. 73/2024)",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrK&Gesetzesnummer=20000402",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrK&Gesetzesnummer=20000402&Paragraf=19",
     "verified": "wortlaut"
    },
    {
@@ -3660,7 +3660,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Betreiber lässt alle 2 Jahre die Effizienz-Inspektion machen; Inspektionsbericht nach Anlage 3, Daten an die Landesregierung.",
     "appHint": "Öl-/Festbrennstoffkessel über 100 kW: Inspektionsfrist 24 Monate.",
     "legalRef": "§ 19 Abs. 3 Z 3 K-HeizVO (LGBl. Nr. 19/2015 idF LGBl. Nr. 73/2024)",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrK&Gesetzesnummer=20000402",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrK&Gesetzesnummer=20000402&Paragraf=19",
     "verified": "wortlaut"
    },
    {
@@ -3693,7 +3693,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Für diese Anlagen besteht keine wiederkehrende Überprüfung nach K-HeizVO; Rauchfangkehrer-Pflichten (Kehrung, Sichtprüfung) bleiben.",
     "appHint": "Wenn Anlage als Einzelraumheizgerät/Notreserve markiert ist, keine K-HeizVO-Frist anlegen.",
     "legalRef": "§ 14 Abs. 1 Z 1–5 K-HeizVO (LGBl. Nr. 19/2015 idF LGBl. Nr. 73/2024)",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrK&Gesetzesnummer=20000402",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrK&Gesetzesnummer=20000402&Paragraf=14",
     "verified": "wortlaut"
    },
    {
@@ -3726,7 +3726,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Keine Abgasmessung und keine K-HeizVO-Inspektion; für Wärmepumpen über 70 kW siehe K-BV § 50a.",
     "appHint": "Für WP und Fernwärme in Kärnten keine Abgasmess-Frist anlegen; ab über 70 kW auf K-BV-Inspektion hinweisen.",
     "legalRef": "§ 3 Z 22 und Z 62a K-HeizG (LGBl. Nr. 1/2014 idF LGBl. Nr. 58/2026)",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrK&Gesetzesnummer=20000257",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrK&Gesetzesnummer=20000257&Paragraf=3",
     "verified": "wortlaut"
    },
    {
@@ -3758,7 +3758,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Betreiber muss die Anlage regelmäßig durch einen Sachverständigen inspizieren lassen (Wirkungsgrad, Dimensionierung). Der Sachverständige schreibt einen Inspektionsbefund, übermittelt die Daten elektronisch an die Landesregierung und bei Mängeln den Befund an die Behörde.",
     "appHint": "Bei WP über 70 kW in Kärnten Inspektionspflicht anzeigen; Intervall vom Betrieb wählen lassen (Vorschlag 60 Monate laut EU-Mindestvorgabe, als „nicht landesrechtlich festgelegt“ kennzeichnen).",
     "legalRef": "§§ 49 lit. n, 50a, 50b, 51 K-BV (LGBl. Nr. 56/1985 idF LGBl. Nr. 52/2025); K-BTV 2024 (LGBl. Nr. 105/2024)",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrK&Gesetzesnummer=10000103",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrK&Gesetzesnummer=10000103&Paragraf=49",
     "verified": "wortlaut"
    },
    {
@@ -3791,7 +3791,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Betreiber muss die Klimaanlage regelmäßig von einem Sachverständigen inspizieren lassen (Wirkungsgrad, Dimensionierung zum Kühlbedarf). Inspektionsbefund an Betreiber, Daten elektronisch an das Land, bei Mängeln an die Behörde.",
     "appHint": "Klima über 70 kW: Inspektionspflicht anzeigen, Intervall als „Landesrecht offen“ markieren und Betrieb wählen lassen; F-Gas-Dichtheitsprüfung separat (Bundes-/EU-Recht).",
     "legalRef": "§§ 49 lit. k, 50, 50b, 51 K-BV (LGBl. Nr. 56/1985 idF LGBl. Nr. 52/2025)",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrK&Gesetzesnummer=10000103",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrK&Gesetzesnummer=10000103&Paragraf=49",
     "verified": "wortlaut"
    },
    {
@@ -3820,7 +3820,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Nur wer eine Prüfnummer hat, darf prüfen. Prüforgane müssen sich spätestens alle 5 Jahre fortbilden, Messgeräte vor dem ersten Einsatz und mindestens jährlich überprüfen lassen, Aufzeichnungen führen und den Wegfall der Gewerbeberechtigung melden. Bei Hersteller-Schulung nur Geräte dieses Herstellers. Verstöße: bis 4.000 € Strafe, Widerruf der Prüfnummer.",
     "appHint": "Im Betriebsprofil Prüfnummer, Schulungsdatum (Erinnerung nach 5 Jahren) und Messgeräte-Prüfdatum (jährlich) erfassen und im Prüfbericht ausgeben.",
     "legalRef": "§§ 24, 25, 29 Abs. 1 Z 37–41 K-HeizG (LGBl. Nr. 1/2014 idF LGBl. Nr. 58/2026)",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrK&Gesetzesnummer=20000257",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrK&Gesetzesnummer=20000257&Paragraf=24",
     "verified": "wortlaut"
    },
    {
@@ -3853,7 +3853,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Der Betreiber muss Einbau oder Tausch unverzüglich dem zuständigen Rauchfangkehrer und gleichzeitig dem Bürgermeister anzeigen. Neue Heizgeräte bis 400 kW dürfen nur mit Typenprüfung/Typenschild eingebaut werden.",
     "appHint": "Nach Einbau/Tausch in Kärnten Kunden-Checkliste „Meldung an Rauchfangkehrer und Gemeinde“ ausgeben (Pflicht des Betreibers, Betrieb kann unterstützen).",
     "legalRef": "§ 20 K-HeizG (LGBl. Nr. 1/2014 idF LGBl. Nr. 58/2026); § 6 Z 1 und 2 K-HeizVO (LGBl. Nr. 19/2015 idF LGBl. Nr. 73/2024)",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrK&Gesetzesnummer=20000257",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrK&Gesetzesnummer=20000257&Paragraf=20",
     "verified": "wortlaut"
    },
    {
@@ -3886,7 +3886,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Für die Anlage ist bis zur nächsten Überprüfung ein Anlagendatenblatt nach Anlage 1 K-HeizVO zu erstellen und für die ganze Lebensdauer bei der Anlage aufzubewahren; Änderungen, die die Verbrennung betreffen, sind darin zu vermerken. Fehlt eine Messöffnung, ist eine einzubauen (mind. 12 mm).",
     "appHint": "Bei Inbetriebnahme in Kärnten Anlagendatenblatt (Anlage 1, Muster in LGBl. Nr. 86/2019) als Dokument erzeugen und am Gerät ablegen lassen.",
     "legalRef": "§ 6 Z 6, § 7 K-HeizVO (LGBl. Nr. 19/2015 idF LGBl. Nr. 73/2024)",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrK&Gesetzesnummer=20000402",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrK&Gesetzesnummer=20000402&Paragraf=6",
     "verified": "wortlaut"
    },
    {
@@ -3919,7 +3919,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Prüfbericht (Anlage 2a/2b/2c bzw. Inspektionsbericht Anlage 3) wird dem Betreiber ausgehändigt; dieser bewahrt ihn mindestens bis zur nächsten Prüfung auf und zeigt ihn Rauchfangkehrer oder Behörde auf Verlangen. Das Prüforgan bewahrt seine Prüfberichte mindestens 3 Jahre auf.",
     "appHint": "Prüfberichte im Betrieb mindestens 3 Jahre archivieren und dem Kunden als PDF übergeben.",
     "legalRef": "§ 14 Abs. 4, § 15 Abs. 4, § 16 Abs. 4 K-HeizVO (LGBl. Nr. 19/2015 idF LGBl. Nr. 73/2024); § 22 Abs. 1, § 25 Abs. 5 K-HeizG (LGBl. Nr. 1/2014 idF LGBl. Nr. 58/2026)",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrK&Gesetzesnummer=20000402",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrK&Gesetzesnummer=20000402&Paragraf=14",
     "verified": "wortlaut"
    },
    {
@@ -3952,7 +3952,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Werden Grenzwerte überschritten, muss der Betreiber binnen 8 Wochen sanieren und danach neu prüfen lassen. Muss Anlage/wesentlicher Bauteil erneuert werden („schwerer Mangel“), schickt das Prüforgan den Prüfbericht sofort an den Bürgermeister und meldet Prüfnummer, PLZ, Leistung, Brennstoff und Sanierungsfrist an die Landesregierung.",
     "appHint": "Bei „Grenzwert überschritten“ im Protokoll automatisch Frist 8 Wochen setzen; bei schwerem Mangel Erinnerung an Meldung Bürgermeister + Land.",
     "legalRef": "§ 21 K-HeizVO (LGBl. Nr. 19/2015 idF LGBl. Nr. 73/2024); § 22 Abs. 2 K-HeizG (LGBl. Nr. 1/2014 idF LGBl. Nr. 58/2026)",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrK&Gesetzesnummer=20000402",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrK&Gesetzesnummer=20000402&Paragraf=21",
     "verified": "wortlaut"
    },
    {
@@ -3985,7 +3985,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Für die einfache Überprüfung (Abgasmessung) darf höchstens 61 € verlangt werden; für die regelmäßige Inspektion höchstens 100 €, bzw. 61 €, wenn die Dimensionierung nicht erneut geprüft werden muss.",
     "appHint": "Rechnungsposition „Abgasmessung K-HeizVO“ in Kärnten auf max. 61 € begrenzen bzw. warnen; Inspektion max. 100/61 €.",
     "legalRef": "§ 22 K-HeizVO (LGBl. Nr. 19/2015 idF LGBl. Nr. 73/2024)",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrK&Gesetzesnummer=20000402",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrK&Gesetzesnummer=20000402&Paragraf=22",
     "verified": "wortlaut"
    },
    {
@@ -4018,7 +4018,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Der Rauchfangkehrer prüft alle 3 Jahre die Feuerstätten per Sicht, kontrolliert dabei, ob die Prüfungen nach K-HeizVO gemacht wurden und Anlagendatenblatt und Prüfbericht vorliegen. Fehlen sie, informiert er den Betreiber und nach der nächsten Kehrfrist Bürgermeister und Bezirkshauptmannschaft; mit Zustimmung des Betreibers darf er die Prüfung selbst machen.",
     "appHint": "Nur Info: Kunden darauf hinweisen, dass der Rauchfangkehrer den Prüfbericht verlangt – Bericht griffbereit ablegen.",
     "legalRef": "§§ 23, 24 K-GFPO (LGBl. Nr. 67/2000 idF LGBl. Nr. 29/2020); § 23 K-HeizG (LGBl. Nr. 1/2014 idF LGBl. Nr. 58/2026)",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrK&Gesetzesnummer=20000024",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrK&Gesetzesnummer=20000024&Paragraf=23",
     "verified": "wortlaut"
    },
    {
@@ -4047,7 +4047,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Der Eigentümer hätte das Gebäude bis 2025 mit einem System zur Gebäudeautomatisierung und -steuerung (Energieverbrauch überwachen, Effizienzverluste erkennen) ausrüsten müssen.",
     "appHint": "Bei Großanlagen in Nichtwohngebäuden Hinweis auf GA-Pflicht (Frist 2025 abgelaufen) anzeigen.",
     "legalRef": "§ 50c K-BV (LGBl. Nr. 56/1985 idF LGBl. Nr. 52/2025)",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrK&Gesetzesnummer=10000103",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrK&Gesetzesnummer=10000103&Paragraf=50c",
     "verified": "wortlaut"
    },
    {
@@ -4080,7 +4080,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Der Eigentümer muss den Kessel höchstens alle 3 Jahre von befugten Fachleuten auf Funktion, Emissionen und Wirkungsgrad prüfen lassen. Der Prüfer erstellt den Prüfbericht (Anlage 10 BTV) und trägt ihn binnen 4 Wochen in die NÖ Anlagendatenbank ein.",
     "appHint": "Bei NÖ + Kessel über 6 bis 50 kW nach der Messung 36 Monate Frist setzen, Messwerte (Abgasverlust, CO, ggf. Rußzahl) im Protokoll abfragen und an den ADB-Eintrag erinnern.",
     "legalRef": "§ 32 Abs. 1 und 5 NÖ BO 2014 iVm § 27 Abs. 1 NÖ BTV 2014",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrNO&Gesetzesnummer=20001081",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrNO&Gesetzesnummer=20001081&Paragraf=27",
     "verified": "wortlaut"
    },
    {
@@ -4113,7 +4113,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Der Eigentümer muss den Kessel jährlich auf Funktion, Emissionen und Wirkungsgrad prüfen lassen; Prüfbericht nach Anlage 10 BTV, Eintrag in die Anlagendatenbank binnen 4 Wochen.",
     "appHint": "Bei NÖ + Kessel über 50 kW Frist 12 Monate setzen.",
     "legalRef": "§ 32 Abs. 1 NÖ BO 2014 iVm § 27 Abs. 1 Z 1 NÖ BTV 2014",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrNO&Gesetzesnummer=20001081",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrNO&Gesetzesnummer=20001081&Paragraf=27",
     "verified": "wortlaut"
    },
    {
@@ -4146,7 +4146,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Der Eigentümer lässt die Emissionen des Kessels jährlich von befugten Fachleuten messen; Prüfbericht an den Eigentümer und in die Anlagendatenbank.",
     "appHint": "Bei NÖ + Kessel über 70 kW jährlich erinnern und zusätzlich die Effizienz-Inspektion (eigene Regel) einplanen; Hinweis „Rechtslage im Umbau“ anzeigen.",
     "legalRef": "§ 32 Abs. 3 NÖ BO 2014 idF LGBl. Nr. 1/2026; § 27 Abs. 1 NÖ BTV 2014 (Stand LGBl. Nr. 41/2025)",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrNO&Gesetzesnummer=20001079",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrNO&Gesetzesnummer=20001079&Paragraf=32",
     "verified": "unsicher"
    },
    {
@@ -4179,7 +4179,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Der Eigentümer lässt Wärmeverteilung, Regelung, Dämmung, Warmwasserbereitung, Pumpen und Kesseldimensionierung prüfen; Prüfbericht (Anlage 11 BTV) mit Sicherheitsproblemen und Effizienz-Empfehlungen, Eintrag in die Anlagendatenbank binnen 4 Wochen.",
     "appHint": "Bei NÖ + Heizung über 70 kW eine Inspektion alle 120 Monate planen, Prüfbericht-Felder für Empfehlungen und Sicherheitsprobleme anbieten und Hinweis „Intervall kann sich durch neue BTV ändern“ zeigen.",
     "legalRef": "§ 32 Abs. 3, 5 und 6 NÖ BO 2014 idF LGBl. Nr. 1/2026; § 27 Abs. 2 NÖ BTV 2014",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrNO&Gesetzesnummer=20001079",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrNO&Gesetzesnummer=20001079&Paragraf=32",
     "verified": "unsicher"
    },
    {
@@ -4213,7 +4213,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Der Eigentümer lässt die Anlage mindestens alle 5 Jahre auf Wirkungsgrad, Effizienz der Komponenten und Dimensionierung im Verhältnis zum Heiz-/Kühlbedarf prüfen; Prüfbericht (Anlage 12/14 BTV) mit Empfehlungen, Eintrag in die Anlagendatenbank.",
     "appHint": "Bei NÖ + Wärmepumpe/Klima über 70 kW alle 60 Monate erinnern; F-Gas-Dichtheitsprüfung separat (Bundes-/EU-Recht).",
     "legalRef": "§ 32 Abs. 3 NÖ BO 2014; § 31 NÖ BTV 2014",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrNO&Gesetzesnummer=20001081",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrNO&Gesetzesnummer=20001081&Paragraf=31",
     "verified": "wortlaut"
    },
    {
@@ -4244,7 +4244,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Der Eigentümer muss die Lüftungsanlage periodisch auf Funktion, Dimensionierung und Leistungsanpassung prüfen lassen; Prüfbericht mit Sicherheitsproblemen und Effizienz-Empfehlungen.",
     "appHint": "Bei NÖ + Lüftung über 70 kW Hinweis „Prüfpflicht neu, Intervall noch offen“ zeigen und vorsorglich 60 Monate (wie Klima) vorschlagen.",
     "legalRef": "§ 32 Abs. 3 Z 1 und 8 NÖ BO 2014 idF LGBl. Nr. 1/2026",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrNO&Gesetzesnummer=20001079",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrNO&Gesetzesnummer=20001079&Paragraf=32",
     "verified": "unsicher"
    },
    {
@@ -4282,7 +4282,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Die Effizienz-Inspektion nach § 32 Abs. 3 entfällt, wenn eine der Ausnahmen nachweislich zutrifft.",
     "appHint": "Bei Anlagen über 70 kW fragen, ob Gebäudeautomation oder Energieleistungsvertrag vorhanden ist, und dann die Inspektions-Erinnerung abschaltbar machen.",
     "legalRef": "§ 32 Abs. 4 NÖ BO 2014; § 30a NÖ BTV 2014",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrNO&Gesetzesnummer=20001079",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrNO&Gesetzesnummer=20001079&Paragraf=32",
     "verified": "wortlaut"
    },
    {
@@ -4315,7 +4315,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Der Eigentümer muss den Mangel binnen 6 Wochen beheben lassen, danach ist neu zu prüfen. Der Prüfer meldet der Baubehörde (Gemeinde), wenn die Behebung binnen 6 Wochen nicht möglich ist oder die Nachprüfung wieder negativ ist.",
     "appHint": "Bei negativem Messergebnis automatisch eine Nachprüfung in 6 Wochen anlegen und bei erneutem Mangel an die Meldung an die Gemeinde erinnern.",
     "legalRef": "§ 32 Abs. 8 NÖ BO 2014",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrNO&Gesetzesnummer=20001079",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrNO&Gesetzesnummer=20001079&Paragraf=32",
     "verified": "wortlaut"
    },
    {
@@ -4348,7 +4348,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Bei der Messung sind die Grenzwerte der BTV einzuhalten; Überschreitung = Mangel (6-Wochen-Regel).",
     "appHint": "Messwerte im Protokoll gegen die NÖ-Grenzwerte prüfen und Überschreitung rot markieren.",
     "legalRef": "§§ 23 und 24 NÖ BTV 2014",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrNO&Gesetzesnummer=20001081",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrNO&Gesetzesnummer=20001081&Paragraf=23",
     "verified": "wortlaut"
    },
    {
@@ -4379,7 +4379,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Der Eigentümer lässt CO und NOx jährlich im vereinfachten Messverfahren messen; Anlagendatenblatt (Anlage 13) bei der Anlage aufbewahren.",
     "appHint": "Bei Anlagentyp „other“ mit Vermerk BHKW jährlich erinnern.",
     "legalRef": "§ 32 Abs. 2 NÖ BO 2014; § 30 NÖ BTV 2014",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrNO&Gesetzesnummer=20001081",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrNO&Gesetzesnummer=20001081&Paragraf=30",
     "verified": "wortlaut"
    },
    {
@@ -4412,7 +4412,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Der Betreiber lässt die Emissionen (SO2, NOx, Staub, CO) messen und führt Aufzeichnungen.",
     "appHint": "Bei Anlagen ab 1 MW nur einen Hinweis auf Sonderregeln zeigen.",
     "legalRef": "§ 32 Abs. 9, § 32a NÖ BO 2014; § 26 Abs. 4–6 NÖ BTV 2014",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrNO&Gesetzesnummer=20001081",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrNO&Gesetzesnummer=20001081&Paragraf=26",
     "verified": "wortlaut"
    },
    {
@@ -4488,7 +4488,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Die vom Errichter beauftragte befugte Fachperson pflegt die Anlagendaten binnen 4 Wochen nach Fertigstellung in die Anlagendatenbank ein und bringt das Anlagen-Etikett an.",
     "appHint": "Bei Inbetriebnahme in NÖ eine 4-Wochen-Aufgabe „ADB-Eintrag + Etikett“ anlegen, beim Tausch die alte Anlagennummer abfragen.",
     "legalRef": "§ 33a Abs. 4 und 6 NÖ BO 2014",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrNO&Gesetzesnummer=20001079",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrNO&Gesetzesnummer=20001079&Paragraf=33a",
     "verified": "wortlaut"
    },
    {
@@ -4521,7 +4521,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Ein Anlagendatenblatt ist zu erstellen und für die ganze Lebensdauer bei der Anlage aufzubewahren; für die Verbrennung wichtige Änderungen werden darin vermerkt.",
     "appHint": "Anlagendaten (Typ, Leistung, Brennstoff, Baujahr) bei Inbetriebnahme vollständig erfassen und Änderungen protokollieren.",
     "legalRef": "§ 16 Z 3 NÖ BTV 2014",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrNO&Gesetzesnummer=20001081",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrNO&Gesetzesnummer=20001081&Paragraf=16",
     "verified": "wortlaut"
    },
    {
@@ -4550,7 +4550,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Messgeräte für die Kesselprüfung müssen mindestens jährlich von einer behördlich anerkannten Prüfstelle überprüft werden; Prüfstelle und Datum stehen im Prüfbericht.",
     "appHint": "Im Betriebsprofil das Kalibrierdatum des Messgeräts speichern, jährlich erinnern und automatisch ins Protokoll übernehmen.",
     "legalRef": "§ 29 NÖ BTV 2014",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrNO&Gesetzesnummer=20001081",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrNO&Gesetzesnummer=20001081&Paragraf=29",
     "verified": "wortlaut"
    },
    {
@@ -4579,7 +4579,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Mit Überprüfungen nach § 32 dürfen nur befugte Fachleute betraut werden; sie müssen ihre Befugnis der Behörde auf Verlangen nachweisen.",
     "appHint": "Im Profil des Betriebs die Gewerbeberechtigung (GISA-Zahl) hinterlegen und im NÖ-Prüfbericht ausgeben.",
     "legalRef": "§ 32 Abs. 5 und § 25 Abs. 1 NÖ BO 2014",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrNO&Gesetzesnummer=20001079",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrNO&Gesetzesnummer=20001079&Paragraf=32",
     "verified": "wortlaut"
    },
    {
@@ -4612,7 +4612,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Der Bauherr meldet das Vorhaben schriftlich an die Baubehörde (Gemeinde), mit Darstellung/Beschreibung, Aufstellungs-Bescheinigung (bei automatischer Beschickung inkl. Fördereinrichtung) und Abgas-Befund.",
     "appHint": "Bei NÖ-Kesseleinbau bis 50 kW eine 4-Wochen-Aufgabe „Meldung an Gemeinde“ mit Bescheinigung fachgerechte Aufstellung als PDF anlegen.",
     "legalRef": "§ 16 Abs. 1 Z 3, Abs. 2 und 2a NÖ BO 2014 idF LGBl. Nr. 9/2026",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrNO&Gesetzesnummer=20001079",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrNO&Gesetzesnummer=20001079&Paragraf=16",
     "verified": "wortlaut"
    },
    {
@@ -4645,7 +4645,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Der Bauherr meldet den Tausch binnen 4 Wochen an die Baubehörde, mit Aufstellungs-Bescheinigung und Abgas-Befund.",
     "appHint": "Beim Kesseltausch in NÖ abfragen: gleicher Brennstoff, gleiche Bauart, Leistung ≤ alt, gleiche Abgasführung? Ja → Meldung, Nein → Hinweis auf vereinfachtes Bewilligungsverfahren.",
     "legalRef": "§ 16 Abs. 1 Z 3a, Abs. 2a NÖ BO 2014",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrNO&Gesetzesnummer=20001079",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrNO&Gesetzesnummer=20001079&Paragraf=16",
     "verified": "wortlaut"
    },
    {
@@ -4678,7 +4678,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Die Änderung des Brennstoffs eines Heizkessels ist der Baubehörde binnen 4 Wochen zu melden.",
     "appHint": "Bei Umrüstung (z. B. Öl → Pellets am selben Kessel) Meldungs-Aufgabe mit den drei Nachweisen anlegen.",
     "legalRef": "§ 16 Abs. 1 Z 3b, Abs. 2b NÖ BO 2014",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrNO&Gesetzesnummer=20001079",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrNO&Gesetzesnummer=20001079&Paragraf=16",
     "verified": "wortlaut"
    },
    {
@@ -4711,7 +4711,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Der Bauherr braucht eine Baubewilligung im vereinfachten Verfahren (Antrag an die Gemeinde).",
     "appHint": "Beim Angebot/Auftrag in NÖ Hinweis „Bewilligung durch Kunden nötig“ zeigen, wenn keine Meldefall-Kriterien zutreffen.",
     "legalRef": "§ 15 Z 12 NÖ BO 2014 idF LGBl. Nr. 9/2026",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrNO&Gesetzesnummer=20001079",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrNO&Gesetzesnummer=20001079&Paragraf=15",
     "verified": "wortlaut"
    },
    {
@@ -4744,7 +4744,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Der Bauherr braucht eine Baubewilligung im Regelverfahren.",
     "appHint": "Bei Anlagen über 400 kW in NÖ Hinweis „Baubewilligung nötig“ anzeigen.",
     "legalRef": "§ 14 Z 4 NÖ BO 2014",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrNO&Gesetzesnummer=20001079",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrNO&Gesetzesnummer=20001079&Paragraf=14",
     "verified": "wortlaut"
    },
    {
@@ -4778,7 +4778,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Der Bauherr meldet das Vorhaben schriftlich mit Darstellung und Beschreibung an die Baubehörde.",
     "appHint": "Bei NÖ-Inbetriebnahme einer WP/Klima über 70 kW eine Meldungs-Aufgabe (4 Wochen) und den ADB-Eintrag anlegen.",
     "legalRef": "§ 16 Abs. 1 Z 1 und Abs. 2 NÖ BO 2014",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrNO&Gesetzesnummer=20001079",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrNO&Gesetzesnummer=20001079&Paragraf=16",
     "verified": "wortlaut"
    },
    {
@@ -4813,7 +4813,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Errichtung, Austausch und Entfernung von Wärmepumpen und Klimaanlagen bis 70 kW sowie Fernwärme-Wärmetauscher sind bewilligungs- und meldefrei, außer in den genannten Fällen.",
     "appHint": "Bei NÖ-Montage einer WP/Klima ≤ 70 kW fragen: Schutzzone? Klimagerät über 12 kW auf dem Dach? – sonst kein Behördenschritt.",
     "legalRef": "§ 17 Z 7, § 15 Z 13 lit. b, § 16 Abs. 1 Z 2 NÖ BO 2014",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrNO&Gesetzesnummer=20001079",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrNO&Gesetzesnummer=20001079&Paragraf=17",
     "verified": "wortlaut"
    },
    {
@@ -4846,7 +4846,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Der befugte Fachmann (Aufsteller) meldet die Aufstellung an die Baubehörde und legt den Befund über die Eignung der Abgasführung bei. Aufstellung ohne Eignungsbefund ist strafbar.",
     "appHint": "Bei Einzelofen-Montage in NÖ Aufgabe „Meldung + Abgas-Befund“ anlegen.",
     "legalRef": "§ 16 Abs. 1 Z 4 und Abs. 3 NÖ BO 2014",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrNO&Gesetzesnummer=20001079",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrNO&Gesetzesnummer=20001079&Paragraf=16",
     "verified": "wortlaut"
    },
    {
@@ -4878,7 +4878,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "In solchen Gebäuden dürfen keine Zentralheizungskessel für Öl oder Kohle aufgestellt oder eingebaut werden. (Bundesweit gilt zusätzlich das Erneuerbare-Wärme-Gesetz.)",
     "appHint": "Bei Ölkessel-Neuanlage in NÖ Baujahr/Bewilligungsjahr des Gebäudes abfragen und ab 2019 warnen.",
     "legalRef": "§ 58 Abs. 2 NÖ BO 2014",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrNO&Gesetzesnummer=20001079",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrNO&Gesetzesnummer=20001079&Paragraf=58",
     "verified": "wortlaut"
    },
    {
@@ -4914,7 +4914,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Mindestens eine Maßnahme ist umzusetzen: erneuerbare Heizung vor Ort (Wärmepumpe, Holz, Pellets), Anschluss an effiziente Fernwärme/Fernkälte, Solaranlage oder Ökostrom-/EEG-Bezug.",
     "appHint": "Beim Tausch eines Gas-/Ölkessels in NÖ Hinweis auf § 44b zeigen und die gewählte Maßnahme im Protokoll festhalten.",
     "legalRef": "§ 44b NÖ BO 2014 idF LGBl. Nr. 1/2026",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrNO&Gesetzesnummer=20001079",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrNO&Gesetzesnummer=20001079&Paragraf=44b",
     "verified": "wortlaut"
    },
    {
@@ -4952,7 +4952,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Wer die Überprüfungen nach § 32 nicht durchführen lässt, begeht eine Verwaltungsübertretung (Geldstrafe bis 5.000 €). Pflicht liegt beim Eigentümer (bei mittelgroßen Feuerungsanlagen beim Betreiber).",
     "appHint": "In Kunden-Erinnerungen bei überfälligen NÖ-Prüfungen auf die Strafdrohung hinweisen.",
     "legalRef": "§ 37 Abs. 1 Z 9 und Abs. 2 NÖ BO 2014; § 60 NÖ BO 2014",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrNO&Gesetzesnummer=20001079",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrNO&Gesetzesnummer=20001079&Paragraf=37",
     "verified": "wortlaut"
    },
    {
@@ -4983,7 +4983,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Der Eigentümer/Nutzungsberechtigte beauftragt einen Rauchfangkehrer (Wechsel der Gemeinde melden) und lässt Feuerstätte und Abgasanlage zu den Terminen überprüfen; der Rauchfangkehrer kündigt Termine 2 Wochen vorher an.",
     "appHint": "Rauchfangkehrer-Termine bei NÖ-Gasanlagen nur als Info-Feld (nicht als eigene Aufgabe) führen; ggf. Außenwand-Abgasführung (3 Jahre) erfassen.",
     "legalRef": "§§ 17, 18 NÖ FG 2015; §§ 2 Abs. 1 Z 1 lit. a und Abs. 3, 4 Abs. 1 Überprüfungs- und Kehrperioden-VO 2017",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrNO&Gesetzesnummer=20001143",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrNO&Gesetzesnummer=20001143&Paragraf=2",
     "verified": "wortlaut"
    },
    {
@@ -5014,7 +5014,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Der Eigentümer lässt Abgasanlage und Ölfeuerstätte durch den Rauchfangkehrer in diesen Abständen überprüfen und ggf. kehren.",
     "appHint": "Bei NÖ-Ölanlagen Rauchfangkehrer-Rhythmus als Info anzeigen (Brennwert = 1×/Jahr).",
     "legalRef": "§ 2 Abs. 1 Z 1 lit. b, f, g, k und Z 2 Überprüfungs- und Kehrperioden-VO 2017",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrNO&Gesetzesnummer=20001143",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrNO&Gesetzesnummer=20001143&Paragraf=2",
     "verified": "wortlaut"
    },
    {
@@ -5045,7 +5045,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Der Eigentümer lässt die Abgasanlage der Pelletsfeuerung 2× jährlich durch den Rauchfangkehrer überprüfen und ggf. kehren.",
     "appHint": "Bei NÖ-Pelletskessel Rauchfangkehrer-Rhythmus als Info anzeigen.",
     "legalRef": "§ 2 Abs. 1 Z 1 lit. b, h NÖ Überprüfungs- und Kehrperioden-VO 2017",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrNO&Gesetzesnummer=20001143",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrNO&Gesetzesnummer=20001143&Paragraf=2",
     "verified": "wortlaut"
    },
    {
@@ -5076,7 +5076,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Der Eigentümer lässt die Abgasanlage je nach Brennstoff und Betriebsweise 2–5× jährlich vom Rauchfangkehrer überprüfen und kehren.",
     "appHint": "Bei NÖ-Festbrennstoffanlagen die Betriebsweise (Heizperiode/ganzjährig/Zusatzheizung) abfragen und den Rauchfangkehrer-Rhythmus als Info anzeigen.",
     "legalRef": "§ 2 Abs. 1 Z 1 lit. i, j, l, m, n und Z 2 Überprüfungs- und Kehrperioden-VO 2017; § 17 Abs. 2 NÖ FG 2015",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrNO&Gesetzesnummer=20001143",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrNO&Gesetzesnummer=20001143&Paragraf=2",
     "verified": "wortlaut"
    },
    {
@@ -5109,7 +5109,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Der Eigentümer lässt die Dichtheit der Abgasanlage durch den Rauchfangkehrer prüfen; beim Kesseltausch muss das vor der Inbetriebnahme passieren.",
     "appHint": "Bei Kesseltausch in NÖ Checkpunkt „Rauchfangkehrer: Dichtheit + Verbrennungsluft vor Inbetriebnahme“ in die Inbetriebnahme-Checkliste aufnehmen.",
     "legalRef": "§ 2 Abs. 4 und 5, § 4 Abs. 2 Überprüfungs- und Kehrperioden-VO 2017",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrNO&Gesetzesnummer=20001143",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrNO&Gesetzesnummer=20001143&Paragraf=2",
     "verified": "wortlaut"
    },
    {
@@ -5140,7 +5140,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Der Prüfer erstellt den Abnahmebefund nur noch elektronisch an das Verteilerunternehmen und bringt einen Aufkleber (Ergebnis, Datum, Prüfer) an der Gasanlage an; der Betreiber bewahrt den Befund für die Bestandsdauer auf.",
     "appHint": "Bei NÖ-Gasinbetriebnahme Abnahmebefund-Checkliste (Dichtheit/Festigkeit, Geräte, Lüftung, Abgasführung, Elektro) und Aufkleber-Hinweis anbieten.",
     "legalRef": "§§ 5, 6, 11 Abs. 3–8 NÖ GSG 2002",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrNO&Gesetzesnummer=20000754",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrNO&Gesetzesnummer=20000754&Paragraf=5",
     "verified": "wortlaut"
    },
    {
@@ -5171,7 +5171,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Der Betreiber lässt die Gasanlage höchstens alle 12 Jahre prüfen (Festigkeit, Dichtheit, Geräteeinstellung, Lüftung, Abgasführung); Prüfbefund elektronisch an das Verteilerunternehmen, Aufkleber an der Anlage; Mängel mit Frist, sonst Meldung an die Behörde.",
     "appHint": "Bei NÖ-Gasanlagen eine 144-Monats-Frist ab Abnahme anlegen und mit dem 3-Jahres-Kesseltermin bündeln.",
     "legalRef": "§ 12 Abs. 3–8 NÖ GSG 2002",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrNO&Gesetzesnummer=20000754",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrNO&Gesetzesnummer=20000754&Paragraf=12",
     "verified": "wortlaut"
    },
    {
@@ -5202,7 +5202,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Der Betreiber lässt die Anlage höchstens alle 6 Jahre prüfen; Prüfbefund bis zur nächsten Prüfung aufbewahren.",
     "appHint": "Bei NÖ-Flüssiggas-Tankanlagen eine 72-Monats-Frist anlegen.",
     "legalRef": "§ 5 Abs. 1, § 12 Abs. 1, § 13 Abs. 5 NÖ GSG 2002",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrNO&Gesetzesnummer=20000754",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrNO&Gesetzesnummer=20000754&Paragraf=12",
     "verified": "wortlaut"
    },
    {
@@ -5235,7 +5235,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Der Betreiber (verfügungsberechtigte Person) muss die Anlage alle drei Jahre von einer überprüfungsberechtigten Person auf die Sicherheitsvorschriften prüfen lassen; Ergebnis kommt in einen Prüfbericht.",
     "appHint": "Bei OÖ + Feuerung ≤ 15 kW alle 36 Monate an die Überprüfung erinnern und Prüfbericht samt Prüfnummer erfassen.",
     "legalRef": "§ 25 Abs. 1 Z 1 Oö. LuftREnTG",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrOO&Gesetzesnummer=20000208",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrOO&Gesetzesnummer=20000208&Paragraf=25",
     "verified": "wortlaut"
    },
    {
@@ -5268,7 +5268,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Der Betreiber muss die Anlage alle zwei Jahre auf Sicherheits- und Umweltschutzvorschriften prüfen lassen (einfache Überprüfung mit Abgasmessung).",
     "appHint": "Bei OÖ + Feuerung >15 bis <50 kW alle 24 Monate erinnern; Messwerte (CO, O2/CO2, Abgasverlust, Temperaturen, Förderdruck, bei Öl Rußzahl) ins Protokoll.",
     "legalRef": "§ 25 Abs. 1 Z 2 Oö. LuftREnTG; §§ 21, 22 Oö. HaBV 2022",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrOO&Gesetzesnummer=20000208",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrOO&Gesetzesnummer=20000208&Paragraf=25",
     "verified": "wortlaut"
    },
    {
@@ -5301,7 +5301,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Der Betreiber muss die Anlage jährlich auf Sicherheits- und Umweltschutzvorschriften prüfen lassen.",
     "appHint": "Bei OÖ + Feuerung ≥ 50 kW alle 12 Monate erinnern.",
     "legalRef": "§ 25 Abs. 1 Z 3 lit. a Oö. LuftREnTG",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrOO&Gesetzesnummer=20000208",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrOO&Gesetzesnummer=20000208&Paragraf=25",
     "verified": "wortlaut"
    },
    {
@@ -5334,7 +5334,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Befeuerte Warmwasserbereiter ab 26 kW sind jährlich auf Sicherheits- und Umweltschutzvorschriften zu prüfen.",
     "appHint": "Wenn ein Gas-/Öl-Warmwasserbereiter mit ≥ 26 kW erfasst wird, Intervall 12 Monate statt 24 setzen.",
     "legalRef": "§ 25 Abs. 1 Z 3 lit. b Oö. LuftREnTG",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrOO&Gesetzesnummer=20000208",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrOO&Gesetzesnummer=20000208&Paragraf=25",
     "verified": "wortlaut"
    },
    {
@@ -5365,7 +5365,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Feuerungsanlagen unter 50 kW, die mit nicht standardisierten biogenen Brennstoffen betrieben werden, sind jährlich zu prüfen.",
     "appHint": "Bei Festbrennstoff-Anlagen den Brennstoff abfragen; bei Stroh o. Ä. Intervall 12 Monate.",
     "legalRef": "§ 25 Abs. 1 Z 3 lit. b, § 3 Z 12 Oö. LuftREnTG",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrOO&Gesetzesnummer=20000208",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrOO&Gesetzesnummer=20000208&Paragraf=25",
     "verified": "wortlaut"
    },
    {
@@ -5396,7 +5396,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Im Rahmen der wiederkehrenden Überprüfung ist die Gas-Inneninstallation alle 15 Jahre sicherheitstechnisch zu prüfen.",
     "appHint": "Bei Erdgas eigene 15-Jahres-Frist für die Leitungsprüfung führen und prüfen, ob der Betrieb (Gas- und Sanitärtechnik) die Berechtigung hat.",
     "legalRef": "§ 25 Abs. 1a, § 26 Abs. 3 Oö. LuftREnTG; § 3 Abs. 3 Oö. ÜbV; § 32 Oö. Gasverordnung",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrOO&Gesetzesnummer=20000208",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrOO&Gesetzesnummer=20000208&Paragraf=25",
     "verified": "wortlaut"
    },
    {
@@ -5427,7 +5427,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Im Rahmen der wiederkehrenden Überprüfung ist die Flüssiggas-Inneninstallation alle sechs Jahre sicherheitstechnisch zu prüfen.",
     "appHint": "Bei Flüssiggas eigene 6-Jahres-Frist für die Leitungsprüfung führen.",
     "legalRef": "§ 25 Abs. 1a Oö. LuftREnTG; § 3 Abs. 3 Oö. ÜbV",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrOO&Gesetzesnummer=20000208",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrOO&Gesetzesnummer=20000208&Paragraf=25",
     "verified": "wortlaut"
    },
    {
@@ -5460,7 +5460,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Große Feuerungsanlagen brauchen zusätzlich zur jährlichen Prüfung eine umfassende Emissionsmessung (drei Halbstundenmittelwerte).",
     "appHint": "Nur als Hinweis anzeigen; über 20 MW Intervall 12 Monate.",
     "legalRef": "§ 25 Abs. 1b, § 26 Abs. 3a, § 18a Oö. LuftREnTG; § 21 Abs. 2 Oö. HaBV 2022",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrOO&Gesetzesnummer=20000208",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrOO&Gesetzesnummer=20000208&Paragraf=25",
     "verified": "wortlaut"
    },
    {
@@ -5492,7 +5492,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Der Betreiber muss die neue oder wesentlich geänderte Heizungsanlage vor dem ersten Betrieb durch einen Berechtigten abnehmen lassen (Sicherheits- und Umweltprüfung mit Probebetrieb); Ergebnis = Abnahmebefund. Spätestens dabei ist der Betreiber einzuschulen.",
     "appHint": "Bei Inbetriebnahme in OÖ Abnahmebefund-Formular (UWD-AUWR/E-37 fest, E-38 flüssig) anbieten, Einschulung abhaken und Datenbank-Eintrag binnen 4 Wochen einplanen.",
     "legalRef": "§ 22 Oö. LuftREnTG; § 20 Oö. HaBV 2022; Anl. 2, 3 Oö. HKDV",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrOO&Gesetzesnummer=20000208",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrOO&Gesetzesnummer=20000208&Paragraf=22",
     "verified": "wortlaut"
    },
    {
@@ -5523,7 +5523,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Neue oder wesentlich geänderte Gasheizungen sind vor dem ersten Betrieb abzunehmen; bei Erdgas ist der Netzbetreiber schon vor der Errichtung zu verständigen.",
     "appHint": "Bei Gas-Inbetriebnahme in OÖ Checkliste: Netzbetreiber verständigt, Attest vorhanden, Abnahmebefund (E-33 Erdgas / E-34 Flüssiggas), Datenbank-Eintrag.",
     "legalRef": "§§ 22, 30 Oö. LuftREnTG; §§ 30, 32 Oö. Gasverordnung; § 3 Oö. ÜbV",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrOO&Gesetzesnummer=20000208",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrOO&Gesetzesnummer=20000208&Paragraf=22",
     "verified": "wortlaut"
    },
    {
@@ -5588,7 +5588,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Wer abnimmt, prüft oder inspiziert, muss binnen vier Wochen das Anlagendatenblatt anlegen bzw. kontrollieren, die Prüfdaten eintragen und bei Ersterfassung die Plakette mit Anlagen-ID anbringen. Bei Auflassung trägt der beauftragte Prüfer/Rauchfangkehrer das binnen 4 Wochen ein.",
     "appHint": "Nach jeder Abnahme/Prüfung/Inspektion in OÖ eine 4-Wochen-Aufgabe „Datenbank-Eintrag + Anlagen-ID“ anlegen und die 10-stellige Anlagen-ID am Gerät speichern.",
     "legalRef": "§ 49a Abs. 6–11 Oö. LuftREnTG; § 4 Oö. HKDV",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrOO&Gesetzesnummer=20000208",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrOO&Gesetzesnummer=20000208&Paragraf=49a",
     "verified": "wortlaut"
    },
    {
@@ -5622,7 +5622,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Die Person, die die Abnahme, Überprüfung oder Inspektion macht, legt binnen vier Wochen das Anlagendatenblatt in der Datenbank an und klebt die Plakette.",
     "appHint": "Bei OÖ-WP immer Datenbank-Schritt anzeigen; bei Klima nur ab > 70 kW.",
     "legalRef": "§ 49a Abs. 2, 6, 8 Oö. LuftREnTG",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrOO&Gesetzesnummer=20000208",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrOO&Gesetzesnummer=20000208&Paragraf=49a",
     "verified": "wortlaut"
    },
    {
@@ -5657,7 +5657,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Der Betreiber muss die Heizungsanlage alle sechs Jahre auf Überdimensionierung, Brennstoffverbrauch und Verbesserungsmöglichkeiten inspizieren lassen; Prüfbericht mit Ratschlägen (bei > 50 % Überdimensionierung ohne Puffer).",
     "appHint": "Bei OÖ-Anlagen über 70 kW eine eigene 72-Monats-Frist „Effizienz-Inspektion“ neben der wiederkehrenden Prüfung führen.",
     "legalRef": "§ 29a Abs. 1 lit. a, Abs. 1a, 1b, 3, 5 Oö. LuftREnTG",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrOO&Gesetzesnummer=20000208",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrOO&Gesetzesnummer=20000208&Paragraf=29a",
     "verified": "wortlaut"
    },
    {
@@ -5688,7 +5688,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Gasbetriebene Heizungsanlagen ab 100 kW sind alle vier Jahre einer Effizienz-Inspektion zu unterziehen.",
     "appHint": "Bei OÖ + Gas ≥ 100 kW Inspektionsfrist 48 Monate.",
     "legalRef": "§ 29a Abs. 1 lit. b Oö. LuftREnTG",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrOO&Gesetzesnummer=20000208",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrOO&Gesetzesnummer=20000208&Paragraf=29a",
     "verified": "wortlaut"
    },
    {
@@ -5720,7 +5720,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Mit festen oder flüssigen Brennstoffen betriebene Heizungsanlagen ab 100 kW sind alle zwei Jahre zu inspizieren.",
     "appHint": "Bei OÖ + Öl/Pellet ≥ 100 kW Inspektionsfrist 24 Monate.",
     "legalRef": "§ 29a Abs. 1 lit. c Oö. LuftREnTG",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrOO&Gesetzesnummer=20000208",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrOO&Gesetzesnummer=20000208&Paragraf=29a",
     "verified": "wortlaut"
    },
    {
@@ -5752,7 +5752,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Die Inspektionspflicht für große Wärmepumpen ist dem Grunde nach vorgesehen, das Intervall ist im Gesetz nicht eindeutig – beim Land OÖ (hka.us.post@ooe.gv.at) nachfragen.",
     "appHint": "Kein festes Intervall setzen; Hinweis „Intervall beim Land OÖ klären“ anzeigen und Datenbank-Frist übernehmen.",
     "legalRef": "§ 29a Abs. 1 Oö. LuftREnTG; § 3 Anl. 13 Oö. HKDV",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrOO&Gesetzesnummer=20000208",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrOO&Gesetzesnummer=20000208&Paragraf=29a",
     "verified": "unsicher"
    },
    {
@@ -5784,7 +5784,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Der Betreiber muss Klimaanlagen über 70 kW jährlich überprüfen lassen (Sichtprüfung, Reinigung/Filter, Dichtheit, Regelung); Prüfbericht mit Verbesserungsratschlägen, Eintrag in die Datenbank binnen 4 Wochen.",
     "appHint": "Bei OÖ + Klima > 70 kW jährliche Frist und KlAV-Prüfpunkte (§ 4 Abs. 3 Z 1–6) als Checkliste anbieten.",
     "legalRef": "§ 31a Abs. 1, 2, 5 Oö. LuftREnTG; §§ 3, 4 Oö. KlAV",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrOO&Gesetzesnummer=20000592",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrOO&Gesetzesnummer=20000592&Paragraf=4",
     "verified": "wortlaut"
    },
    {
@@ -5816,7 +5816,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Bei der ersten Überprüfung und dann alle 12 Jahre sind Stromaufnahme, Wirkungsgrad und Anlagendimensionierung zu prüfen.",
     "appHint": "Bei Klima > 70 kW zusätzlich 144-Monats-Frist „Effizienzteil“ führen.",
     "legalRef": "§ 4 Abs. 3 Z 7, 8 Oö. KlAV",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrOO&Gesetzesnummer=20000592",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrOO&Gesetzesnummer=20000592&Paragraf=4",
     "verified": "wortlaut"
    },
    {
@@ -5849,7 +5849,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Der Prüfer fordert den Betreiber schriftlich zur Behebung auf (Frist höchstens 8 Wochen), kontrolliert binnen 4 Wochen nach Fristende und zeigt bei Gefahr im Verzug oder Nichtbehebung sofort bei der Behörde an; bei Gasgefahr auch den Netzbetreiber verständigen.",
     "appHint": "Bei Mangel im OÖ-Protokoll Behebungsfrist (≤ 8 Wochen) + Nachkontroll-Termin (Fristende + 4 Wochen) automatisch anlegen.",
     "legalRef": "§ 28 Oö. LuftREnTG",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrOO&Gesetzesnummer=20000208",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrOO&Gesetzesnummer=20000208&Paragraf=28",
     "verified": "wortlaut"
    },
    {
@@ -5886,7 +5886,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Der Betreiber bewahrt den Prüfbericht bis zur nächsten Prüfung (Sonderprüfungen bis zum nächsten Sondertermin) auf und legt ihn der Behörde auf Verlangen vor.",
     "appHint": "Prüfbericht als PDF dem Kunden mitgeben und beim Gerät speichern.",
     "legalRef": "§ 25 Abs. 2, § 29a Abs. 7, § 31a Abs. 2 Oö. LuftREnTG; § 9 Abs. 2 Oö. HaBV 2022",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrOO&Gesetzesnummer=20000208",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrOO&Gesetzesnummer=20000208&Paragraf=25",
     "verified": "wortlaut"
    },
    {
@@ -5915,7 +5915,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Abnahme, wiederkehrende Prüfung und Inspektion von Feuerungsanlagen darf nur, wer eine Prüfnummer der Landesregierung hat; Prüforgane müssen sich spätestens alle fünf Jahre fortbilden, Nachweise aufbewahren; Messgeräte nach Herstellervorgabe warten.",
     "appHint": "Prüfnummer und Datum der letzten Fortbildung je Monteur speichern und nach 5 Jahren erinnern; Prüfnummer auf jedem OÖ-Bericht drucken.",
     "legalRef": "§ 25 Abs. 3, § 26 Oö. LuftREnTG; §§ 2–5 Oö. ÜbV",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrOO&Gesetzesnummer=20000901",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrOO&Gesetzesnummer=20000901&Paragraf=2",
     "verified": "wortlaut"
    },
    {
@@ -5947,7 +5947,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Der Betreiber muss Errichtung oder wesentliche Änderung vor der Ausführung anzeigen (Projekt von befugter Person); erst nach Fristablauf ohne Untersagung darf gebaut werden.",
     "appHint": "Bei Angebot für Öl-/Festbrennstoffkessel ≥ 50 kW in OÖ Hinweis „Anzeige bei der Gemeinde vor Einbau“ einblenden.",
     "legalRef": "§ 21, § 49 Oö. LuftREnTG",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrOO&Gesetzesnummer=20000208",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrOO&Gesetzesnummer=20000208&Paragraf=21",
     "verified": "wortlaut"
    },
    {
@@ -5978,7 +5978,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Errichtung, Betrieb und wesentliche Änderung einer Flüssiggas-Feuerungsanlage mit solchem Lager brauchen eine behördliche Bewilligung vor dem Bau.",
     "appHint": "Bei Flüssiggas-Projekten in OÖ Bewilligungs-Hinweis anzeigen.",
     "legalRef": "§ 19, § 49 Abs. 1 Oö. LuftREnTG",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrOO&Gesetzesnummer=20000208",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrOO&Gesetzesnummer=20000208&Paragraf=19",
     "verified": "wortlaut"
    },
    {
@@ -6011,7 +6011,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Vor dem ersten Betrieb muss der Rauchfangkehrer den Fang auf Brandsicherheit, Betriebssicherheit und Dichtheit prüfen.",
     "appHint": "Beim Kesseltausch in OÖ Pflichtschritt „Fangbefund Rauchfangkehrer vorhanden“ vor Abnahme abfragen.",
     "legalRef": "§ 32 Abs. 1 Oö. LuftREnTG",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrOO&Gesetzesnummer=20000208",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrOO&Gesetzesnummer=20000208&Paragraf=32",
     "verified": "wortlaut"
    },
    {
@@ -6044,7 +6044,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Rauchfangkehrer prüfen bei der Fangkehrung, ob die wiederkehrende Überprüfung fristgerecht gemacht wurde, und zeigen sonst bei der Behörde an.",
     "appHint": "Kunden-Erinnerung in OÖ mit dem Hinweis versehen, dass der Rauchfangkehrer überfällige Prüfungen meldet.",
     "legalRef": "§ 27 Abs. 2 Oö. LuftREnTG; §§ 2, 3 Oö. ÜbV",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrOO&Gesetzesnummer=20000208",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrOO&Gesetzesnummer=20000208&Paragraf=27",
     "verified": "wortlaut"
    },
    {
@@ -6109,7 +6109,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Der Verfügungsberechtigte (Betreiber, Vermieter, Hausverwaltung) muss die Anlage durch einen Prüfberechtigten einfach überprüfen lassen; Stichtag ist der Jahrestag der Erst-Inbetriebnahme, die Frist läuft vom Stichtag, nicht vom Datum der letzten Prüfung.",
     "appHint": "Nächste Fälligkeit = Stichmonat (Inbetriebnahme) + 36 Monate; Prüffenster 3 Monate vor bis 3 Monate nach dem Stichmonat anzeigen, eine Prüfung vor Fensterbeginn zählt nicht.",
     "legalRef": "§ 25 Abs 1 Z 1 iVm § 24 Abs 3 Sbg. Heizungsanlagen-Verordnung 2010 (LGBl 36/2010 idF LGBl 18/2022)",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrSbg&Gesetzesnummer=20000675",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrSbg&Gesetzesnummer=20000675&Paragraf=24",
     "verified": "wortlaut"
    },
    {
@@ -6143,7 +6143,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Der Verfügungsberechtigte muss diese Gasgeräte jedes Jahr einfach überprüfen lassen (früher alle 3 Jahre).",
     "appHint": "Beim Anlegen einer Gastherme abfragen, ob raumluftabhängig ohne Gebläse – dann Intervall 12 statt 36/24 Monate setzen.",
     "legalRef": "§ 25 Abs 1 Z 1 und Z 3 Sbg. Heizungsanlagen-Verordnung 2010",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrSbg&Gesetzesnummer=20000675",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrSbg&Gesetzesnummer=20000675&Paragraf=25",
     "verified": "wortlaut"
    },
    {
@@ -6177,7 +6177,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Der Verfügungsberechtigte muss die Anlage alle zwei Jahre einfach überprüfen lassen (Abgasmessung, Abgasverlust, Sichtprüfung).",
     "appHint": "Fälligkeit = Stichmonat + 24 Monate, Prüffenster ±3 Monate um den Stichmonat.",
     "legalRef": "§ 25 Abs 1 Z 2 Sbg. Heizungsanlagen-Verordnung 2010",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrSbg&Gesetzesnummer=20000675",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrSbg&Gesetzesnummer=20000675&Paragraf=25",
     "verified": "wortlaut"
    },
    {
@@ -6212,7 +6212,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Der Verfügungsberechtigte muss die Anlage alle zwei Jahre einfach überprüfen lassen; dabei wird auch geprüft, ob nur zulässige Brennstoffe verwendet werden.",
     "appHint": "Fälligkeit = Stichmonat + 24 Monate; Beispiel Land: Stichmonat September → fällig September, Fenster Juni bis Dezember.",
     "legalRef": "§ 25 Abs 1 Z 2 Sbg. Heizungsanlagen-Verordnung 2010",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrSbg&Gesetzesnummer=20000675",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrSbg&Gesetzesnummer=20000675&Paragraf=25",
     "verified": "wortlaut"
    },
    {
@@ -6248,7 +6248,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Der Verfügungsberechtigte muss die Anlage jedes Jahr einfach überprüfen lassen.",
     "appHint": "Fälligkeit = Stichmonat jedes Jahr, Prüffenster ±3 Monate um den Stichmonat.",
     "legalRef": "§ 25 Abs 1 Z 3 Sbg. Heizungsanlagen-Verordnung 2010",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrSbg&Gesetzesnummer=20000675",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrSbg&Gesetzesnummer=20000675&Paragraf=25",
     "verified": "wortlaut"
    },
    {
@@ -6280,7 +6280,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Der Verfügungsberechtigte muss eine umfassende Erstprüfung veranlassen; der Prüfbericht geht an ihn und an die Behörde, das Datum an die Überwachungsstelle.",
     "appHint": "Bei Inbetriebnahme Aufgabe 'umfassende Erstprüfung durch akkreditierte Stelle/ZT beauftragen' mit Frist 4 Wochen anlegen; danach jährliche einfache Prüfung.",
     "legalRef": "§ 26 Abs 1 Z 1, Abs 4 und § 31 Abs 2 Sbg. Heizungsanlagen-Verordnung 2010",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrSbg&Gesetzesnummer=20000675",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrSbg&Gesetzesnummer=20000675&Paragraf=26",
     "verified": "wortlaut"
    },
    {
@@ -6311,7 +6311,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Der Verfügungsberechtigte muss eine umfassende Erstprüfung veranlassen; danach jährliche einfache Überprüfung.",
     "appHint": "Bei Inbetriebnahme Aufgabe 'umfassende Erstprüfung' mit Frist 4 Wochen anlegen.",
     "legalRef": "§ 26 Abs 1 Z 1 und § 31 Abs 2 Sbg. Heizungsanlagen-Verordnung 2010",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrSbg&Gesetzesnummer=20000675",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrSbg&Gesetzesnummer=20000675&Paragraf=26",
     "verified": "wortlaut"
    },
    {
@@ -6347,7 +6347,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Der Verfügungsberechtigte muss große Anlagen regelmäßig umfassend messen lassen und Ergebnisse/Aufzeichnungen mindestens 6 Jahre aufbewahren.",
     "appHint": "Nur als Hinweis anzeigen ('umfassende Prüfung durch akkreditierte Stelle fällig'), die einfache jährliche Prüfung läuft daneben weiter.",
     "legalRef": "§ 26 Abs 1 Z 2 und 3, § 26a, § 23 Abs 4 und 5, § 12 Abs 2a Sbg. Heizungsanlagen-Verordnung 2010",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrSbg&Gesetzesnummer=20000675",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrSbg&Gesetzesnummer=20000675&Paragraf=26",
     "verified": "wortlaut"
    },
    {
@@ -6380,7 +6380,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Der Verfügungsberechtigte muss nach dem Umbau eine außerordentliche Überprüfung veranlassen; das Prüforgan trägt das Ergebnis in die Datenbank ein und übergibt binnen 4 Wochen den Prüfbericht.",
     "appHint": "Beim Erfassen eines Kessel-/Brennertauschs automatisch eine Prüfaufgabe mit Frist 4 Wochen anlegen.",
     "legalRef": "§ 27 Sbg. Heizungsanlagen-Verordnung 2010",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrSbg&Gesetzesnummer=20000675",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrSbg&Gesetzesnummer=20000675&Paragraf=27",
     "verified": "wortlaut"
    },
    {
@@ -6413,7 +6413,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Das Prüforgan vermerkt Mängel und Behebungsfrist im Prüfbericht; der Verfügungsberechtigte lässt beheben und nachprüfen. Der Rauchfangkehrer meldet nicht behobene Mängel der Gemeinde.",
     "appHint": "Bei 'Mangel' im Protokoll eine Frist (8 Wochen bzw. vom Monteur gesetzte Frist) und danach eine Nachprüfung mit 4 Wochen Frist anlegen.",
     "legalRef": "§ 29 Abs 1 bis 5 und § 30 Abs 2 Sbg. Heizungsanlagen-Verordnung 2010",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrSbg&Gesetzesnummer=20000675",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrSbg&Gesetzesnummer=20000675&Paragraf=29",
     "verified": "wortlaut"
    },
    {
@@ -6447,7 +6447,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Für diese Geräte besteht keine wiederkehrende luftreinhalterechtliche Überprüfung; die Kehrpflicht beim Rauchfangkehrer bleibt.",
     "appHint": "Bei Einzelofen oder gasbefeuertem Warmwasserbereiter keine Landes-Prüffrist erzeugen, nur Wartung nach Herstellerangabe.",
     "legalRef": "§ 24 Abs 1 Z 2 bis 5 Sbg. Heizungsanlagen-Verordnung 2010",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrSbg&Gesetzesnummer=20000675",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrSbg&Gesetzesnummer=20000675&Paragraf=24",
     "verified": "wortlaut"
    },
    {
@@ -6480,7 +6480,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Statt der Abgasprüfung wird alle zwei Jahre die tatsächliche Nutzung, der technische Zustand und eine mögliche technische Änderung kontrolliert.",
     "appHint": "Statusfeld 'Ausfallreserve' anbieten; dann Intervall 24 Monate und Betriebsstunden abfragen.",
     "legalRef": "§ 24 Abs 1 Z 1 Sbg. Heizungsanlagen-Verordnung 2010",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrSbg&Gesetzesnummer=20000675",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrSbg&Gesetzesnummer=20000675&Paragraf=24",
     "verified": "wortlaut"
    },
    {
@@ -6513,7 +6513,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Der Verfügungsberechtigte muss dem Rauchfangkehrer spätestens zu Beginn des Prüfzeitraums schriftlich mitteilen, dass ein anderer Prüfberechtigter (z. B. Installateur) prüft.",
     "appHint": "Vor Beginn des Prüffensters erinnern: Kunde/Installateur soll Übernahme der Prüfung dem Rauchfangkehrer melden bzw. Anlage in der Datenbank freigeben lassen.",
     "legalRef": "§ 24 Abs 4 und 5 Sbg. Heizungsanlagen-Verordnung 2010; § 7 Abs 2 Sbg. Luftreinhaltegesetz für Heizungsanlagen",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrSbg&Gesetzesnummer=20000675",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrSbg&Gesetzesnummer=20000675&Paragraf=24",
     "verified": "wortlaut"
    },
    {
@@ -6546,7 +6546,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Das Prüforgan muss jedes Ergebnis ohne Verzug in die Datenbank eintragen und dem Betreiber den Prüfbericht nach Muster Anlage 2 binnen 4 Wochen geben. Der Betreiber verwahrt Prüfberichte im Aufstellungsraum, das Anlagendatenblatt für die ganze Lebensdauer und Brennstoffbelege bis zur nächsten Prüfung.",
     "appHint": "Nach Abschluss eines Prüfprotokolls Aufgabe 'in Heizungsanlagendatenbank eintragen' + 'Prüfbericht an Kunden (≤ 4 Wochen)' erzeugen.",
     "legalRef": "§ 5 Abs 1, § 12, § 13 Abs 1 Z 7 Sbg. Luftreinhaltegesetz für Heizungsanlagen; §§ 12 Abs 4, 23 Abs 2 und 3, 25 Abs 4 Sbg. Heizungsanlagen-Verordnung 2010",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrSbg&Gesetzesnummer=20000626",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrSbg&Gesetzesnummer=20000626&Paragraf=5",
     "verified": "wortlaut"
    },
    {
@@ -6575,7 +6575,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Der Betrieb muss sich eintragen, seine Prüforgane laufend schulen, unabhängig vom Anlagenbetreiber sein und Messgeräte jährlich prüfen lassen; Überprüfung ohne Berechtigung ist strafbar (bis 10.000 €).",
     "appHint": "Im Betriebsprofil Prüfnummer und Messgeräte-Prüfdatum speichern; 12 Monate nach Messgeräteprüfung warnen, sonst kein Prüfbericht in der Datenbank möglich.",
     "legalRef": "§§ 31, 33 Sbg. Heizungsanlagen-Verordnung 2010; §§ 6, 13 Abs 1 Z 9 Sbg. Luftreinhaltegesetz für Heizungsanlagen",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrSbg&Gesetzesnummer=20000675",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrSbg&Gesetzesnummer=20000675&Paragraf=31",
     "verified": "wortlaut"
    },
    {
@@ -6608,7 +6608,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Der Verfügungsberechtigte (nicht der Installateur) muss die Anlage schriftlich der Überwachungsstelle (Rauchfangkehrerbetrieb) melden; bei nicht fanggebundenen Anlagen wird der Betrieb, dem gemeldet wird, zur Überwachungsstelle.",
     "appHint": "Nach Inbetriebnahme/Tausch dem Kunden eine fertige Meldung an den Rauchfangkehrer mit allen Pflichtangaben vorschlagen.",
     "legalRef": "§ 4 Abs 2 Sbg. Luftreinhaltegesetz für Heizungsanlagen; § 12 Abs 2, 2a und 3 Sbg. Heizungsanlagen-Verordnung 2010",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrSbg&Gesetzesnummer=20000675",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrSbg&Gesetzesnummer=20000675&Paragraf=12",
     "verified": "wortlaut"
    },
    {
@@ -6641,7 +6641,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Der Errichter muss sicherstellen: nur typengeprüfte Heizgeräte, Pufferspeicherbedarf geprüft (mind. 2 Fühler), Dimensionierung nach Energieausweis bzw. Regeln der Technik, Dämmung der Leitungen, Thermostatventile im Neubau, Messeinrichtung für den Jahresverbrauch und Messöffnung.",
     "appHint": "Inbetriebnahme-Checkliste Salzburg: Typenschild/CE, Puffer, Brennwert/raumluftunabhängig, Thermostatventile, Verbrauchszähler, Messöffnung abfragen.",
     "legalRef": "§§ 13, 14, 15, 24 Abs 2 Z 1 Sbg. Heizungsanlagen-Verordnung 2010",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrSbg&Gesetzesnummer=20000675",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrSbg&Gesetzesnummer=20000675&Paragraf=13",
     "verified": "wortlaut"
    },
    {
@@ -6673,7 +6673,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Der Bauherr braucht für Einbau oder Tausch eines fossilen Öl-/Kohlekessels eine Baubewilligung; vorher sind hocheffiziente Alternativen (Wärmepumpe, Fernwärme, Erneuerbare, KWK) zu prüfen, in der Baubeschreibung zu dokumentieren und einzusetzen, wenn verfügbar.",
     "appHint": "Beim Angebot für einen Öl- oder Kohlekessel in Salzburg warnen: Baubewilligung + dokumentierte Alternativenprüfung nötig.",
     "legalRef": "§ 2 Abs 1 Z 4 und § 3a Abs 1 Z 2 Sbg. Baupolizeigesetz 1997; § 33a Sbg. Bautechnikgesetz 2015",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrSbg&Gesetzesnummer=10001005",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrSbg&Gesetzesnummer=10001005&Paragraf=2",
     "verified": "wortlaut"
    },
    {
@@ -6704,7 +6704,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Der Bauherr teilt die Luftwärmepumpe der Baubehörde (Bürgermeister) mit Beschreibung, Plan und Bestätigung über die Schallgrenzwerte mit.",
     "appHint": "Bei Luft-WP-Angebot in Salzburg Schallnachweis an der Grundgrenze (40/33 bzw. 30 dB(A)) als Pflichtunterlage vorschlagen.",
     "legalRef": "§ 2 Abs 1 Z 2 und § 3a Abs 1 bis 4 Sbg. Baupolizeigesetz 1997 (idF LGBl 78/2025)",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrSbg&Gesetzesnummer=10001005",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrSbg&Gesetzesnummer=10001005&Paragraf=2",
     "verified": "wortlaut"
    },
    {
@@ -6735,7 +6735,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Der Bauherr klärt vor Bohrung/Einbau, ob ein wasserrechtliches Verfahren (Bezirkshauptmannschaft) oder eine Baubewilligung nötig ist.",
     "appHint": "Bei Sole-/Wasser-WP Hinweis 'Wasserrecht/Baubewilligung klären' in die Projekt-Checkliste.",
     "legalRef": "§ 2 Abs 2 Z 16 und § 10a Abs 8 Sbg. Baupolizeigesetz 1997",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrSbg&Gesetzesnummer=10001005",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrSbg&Gesetzesnummer=10001005&Paragraf=2",
     "verified": "wortlaut"
    },
    {
@@ -6775,7 +6775,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Die Gesamtenergieeffizienz des veränderten Teils ist zu bewerten und zu dokumentieren (Umsetzung EPBD Art. 8).",
     "appHint": "Im Inbetriebnahme-Protokoll ein Feld 'Effizienzbewertung des neuen Systems' (z. B. JAZ/SCOP, Wirkungsgrad) vorsehen.",
     "legalRef": "§ 33 Abs 4a Sbg. Bautechnikgesetz 2015 (idF LGBl 78/2025)",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrSbg&Gesetzesnummer=20001000",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrSbg&Gesetzesnummer=20001000&Paragraf=33",
     "verified": "wortlaut"
    },
    {
@@ -6808,7 +6808,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Der Eigentümer/Verfügungsberechtigte muss mindestens alle 10 Jahre eine Energieeffizienz-Inspektion durchführen lassen; der Inspektionsbericht wird in der Heizungsanlagendatenbank erfasst und bis zum Austausch aufbewahrt.",
     "appHint": "Bei Kesseln über 70 kW zusätzlich zur Abgasprüfung eine 10-Jahres-Frist 'Energieeffizienz-Inspektion' führen und die Ausnahme (GA-System/Monitoring) abfragen.",
     "legalRef": "§ 28 Sbg. Heizungsanlagen-Verordnung 2010; § 19b Sbg. Baupolizeigesetz 1997; § 1 Abs 1 und 3 Sbg. VO LGBl 48/2025",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrSbg&Gesetzesnummer=20001549",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrSbg&Gesetzesnummer=20001549&Paragraf=1",
     "verified": "wortlaut"
    },
    {
@@ -6841,7 +6841,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Der Eigentümer muss die Energieeffizienz alle 10 Jahre inspizieren lassen: Überdimensionierung zur Heizlast, spezifischer Energieverbrauch (Wirkungsgrad), Umwälzpumpen-Dimensionierung/Einstellung, elektronische Steuerung; Prüfbericht mit Verbesserungsempfehlungen bis zum Austausch aufbewahren, Daten an das Land.",
     "appHint": "Bei WP über 70 kW 10-Jahres-Frist ab Inbetriebnahme anlegen und bei alten Anlagen auf die abgelaufene Frist 20.05.2026 hinweisen.",
     "legalRef": "§ 19b Sbg. Baupolizeigesetz 1997; § 1 Abs 2 und 3, § 2 Abs 2 Sbg. VO LGBl 48/2025",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrSbg&Gesetzesnummer=20001549",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrSbg&Gesetzesnummer=20001549&Paragraf=1",
     "verified": "wortlaut"
    },
    {
@@ -6874,7 +6874,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Der Eigentümer muss die Klimaanlage alle 10 Jahre auf Energieeffizienz inspizieren lassen (Überdimensionierung zum Kühlbedarf, Wirkungsgrad, Pumpen, elektronische Steuerung); Bericht aufbewahren, Daten an das Land. F-Gas-Dichtheitskontrollen laufen davon unabhängig nach Bundes-/EU-Recht.",
     "appHint": "Bei Klima über 70 kW 10-Jahres-Frist 'Energieeffizienz-Inspektion' zusätzlich zu den F-Gas-Fristen führen.",
     "legalRef": "§ 19b Abs 1 Z 2 Sbg. Baupolizeigesetz 1997; § 1 Abs 2 Z 1 bis 3, § 2 Abs 2 Sbg. VO LGBl 48/2025",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrSbg&Gesetzesnummer=20001549",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrSbg&Gesetzesnummer=20001549&Paragraf=1",
     "verified": "wortlaut"
    },
    {
@@ -6908,7 +6908,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Für Wärmepumpen und Klimageräte bis 70 kW gibt es in Salzburg keine landesrechtliche wiederkehrende Überprüfung; es gelten nur F-Gas-Pflichten und Wartungsempfehlungen.",
     "appHint": "Für WP/Klima ≤ 70 kW keine Landesfrist erzeugen, nur F-Gas- und Wartungsfristen.",
     "legalRef": "§ 1 Abs 1, § 2 Z 5 Sbg. Luftreinhaltegesetz für Heizungsanlagen; § 1 HAV 2010; § 19b Abs 1 BauPolG",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrSbg&Gesetzesnummer=20000626",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrSbg&Gesetzesnummer=20000626&Paragraf=1",
     "verified": "wortlaut"
    },
    {
@@ -6939,7 +6939,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Überprüfung und Kehrung des Abgasfangs ist Sache des Rauchfangkehrers (nicht des Installateurs); er verbindet sie mit seiner Kontrolle der Heizungsprüfung (Überwachungsstelle).",
     "appHint": "Nur als Info beim Kunden: Kehrtermine macht der Rauchfangkehrer nach Kehrplan, keine Installateur-Aufgabe.",
     "legalRef": "§ 7 Abs 1 Z 1, § 7a Sbg. Feuerpolizeiordnung 1973 (idF LGBl 76/2025)",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrSbg&Gesetzesnummer=10000219",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrSbg&Gesetzesnummer=10000219&Paragraf=7",
     "verified": "wortlaut"
    },
    {
@@ -6970,7 +6970,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Kehrung und Überprüfung des Rauchfangs macht der Rauchfangkehrer; einmal jährlich Hauptkehrung inkl. Brandsicherheit der Feuerstätte.",
     "appHint": "Nur Info; keine Installateur-Frist erzeugen.",
     "legalRef": "§ 7 Abs 1 Z 2 und Abs 2 Sbg. Feuerpolizeiordnung 1973",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrSbg&Gesetzesnummer=10000219",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrSbg&Gesetzesnummer=10000219&Paragraf=7",
     "verified": "wortlaut"
    },
    {
@@ -7001,7 +7001,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Kehrung, jährliche Hauptkehrung und Rauchfangbeschau (Versottung, Ausbrand) macht der Rauchfangkehrer; er darf dabei 1× jährlich das Brennstofflager ansehen.",
     "appHint": "Nur Info; keine Installateur-Frist erzeugen.",
     "legalRef": "§ 7 Abs 1 Z 3 und Abs 2 Sbg. Feuerpolizeiordnung 1973; § 30 Abs 1 HAV 2010",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrSbg&Gesetzesnummer=10000219",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrSbg&Gesetzesnummer=10000219&Paragraf=7",
     "verified": "wortlaut"
    },
    {
@@ -7030,7 +7030,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Der Eigentümer muss spätestens alle 5 Jahre einen Wasserbefund über einwandfreies Trinkwasser einholen.",
     "appHint": "Beim Kundenobjekt mit Eigenwasserversorgung (Brunnen) eine 5-Jahres-Erinnerung 'Wasserbefund' anbieten.",
     "legalRef": "§ 19a Abs 2 Sbg. Baupolizeigesetz 1997",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrSbg&Gesetzesnummer=10001005",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrSbg&Gesetzesnummer=10001005&Paragraf=19a",
     "verified": "wortlaut"
    },
    {
@@ -7061,7 +7061,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Abwasser-Hebeanlagen: Wartung nach Hersteller/ÖNORM (EN 12056-4), keine Landesprüffrist im Salzburger Recht gefunden.",
     "appHint": "KI darf das Salzburger Hebeanlagengesetz nicht auf Abwasser-Hebeanlagen anwenden.",
     "legalRef": "§ 19a Abs 1 Z 3 und Abs 3 Sbg. Baupolizeigesetz 1997; § 2 Sbg. Hebeanlagengesetz",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrSbg&Gesetzesnummer=20001002",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrSbg&Gesetzesnummer=20001002&Paragraf=2",
     "verified": "wortlaut"
    },
    {
@@ -7092,7 +7092,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Die/der Verfügungsberechtigte muss Gasfeuerungsanlagen unter 26 kW Nennwärmeleistung alle drei Jahre einer einfachen Überprüfung (Abgasmessung + Sichtkontrollen) durch eine/n Prüfberechtigte/n unterziehen lassen.",
     "appHint": "Bei kind=gas und powerKw < 26 alle 36 Monate „Überprüfung StHKanlG“ fällig setzen; Erstprüfung 4 Wochen nach Inbetriebnahme.",
     "legalRef": "§ 11 Abs. 1 Z 1 StHKanlVO 2021; § 21 Abs. 1 Z 2 StHKanlG 2021",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrStmk&Gesetzesnummer=20001306",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrStmk&Gesetzesnummer=20001306&Paragraf=11",
     "verified": "wortlaut"
    },
    {
@@ -7123,7 +7123,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Feuerungsanlagen unter 50 kW mit fossilen Brennstoffen (Gas ab 26 kW) sind alle zwei Jahre einfach zu überprüfen; Pflicht der/des Verfügungsberechtigten.",
     "appHint": "Bei kind=gas und 26 ≤ powerKw < 50 alle 24 Monate fällig setzen.",
     "legalRef": "§ 11 Abs. 1 Z 2 StHKanlVO 2021",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrStmk&Gesetzesnummer=20001306",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrStmk&Gesetzesnummer=20001306&Paragraf=11",
     "verified": "wortlaut"
    },
    {
@@ -7154,7 +7154,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Ölfeuerungsanlagen unter 50 kW sind alle zwei Jahre einer einfachen Überprüfung zu unterziehen; Pflicht der/des Verfügungsberechtigten.",
     "appHint": "Bei kind=oil und powerKw < 50 alle 24 Monate fällig setzen; Rußzahl im Protokoll abfragen.",
     "legalRef": "§ 11 Abs. 1 Z 2 und Abs. 2 StHKanlVO 2021",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrStmk&Gesetzesnummer=20001306",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrStmk&Gesetzesnummer=20001306&Paragraf=11",
     "verified": "wortlaut"
    },
    {
@@ -7185,7 +7185,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Festbrennstoff-Feuerungsanlagen unter 50 kW mit standardisierten biogenen oder fossilen Brennstoffen sind alle zwei Jahre einfach zu überprüfen.",
     "appHint": "Bei kind=pellet und powerKw < 50 alle 24 Monate fällig setzen; Brennstoffart abfragen (nicht standardisiert → 12 Monate).",
     "legalRef": "§ 11 Abs. 1 Z 2 StHKanlVO 2021; § 2 Z 12 StHKanlG 2021",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrStmk&Gesetzesnummer=20001306",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrStmk&Gesetzesnummer=20001306&Paragraf=11",
     "verified": "wortlaut"
    },
    {
@@ -7217,7 +7217,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Anlagen unter 50 kW mit nicht standardisierten biogenen Brennstoffen sind jährlich einfach zu überprüfen; die Erstprüfung muss umfassend sein.",
     "appHint": "Wenn Brennstoff „nicht standardisiert“ markiert ist: 12 Monate; Erstprüfung als „umfassend – externer Prüfer“ kennzeichnen.",
     "legalRef": "§ 11 Abs. 1 Z 3 und § 12 Abs. 1 Z 1 lit. a StHKanlVO 2021; § 20 Abs. 1 Z 1 lit. a StHKanlG 2021",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrStmk&Gesetzesnummer=20001306",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrStmk&Gesetzesnummer=20001306&Paragraf=11",
     "verified": "wortlaut"
    },
    {
@@ -7250,7 +7250,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Feuerungsanlagen ab 50 kW Nennwärmeleistung sind jährlich einfach zu überprüfen; Pflicht der/des Verfügungsberechtigten.",
     "appHint": "Bei Gas/Öl/Fest mit powerKw ≥ 50 alle 12 Monate fällig setzen; bei > 400 kW Erstprüfung als „umfassend – externer Prüfer“ markieren.",
     "legalRef": "§ 11 Abs. 1 Z 3 und § 12 Abs. 1 Z 1 lit. b StHKanlVO 2021; § 20 Abs. 1 StHKanlG 2021",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrStmk&Gesetzesnummer=20001306",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrStmk&Gesetzesnummer=20001306&Paragraf=11",
     "verified": "wortlaut"
    },
    {
@@ -7283,7 +7283,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Bei Feuerungsanlagen über 400 kW Nennwärmeleistung muss die/der Verfügungsberechtigte binnen vier Wochen nach Erstinbetriebnahme eine umfassende Überprüfung durch einen EG-K-Sachverständigen durchführen lassen.",
     "appHint": "Bei powerKw > 400 nach Inbetriebnahme Aufgabe „Umfassende Erstprüfung (externer EG-K-Prüfer) binnen 4 Wochen“ anlegen.",
     "legalRef": "§ 20 Abs. 1 Z 1 lit. b und § 25 Abs. 2 StHKanlG 2021; § 12 Abs. 1 Z 1, Abs. 3 StHKanlVO 2021",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrStmk&Gesetzesnummer=20001304",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrStmk&Gesetzesnummer=20001304&Paragraf=20",
     "verified": "wortlaut"
    },
    {
@@ -7316,7 +7316,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Mittelgroße Feuerungsanlagen (1 bis höchstens 20 MW Brennstoffwärmeleistung) sind alle drei Jahre umfassend zu überprüfen; über 20 MW jährlich.",
     "appHint": "Nur als Hinweis anzeigen (Industrie-/Großanlagen); 36-Monats-Frist für umfassende Prüfung zusätzlich zur jährlichen einfachen.",
     "legalRef": "§ 12 Abs. 1 Z 2 und 3, Abs. 2 StHKanlVO 2021; § 21 Abs. 1 Z 1 StHKanlG 2021",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrStmk&Gesetzesnummer=20001306",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrStmk&Gesetzesnummer=20001306&Paragraf=12",
     "verified": "wortlaut"
    },
    {
@@ -7350,7 +7350,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Für diese Anlagen entfällt die Erst- und wiederkehrende Überprüfung nach StHKanlG; Raumheizgeräte müssen trotzdem im Anlagendatenblatt vermerkt werden.",
     "appHint": "Schalter „Raumheizgerät / Reserve ≤ 250 h / Insellage“ am Gerät anbieten, der die StHKanlG-Frist abschaltet.",
     "legalRef": "§ 10 Abs. 3 StHKanlVO 2021; § 21 Abs. 3 und § 10 Abs. 6 StHKanlG 2021",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrStmk&Gesetzesnummer=20001306",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrStmk&Gesetzesnummer=20001306&Paragraf=10",
     "verified": "wortlaut"
    },
    {
@@ -7383,7 +7383,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Warmwasserbereiter ab 26 kW Nennwärmeleistung mit fossilen oder standardisierten biogenen Brennstoffen sind alle zwei Jahre einfach zu überprüfen.",
     "appHint": "Bei dhw_tank nur anwenden, wenn „direkt befeuert“ markiert und powerKw ≥ 26.",
     "legalRef": "§ 11 Abs. 1 Z 2 und 3 StHKanlVO 2021",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrStmk&Gesetzesnummer=20001306",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrStmk&Gesetzesnummer=20001306&Paragraf=11",
     "verified": "wortlaut"
    },
    {
@@ -7416,7 +7416,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Der Prüfer setzt im Prüfprotokoll eine Mängelfrist von höchstens acht Wochen und muss binnen vier Wochen nach Fristablauf neuerlich einfach prüfen; nicht behobene Mängel, Gefahr im Verzug oder unzulässige Brennstoffe meldet er sofort der Behörde.",
     "appHint": "Bei Prüfergebnis „Mangel“ Frist-Datum (≤ 8 Wochen) abfragen und automatisch Nachprüfung bis Frist + 4 Wochen anlegen.",
     "legalRef": "§ 23 Abs. 1 bis 4 StHKanlG 2021",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrStmk&Gesetzesnummer=20001304",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrStmk&Gesetzesnummer=20001304&Paragraf=23",
     "verified": "wortlaut"
    },
    {
@@ -7449,7 +7449,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Der Prüfberechtigte übergibt das Prüfprotokoll dem Betreiber und übermittelt dessen Daten binnen eines Monats elektronisch an die Landesregierung; der Betreiber bewahrt das Protokoll bis zur nächsten Überprüfung auf (mittelgroße Anlagen 6 Jahre).",
     "appHint": "Nach Abschluss eines Prüfprotokolls Erinnerung „in Heizungsdatenbank Stmk. hochladen“ mit Frist +1 Monat.",
     "legalRef": "§ 32 Abs. 1, § 20 Abs. 3, § 21 Abs. 4 StHKanlG 2021; § 11 Abs. 4 StHKanlVO 2021",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrStmk&Gesetzesnummer=20001304",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrStmk&Gesetzesnummer=20001304&Paragraf=32",
     "verified": "wortlaut"
    },
    {
@@ -7482,7 +7482,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Bei jeder einfachen oder umfassenden Überprüfung muss der Prüfer auf eine allfällig bevorstehende Inspektionspflicht hinweisen.",
     "appHint": "Im Protokoll bei powerKw > 70 Pflicht-Hinweistext zur Effizienz-Inspektion einfügen.",
     "legalRef": "§ 11 Abs. 5 und § 12 Abs. 6 StHKanlVO 2021",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrStmk&Gesetzesnummer=20001306",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrStmk&Gesetzesnummer=20001306&Paragraf=11",
     "verified": "wortlaut"
    },
    {
@@ -7518,7 +7518,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Die/der Verfügungsberechtigte muss Heizungsanlagen über 70 kW alle fünf Jahre inspizieren lassen (Dimensionierung, Wirkungsgrad, Umwälzpumpe, Regelung); der Inspektionsbericht nach Anlage 3 enthält Empfehlungen zur Effizienzsteigerung.",
     "appHint": "Bei powerKw > 70 (Heizung inkl. Wärmepumpe) eigene 60-Monats-Frist „Inspektion § 24 StHKanlG“ neben der Abgasprüfung führen.",
     "legalRef": "§ 24 und § 26 StHKanlG 2021; § 13 und § 17a Abs. 1 StHKanlVO 2021",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrStmk&Gesetzesnummer=20001306",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrStmk&Gesetzesnummer=20001306&Paragraf=13",
     "verified": "wortlaut"
    },
    {
@@ -7552,7 +7552,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Die/der Verfügungsberechtigte muss Klimaanlagen und kombinierte Klima-/Lüftungsanlagen über 70 kW Nennkälteleistung alle fünf Jahre inspizieren lassen; Bericht nach Anlage 3a mit Effizienzempfehlungen.",
     "appHint": "Bei Klimageräten mit Kälteleistung > 70 kW 60-Monats-Frist „Inspektion § 24a StHKanlG“ anlegen; F-Gas-Dichtheitsprüfung separat (Bund/EU).",
     "legalRef": "§ 24a und § 26a StHKanlG 2021; § 13a und § 17a Abs. 2 StHKanlVO 2021",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrStmk&Gesetzesnummer=20001306",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrStmk&Gesetzesnummer=20001306&Paragraf=13a",
     "verified": "wortlaut"
    },
    {
@@ -7590,7 +7590,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Der Prüfer übermittelt die Daten des Inspektionsberichts binnen eines Monats an die Landes-Datenbank; Betreiber/Eigentümer bewahrt den Bericht bis zum Austausch oder zur Stilllegung der Anlage auf.",
     "appHint": "Inspektionsbericht dauerhaft am Gerät archivieren und Upload-Erinnerung +1 Monat setzen.",
     "legalRef": "§ 24 Abs. 2, § 24a Abs. 2, § 32 Abs. 1, § 33 StHKanlG 2021; § 15 StHKanlVO 2021",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrStmk&Gesetzesnummer=20001304",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrStmk&Gesetzesnummer=20001304&Paragraf=24",
     "verified": "wortlaut"
    },
    {
@@ -7624,7 +7624,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Wärmepumpen und Klimaanlagen bis 70 kW sind keine Feuerungsanlagen und unterliegen in der Steiermark keiner wiederkehrenden Prüfung oder Inspektion nach StHKanlG.",
     "appHint": "Für diese Geräte keine Landesfrist erzeugen, nur Wartungsempfehlung des Herstellers und F-Gas-Regeln.",
     "legalRef": "§ 2 Z 18, § 24 Abs. 1, § 24a Abs. 1 StHKanlG 2021",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrStmk&Gesetzesnummer=20001304",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrStmk&Gesetzesnummer=20001304&Paragraf=2",
     "verified": "wortlaut"
    },
    {
@@ -7653,7 +7653,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Einfache Überprüfungen dürfen nur Prüfberechtigte mit vom Land zugeteilter Prüfnummer und gelistete Prüforgane durchführen; wer die Fortbildung versäumt, wird aus dem Verzeichnis gestrichen.",
     "appHint": "Prüfnummer des Monteurs im Profil speichern, auf jedes Protokoll drucken und 3-Jahres-Fortbildungsfrist überwachen.",
     "legalRef": "§ 25 Abs. 1, 3, 4 und § 27 StHKanlG 2021",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrStmk&Gesetzesnummer=20001304",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrStmk&Gesetzesnummer=20001304&Paragraf=25",
     "verified": "wortlaut"
    },
    {
@@ -7682,7 +7682,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Prüforgane müssen in Abständen von längstens drei Jahren eine vom Land organisierte oder anerkannte Fortbildung absolvieren, sonst Streichung aus dem Verzeichnis.",
     "appHint": "Pro Monteur Erinnerung „Fortbildung StHKanlG“ 36 Monate nach letzter Teilnahme.",
     "legalRef": "§ 27 Abs. 9 und 13 StHKanlG 2021",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrStmk&Gesetzesnummer=20001304",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrStmk&Gesetzesnummer=20001304&Paragraf=27",
     "verified": "wortlaut"
    },
    {
@@ -7715,7 +7715,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Die/der Verfügungsberechtigte ODER das errichtende Unternehmen muss Errichtung bzw. Tausch binnen vier Wochen der Überwachungsstelle (beauftragter Rauchfangkehrer) schriftlich mit Anlagendatenblatt (Anlage 1 StHKanlVO) anzeigen.",
     "appHint": "Nach Inbetriebnahme/Tausch Aufgabe „Anlagendatenblatt an Rauchfangkehrer“ mit Frist +4 Wochen erzeugen und Datenblatt vorausfüllen.",
     "legalRef": "§ 10 Abs. 6, § 2 Z 37 und 43, § 32 Abs. 1 StHKanlG 2021; § 10 Abs. 1 StHKanlVO 2021",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrStmk&Gesetzesnummer=20001304",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrStmk&Gesetzesnummer=20001304&Paragraf=10",
     "verified": "wortlaut"
    },
    {
@@ -7750,7 +7750,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Der Bauherr muss meldepflichtige Vorhaben vor ihrer Ausführung der Gemeinde schriftlich mitteilen (Grundstücknummer, Lage, kurze Beschreibung); Feuerungsanlagen nur mit Nachweis des ordnungsgemäßen Inverkehrbringens.",
     "appHint": "Beim Angebot für WP-Aufstellung oder Kesseltausch Hinweis „Meldung an Gemeinde vor Ausführung“ anzeigen.",
     "legalRef": "§ 21 Abs. 1 Z 5 und 5a, Abs. 2 Z 2b und Z 10, Abs. 3 Stmk. Baugesetz",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrStmk&Gesetzesnummer=20000070",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrStmk&Gesetzesnummer=20000070&Paragraf=21",
     "verified": "wortlaut"
    },
    {
@@ -7781,7 +7781,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Der Besitzer muss neue oder geänderte Gasanlagen vor Inbetriebnahme überprüfen lassen; der befugte Installateur, ein ZT oder der Gasversorger stellt den Abnahmebefund aus, der aufzubewahren ist.",
     "appHint": "Bei Gas-Inbetriebnahme Pflichtschritt „Abnahmebefund Stmk. GasG“ mit PDF anbieten.",
     "legalRef": "§ 7 Abs. 1 und 2, § 6 Stmk. Gasgesetz 1973",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrStmk&Gesetzesnummer=20000939",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrStmk&Gesetzesnummer=20000939&Paragraf=7",
     "verified": "wortlaut"
    },
    {
@@ -7814,7 +7814,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Abgasanlagen sind vor der ersten Inbetriebnahme durch den Rauchfangkehrer auf Betriebsdichtheit und ausreichende Verbrennungsluft zu prüfen.",
     "appHint": "Im Inbetriebnahme-Ablauf Checkbox „Rauchfangkehrer-Befund Abgasanlage liegt vor“.",
     "legalRef": "§ 8 Abs. 1 bis 3 Steiermärkische Kehrordnung 2018",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrStmk&Gesetzesnummer=20001420",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrStmk&Gesetzesnummer=20001420&Paragraf=8",
     "verified": "wortlaut"
    },
    {
@@ -7847,7 +7847,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Der Errichter muss Ölfeuerungs- und Festbrennstoffanlagen mit einer Messöffnung zwischen Feuerstätte und Nebenlufteinrichtung und ab 8 kW mit selbsttätiger Unterdruckbegrenzung ausstatten.",
     "appHint": "Inbetriebnahme-Checkliste um „Messöffnung vorhanden“ und „Zugbegrenzer (ab 8 kW)“ ergänzen.",
     "legalRef": "§ 13 und § 14 StHKanlG 2021",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrStmk&Gesetzesnummer=20001304",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrStmk&Gesetzesnummer=20001304&Paragraf=13",
     "verified": "wortlaut"
    },
    {
@@ -7880,7 +7880,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Der beauftragte Rauchfangkehrer ist Überwachungsstelle: Fehlt die Überprüfung oder ist sie überfällig, informiert er den Betreiber schriftlich; kommt binnen 8 Wochen kein Nachweis, meldet er es der Behörde, die die Prüfung auf Kosten des Betreibers anordnet.",
     "appHint": "Kunden-Erinnerung an Abgasprüfung rechtzeitig senden; Protokollkopie für den Rauchfangkehrer bereitstellen.",
     "legalRef": "§ 31 Abs. 1 und 2, § 2 Z 37 StHKanlG 2021; § 7 Steiermärkische Kehrordnung 2018",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrStmk&Gesetzesnummer=20001304",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrStmk&Gesetzesnummer=20001304&Paragraf=31",
     "verified": "wortlaut"
    },
    {
@@ -7911,7 +7911,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "An ausgerufenen Feinstaub-Tagen (PM10 > 75 µg/m³) dürfen Festbrennstoff-Zweitheizungen im Großraum Graz nicht betrieben werden.",
     "appHint": "Bei Kunden im Großraum Graz mit Festbrennstoff-Zweitheizung Info-Hinweis anzeigen.",
     "legalRef": "§ 16 StHKanlVO 2021",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrStmk&Gesetzesnummer=20001306",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrStmk&Gesetzesnummer=20001306&Paragraf=16",
     "verified": "wortlaut"
    },
    {
@@ -7944,7 +7944,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Außerhalb der Heizperiode dürfen Warmwasseranlagen nur unter diesen Bedingungen über Feuerungsanlagen ab 8 kW versorgt werden.",
     "appHint": "Bei Planung Kessel ≥ 8 kW ohne Solar/WP für Sommerwarmwasser Hinweis anzeigen.",
     "legalRef": "§ 18 Abs. 3 StHKanlG 2021",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrStmk&Gesetzesnummer=20001304",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrStmk&Gesetzesnummer=20001304&Paragraf=18",
     "verified": "wortlaut"
    },
    {
@@ -7975,7 +7975,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Der Betreiber muss die Gasfeuerung mindestens alle vier Jahre einfach überprüfen lassen (Abgasmessung: CO, CO2/O2, Temperaturen, Förderdruck, Abgasverlust). Der Prüfberechtigte füllt den Vordruck nach Anlage 12 TGHKV 2024 aus und lädt die Daten binnen 3 Monaten in die Tiroler Heizungs- und Klimaanlagendatenbank hoch.",
     "appHint": "Bei gas + powerKw < 26 alle 48 Monate fällig stellen und als Protokoll den Vordruck Anlage 12 (gasförmige/flüssige Brennstoffe) vorschlagen.",
     "legalRef": "§ 14 Abs. 1 lit. c, § 15 Abs. 2 lit. a und Abs. 4 TGHKG 2013; § 23 Abs. 4 TGHKV 2024",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrT&Gesetzesnummer=20000545",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrT&Gesetzesnummer=20000545&Paragraf=14",
     "verified": "wortlaut"
    },
    {
@@ -8006,7 +8006,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Der Betreiber muss die Feuerungsanlage alle zwei Jahre einfach überprüfen lassen. Bericht nach Anlage 12 TGHKV 2024, Daten binnen 3 Monaten in die Landesdatenbank.",
     "appHint": "Bei gas + 26 ≤ powerKw < 50 alle 24 Monate fällig stellen.",
     "legalRef": "§ 15 Abs. 2 lit. b TGHKG 2013",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrT&Gesetzesnummer=20000545",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrT&Gesetzesnummer=20000545&Paragraf=15",
     "verified": "wortlaut"
    },
    {
@@ -8037,7 +8037,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Der Betreiber muss die Feuerungsanlage jährlich einfach überprüfen lassen (Bericht Anlage 12 TGHKV 2024, Datenbank-Upload binnen 3 Monaten).",
     "appHint": "Bei gas + powerKw ≥ 50 jährlich fällig stellen; ab 70 kW zusätzlich an die Inspektion erinnern.",
     "legalRef": "§ 15 Abs. 2 lit. c Z 2 TGHKG 2013",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrT&Gesetzesnummer=20000545",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrT&Gesetzesnummer=20000545&Paragraf=15",
     "verified": "wortlaut"
    },
    {
@@ -8068,7 +8068,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Der Betreiber muss die Ölfeuerung alle zwei Jahre einfach überprüfen lassen (inkl. Rußzahl). Bericht nach Anlage 12 TGHKV 2024, Daten binnen 3 Monaten in die Landesdatenbank.",
     "appHint": "Bei oil + powerKw < 50 alle 24 Monate fällig stellen; Brennstoff abfragen (bei 'Heizöl mittel/schwer' auf 12 Monate umstellen).",
     "legalRef": "§ 15 Abs. 2 lit. b und Abs. 4 TGHKG 2013",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrT&Gesetzesnummer=20000545",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrT&Gesetzesnummer=20000545&Paragraf=15",
     "verified": "wortlaut"
    },
    {
@@ -8099,7 +8099,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Der Betreiber muss die Ölfeuerung jährlich einfach überprüfen lassen (Bericht Anlage 12 TGHKV 2024).",
     "appHint": "Bei oil + powerKw ≥ 50 jährlich fällig stellen.",
     "legalRef": "§ 15 Abs. 2 lit. c Z 2 TGHKG 2013",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrT&Gesetzesnummer=20000545",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrT&Gesetzesnummer=20000545&Paragraf=15",
     "verified": "wortlaut"
    },
    {
@@ -8130,7 +8130,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Der Betreiber muss die Festbrennstoff-Feuerung alle zwei Jahre einfach überprüfen lassen. Bericht nach Anlage 11 TGHKV 2024 (feste Brennstoffe), Datenbank-Upload binnen 3 Monaten.",
     "appHint": "Bei pellet + powerKw < 50 alle 24 Monate fällig stellen und Vordruck Anlage 11 vorschlagen; bei automatischer Beschickung zusätzlich Sicherheitsprüfung (eigene Regel).",
     "legalRef": "§ 15 Abs. 2 lit. b TGHKG 2013; § 9 Abs. 4 TGHKV 2024",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrT&Gesetzesnummer=20000545",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrT&Gesetzesnummer=20000545&Paragraf=15",
     "verified": "wortlaut"
    },
    {
@@ -8161,7 +8161,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Der Betreiber muss die Festbrennstoff-Feuerung jährlich einfach überprüfen lassen (Bericht Anlage 11 TGHKV 2024).",
     "appHint": "Bei pellet + powerKw ≥ 50 jährlich fällig stellen.",
     "legalRef": "§ 15 Abs. 2 lit. c Z 2 TGHKG 2013",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrT&Gesetzesnummer=20000545",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrT&Gesetzesnummer=20000545&Paragraf=15",
     "verified": "wortlaut"
    },
    {
@@ -8192,7 +8192,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Der Betreiber muss die Anlage alle zwei Jahre auf sicherheits- und brandschutztechnische Anforderungen prüfen lassen (inkl. Fördereinrichtung); Prüfbericht nach den Regeln der Technik.",
     "appHint": "Bei pellet mit Merkmal 'automatische Beschickung' eine zusätzliche 24-Monats-Frist 'Sicherheitsprüfung' anlegen.",
     "legalRef": "§ 14 Abs. 1 lit. b TGHKG 2013",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrT&Gesetzesnummer=20000545",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrT&Gesetzesnummer=20000545&Paragraf=14",
     "verified": "wortlaut"
    },
    {
@@ -8224,7 +8224,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Der Betreiber muss binnen vier Wochen nach Inbetriebnahme eine umfassende Überprüfung (Prüfbericht nach ÖNORM M 9413) durch einen Prüfberechtigten der lit. a–d/f durchführen lassen.",
     "appHint": "Bei gas/oil + powerKw > 400 nach Inbetriebnahme eine 4-Wochen-Frist anlegen und darauf hinweisen, dass ein Ziviltechniker/Ingenieurbüro/akkreditierte Stelle beauftragt werden muss.",
     "legalRef": "§ 15 Abs. 3 lit. a Z 2, Abs. 6 und § 14 Abs. 2 lit. b TGHKG 2013",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrT&Gesetzesnummer=20000545",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrT&Gesetzesnummer=20000545&Paragraf=15",
     "verified": "wortlaut"
    },
    {
@@ -8255,7 +8255,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Der Betreiber muss binnen vier Wochen nach Inbetriebnahme eine umfassende Überprüfung durchführen lassen.",
     "appHint": "Bei pellet + powerKw > 500 nach Inbetriebnahme 4-Wochen-Frist anlegen und externen Prüfer (Ziviltechniker/Ingenieurbüro) empfehlen.",
     "legalRef": "§ 15 Abs. 3 lit. a Z 2 TGHKG 2013",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrT&Gesetzesnummer=20000545",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrT&Gesetzesnummer=20000545&Paragraf=15",
     "verified": "wortlaut"
    },
    {
@@ -8288,7 +8288,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Der Betreiber muss binnen vier Wochen nach Inbetriebnahme umfassend prüfen lassen und danach jährlich einfach.",
     "appHint": "Beim Anlegen von oil/pellet/gas den Brennstoff abfragen; bei Sonderbrennstoff 4-Wochen-Frist + 12-Monats-Intervall setzen.",
     "legalRef": "§ 15 Abs. 2 lit. c Z 1 und Abs. 3 lit. a Z 1 TGHKG 2013",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrT&Gesetzesnummer=20000545",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrT&Gesetzesnummer=20000545&Paragraf=15",
     "verified": "wortlaut"
    },
    {
@@ -8321,7 +8321,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Der Betreiber muss die Anlage alle drei Jahre umfassend prüfen lassen (ersetzt die einfache Prüfung).",
     "appHint": "Bei powerKw ≥ 1000 statt der jährlichen einfachen Prüfung eine 36-Monats-Frist 'umfassende Prüfung (extern)' anzeigen; über 20 MW 12 Monate.",
     "legalRef": "§ 15 Abs. 3 lit. b und c, §§ 11a, 15a, 18 TGHKG 2013",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrT&Gesetzesnummer=20000545",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrT&Gesetzesnummer=20000545&Paragraf=15",
     "verified": "wortlaut"
    },
    {
@@ -8358,7 +8358,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Der Betreiber muss die Anlage alle fünf Jahre einer Effizienz-Inspektion unterziehen (Wärmeerzeuger, Regelung, Pumpen, hydraulischer Abgleich, Dimensionierung zur Gebäudeheizlast, Temperaturen, Ausstieg aus fossilen Brennstoffen). Bericht nach Muster Anlage 14 TGHKV 2024 mit Verbesserungsempfehlungen; Daten binnen 3 Monaten in die Landesdatenbank.",
     "appHint": "Bei Heiz-/Lüftungsanlagen mit 70 < powerKw ≤ 290 eine 60-Monats-Inspektion anlegen (bei mehreren Wärmeerzeugern Leistungen summieren) und Bericht nach Anlage 14 vorschlagen.",
     "legalRef": "§ 16 Abs. 1–3, Anhang 1, § 42 Abs. 5 TGHKG 2013 i. d. F. LGBl. Nr. 51/2026; § 3 Abs. 19 TGHKV 2024",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrT&Gesetzesnummer=20000545",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrT&Gesetzesnummer=20000545&Paragraf=16",
     "verified": "wortlaut"
    },
    {
@@ -8395,7 +8395,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Der Betreiber muss die Anlage alle drei Jahre einer Effizienz-Inspektion unterziehen (Inhalt wie § 16 Abs. 3).",
     "appHint": "Bei Heiz-/Lüftungsanlagen mit powerKw > 290 eine 36-Monats-Inspektion anlegen.",
     "legalRef": "§ 16 Abs. 1 zweiter Satz TGHKG 2013 i. d. F. LGBl. Nr. 51/2026",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrT&Gesetzesnummer=20000545",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrT&Gesetzesnummer=20000545&Paragraf=16",
     "verified": "wortlaut"
    },
    {
@@ -8427,7 +8427,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Der Betreiber muss die Klimaanlage alle fünf Jahre (ab Baujahr) inspizieren lassen (Wirkungsgrad, Dimensionierung zum Kühlbedarf, Temperatureinstellungen). Inspektionsbericht nach Anlage 14 TGHKV 2024 dauerhaft verwahren; Daten binnen 3 Monaten in die Landesdatenbank.",
     "appHint": "Bei ac_split/ac_multi mit 70 < powerKw ≤ 290 Fälligkeit = Baujahr + 5 Jahre (Raster am Baujahr festhalten, nicht am letzten Prüfdatum).",
     "legalRef": "§ 25 Abs. 1–7 TGHKG 2013 i. d. F. LGBl. Nr. 51/2026",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrT&Gesetzesnummer=20000545",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrT&Gesetzesnummer=20000545&Paragraf=25",
     "verified": "wortlaut"
    },
    {
@@ -8459,7 +8459,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Der Betreiber muss die Klimaanlage alle drei Jahre inspizieren lassen; Bericht dauerhaft verwahren, Datenbank-Upload binnen 3 Monaten.",
     "appHint": "Bei ac_* mit powerKw > 290 eine 36-Monats-Inspektion anlegen.",
     "legalRef": "§ 25 Abs. 1 zweiter Satz TGHKG 2013 i. d. F. LGBl. Nr. 51/2026",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrT&Gesetzesnummer=20000545",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrT&Gesetzesnummer=20000545&Paragraf=25",
     "verified": "wortlaut"
    },
    {
@@ -8492,7 +8492,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Klima- und Lüftungsanlagen bis 70 kW sind vom TGHKG 2013 ausgenommen: keine Abnahmebefund- und keine Inspektionspflicht nach Landesrecht.",
     "appHint": "Für ac_*/ventilation ≤ 70 kW keine Landesfrist anlegen; nur Wartung nach Hersteller und ggf. F-Gas-Regel anzeigen.",
     "legalRef": "§ 1 Abs. 2 lit. e TGHKG 2013 i. d. F. LGBl. Nr. 51/2026",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrT&Gesetzesnummer=20000545",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrT&Gesetzesnummer=20000545&Paragraf=1",
     "verified": "wortlaut"
    },
    {
@@ -8524,7 +8524,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Der Betreiber muss vor Inbetriebnahme eine Bestätigung über die Erfüllung der Energieeffizienz-Erfordernisse (Abnahmebefund) einholen; der Prüfberechtigte erfasst die Daten in der Landesdatenbank.",
     "appHint": "Bei Inbetriebnahme einer ac_* > 70 kW den Schritt 'Abnahmebefund + Datenbank-Eintrag' als Pflichtpunkt der Checkliste anzeigen.",
     "legalRef": "§ 24 Abs. 1, § 35 Abs. 2 lit. b TGHKG 2013",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrT&Gesetzesnummer=20000545",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrT&Gesetzesnummer=20000545&Paragraf=24",
     "verified": "wortlaut"
    },
    {
@@ -8560,7 +8560,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Der Betreiber muss vor Inbetriebnahme einen Abnahmebefund einholen (Anlagendatenblatt nach Anlage 10 TGHKV 2024, Bestätigung Stand der Technik/ordnungsgemäßer Einbau, CE/Konformität, Pläne; bei Gas Dichtheit/Funktion; bei ZH Prüfbericht ohne Mangel bzw. über 70 kW Inspektionsbericht; Bestätigung angemessene Dimensionierung). Eine Ausfertigung bleibt bei der Anlage, eine geht an die Behörde (Bürgermeister) – in der Praxis über die Landesdatenbank. Gasversorger dürfen erst nach Abnahmebefund liefern.",
     "appHint": "Bei Inbetriebnahme/Tausch in Tirol die Checkliste 'Abnahmebefund Anlage 10 + Datenbank-Eintrag + Rauchfangkehrer-Abnahme' erzeugen.",
     "legalRef": "§§ 11, 11b, 12 Abs. 1 TGHKG 2013; § 3 Abs. 14 TGHKV 2024",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrT&Gesetzesnummer=20000545",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrT&Gesetzesnummer=20000545&Paragraf=11",
     "verified": "wortlaut"
    },
    {
@@ -8599,7 +8599,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Der Prüfberechtigte (nicht der Betreiber) muss die Daten elektronisch an die Landesdatenbank übermitteln; die Anlage erhält einen QR-Aufkleber mit Anlagen-ID.",
     "appHint": "Nach jedem Tiroler Abnahme-/Prüf-/Inspektionsprotokoll eine Aufgabe 'In Anlagendatenbank Tirol eintragen' mit 3-Monats-Frist anlegen und die Anlagen-ID (QR) als Feld speichern.",
     "legalRef": "§ 35 Abs. 2 und 3 TGHKG 2013; THKDBV 2026 (VBl. Tirol Nr. 67/2026)",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrT&Gesetzesnummer=20000545",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrT&Gesetzesnummer=20000545&Paragraf=35",
     "verified": "wortlaut"
    },
    {
@@ -8630,7 +8630,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Der Betreiber muss die Überwachungseinrichtungen des Öltanks regelmäßig prüfen lassen; Ergebnis im Prüfbericht.",
     "appHint": "Bei oil ein optionales Tank-Feld (Volumen, Erdtank ja/nein, Flüssigkeitsleckwarnung) anbieten und daraus 72 bzw. 36 Monate ableiten.",
     "legalRef": "§ 14 Abs. 1 lit. d, § 42 Abs. 3 und 4 TGHKG 2013; § 18 TGHKV 2024",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrT&Gesetzesnummer=20000545",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrT&Gesetzesnummer=20000545&Paragraf=14",
     "verified": "wortlaut"
    },
    {
@@ -8659,7 +8659,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Der Prüfer trägt Mängel mit Behebungsfrist (höchstens 8 Wochen) in den Bericht ein und kontrolliert nach Fristablauf selbst; ist der Mangel nicht behoben, muss er die Behörde schriftlich verständigen. Der Betreiber muss Mängel unverzüglich beheben; bei Grenzwertüberschreitung nach Fristablauf Anlage außer Betrieb nehmen.",
     "appHint": "Bei Mangel im Protokoll automatisch Nachkontroll-Termin (Standard 8 Wochen, bei Emissionsmangel < 100 kW wahlweise 1/3 Jahre) und Erinnerung 'Behörde verständigen, falls nicht behoben' anlegen.",
     "legalRef": "§ 14 Abs. 4 und 6, §§ 21, 22, § 25 Abs. 8 TGHKG 2013",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrT&Gesetzesnummer=20000545",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrT&Gesetzesnummer=20000545&Paragraf=14",
     "verified": "wortlaut"
    },
    {
@@ -8698,7 +8698,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Der Prüfer bestätigt Datum und Art der Prüfung mit Unterschrift und händigt den Bericht dem Betreiber aus; der Betreiber bewahrt ihn bei der Anlage auf, legt ihn dem Kehrbuch bei und legt ihn Rauchfangkehrer bzw. Behörde auf Verlangen vor.",
     "appHint": "PDF-Protokoll dem Kunden übergeben mit Hinweis 'bei der Anlage aufbewahren und ins Kehrbuch legen'; Kopie im Betrieb archivieren.",
     "legalRef": "§ 14 Abs. 5, § 25 Abs. 7, § 15a TGHKG 2013; § 15 Tiroler Feuerpolizeiordnung 1998",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrT&Gesetzesnummer=20000545",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrT&Gesetzesnummer=20000545&Paragraf=14",
     "verified": "wortlaut"
    },
    {
@@ -8731,7 +8731,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Der Eigentümer muss die Feuerungsanlage vor der ersten Inbetriebnahme vom zuständigen Rauchfangkehrer überprüfen lassen; das ersetzt nicht den Abnahmebefund des Prüfberechtigten.",
     "appHint": "Bei Inbetriebnahme einer Feuerung in Tirol Erinnerung 'Rauchfangkehrer-Abnahme beauftragen' einblenden.",
     "legalRef": "§ 10 Abs. 4 und 6 Tiroler Feuerpolizeiordnung 1998; § 2 Abs. 55, § 19 TGHKG 2013",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrT&Gesetzesnummer=20000173",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrT&Gesetzesnummer=20000173&Paragraf=10",
     "verified": "wortlaut"
    },
    {
@@ -8763,7 +8763,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Keine landesrechtliche Prüffrist; Wartung nach Herstellerangabe. Bei Neuanlage/Tausch Abnahmebefund und Datenbank-Eintrag durch Prüfberechtigten.",
     "appHint": "Für hp_* ≤ 70 kW keine Landesprüffrist erzeugen; bei Wartung optional 'in Anlagendatenbank Tirol erfassen' vorschlagen.",
     "legalRef": "§ 2 Abs. 18 und 60, § 11 Abs. 1, § 16 Abs. 1 TGHKG 2013",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrT&Gesetzesnummer=20000545",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrT&Gesetzesnummer=20000545&Paragraf=2",
     "verified": "wortlaut"
    },
    {
@@ -8797,7 +8797,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Für diese Anlagen entfällt die Prüfung von Abgasverlust und Emissionsgrenzwerten.",
     "appHint": "Beim Anlegen einer Feuerung 'Einzelraumgerät/Warmwasserbereiter/Notreserve' abfragen und dann die Abgasmess-Frist unterdrücken (Gas-Sicherheitsprüfung behalten).",
     "legalRef": "§ 15 Abs. 8 TGHKG 2013",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrT&Gesetzesnummer=20000545",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrT&Gesetzesnummer=20000545&Paragraf=15",
     "verified": "wortlaut"
    },
    {
@@ -8826,7 +8826,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Der Betrieb muss eine Prüfnummer haben, Messgeräte bereithalten und dafür sorgen, dass seine Prüforgane geschult sind, sorgfältig aufzeichnen und sich spätestens alle fünf Jahre fortbilden; Nachweise auf Verlangen der Behörde vorlegen.",
     "appHint": "Im Betriebsprofil Prüfnummer (T-…) und je Monteur Schulungs-/Fortbildungsdatum speichern; 60 Monate nach letzter Fortbildung erinnern und Prüfprotokolle ohne gültige Nummer sperren bzw. warnen.",
     "legalRef": "§§ 32–34 TGHKG 2013",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrT&Gesetzesnummer=20000545",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrT&Gesetzesnummer=20000545&Paragraf=32",
     "verified": "wortlaut"
    },
    {
@@ -8857,7 +8857,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Der Betreiber muss vor Errichtung eine Errichtungsbewilligung der Bezirksverwaltungsbehörde einholen.",
     "appHint": "Bei Flüssiggas-Anlagen (Tank) Hinweis auf Bewilligungspflicht und 3-Jahres-Frist für den Abnahmebefund einblenden.",
     "legalRef": "§§ 5, 6, 10 Abs. 1 lit. b, § 36 Abs. 1 lit. a TGHKG 2013",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrT&Gesetzesnummer=20000545",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrT&Gesetzesnummer=20000545&Paragraf=5",
     "verified": "wortlaut"
    },
    {
@@ -8889,7 +8889,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Die Gemeinde lässt die Anlage durch ihr Überwachungsorgan erstmals prüfen (Typenschild, technische Doku, Abgasmessung CO/O2 bzw. CO2, Abgasverlust, bei Öl Rußzahl, Brennstoff, grobe Mängel). Der Betreiber muss die Prüfung dulden.",
     "appHint": "Nach Inbetriebnahme einer Öl-/Gas-Zentralheizung über 7 kW Kunden informieren, dass binnen 3 Monaten nach Anzeige die Erstprüfung durch das Überwachungsorgan der Gemeinde kommt; Typenschild und technische Doku bereitlegen.",
     "legalRef": "§ 11 Abs. 1 lit. a, § 12 Abs. 1 Vbg. Luftreinhalteverordnung (LGBl. Nr. 8/2022 idF 16/2025)",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrVbg&Gesetzesnummer=20001687",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrVbg&Gesetzesnummer=20001687&Paragraf=11",
     "verified": "wortlaut"
    },
    {
@@ -8921,7 +8921,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Wiederkehrende Überprüfung (Abgasmessung, Abgasverlust, bei Öl Rußzahl, Brennstoff, grobe Mängel) alle zwei Jahre durch das von der Gemeinde bestellte Überwachungsorgan; Vermerk im Kontrollheft.",
     "appHint": "Für Öl-/Gas-Zentralheizungen 7–50 kW eine 2-Jahres-Erinnerung „Luftreinhalte-Überprüfung durch Überwachungsorgan (Rauchfangkehrer)“ anlegen und vorher eine Wartung/Einstellung anbieten.",
     "legalRef": "§ 11 Abs. 2 lit. a, § 12 Abs. 2 Vbg. Luftreinhalteverordnung (LGBl. Nr. 8/2022 idF 16/2025)",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrVbg&Gesetzesnummer=20001687",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrVbg&Gesetzesnummer=20001687&Paragraf=11",
     "verified": "wortlaut"
    },
    {
@@ -8953,7 +8953,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Jährliche wiederkehrende Überprüfung durch das Überwachungsorgan der Gemeinde (Prüfschritte § 12 Abs. 1 lit. d–g).",
     "appHint": "Für Öl-/Gas-Zentralheizungen über 50 kW eine jährliche Erinnerung zur Luftreinhalte-Überprüfung setzen.",
     "legalRef": "§ 11 Abs. 2 lit. b Vbg. Luftreinhalteverordnung (LGBl. Nr. 8/2022 idF 16/2025)",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrVbg&Gesetzesnummer=20001687",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrVbg&Gesetzesnummer=20001687&Paragraf=11",
     "verified": "wortlaut"
    },
    {
@@ -8984,7 +8984,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Erstmalige Überprüfung binnen 3 Monaten nach Anzeige, danach jährlich durch das Überwachungsorgan der Gemeinde.",
     "appHint": "Wenn beim Ölkessel „Pflanzenöl“ vermerkt ist, statt des Öl-Intervalls 12 Monate verwenden.",
     "legalRef": "§ 11 Abs. 1 lit. b, Abs. 2 lit. c Vbg. Luftreinhalteverordnung",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrVbg&Gesetzesnummer=20001687",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrVbg&Gesetzesnummer=20001687&Paragraf=11",
     "verified": "wortlaut"
    },
    {
@@ -9015,7 +9015,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Erstprüfung (inkl. Prüfung des Pufferspeichers) binnen 3 Monaten nach Anzeige, danach wiederkehrend alle zwei Jahre durch das Überwachungsorgan der Gemeinde (Abgasmessung, Brennstoff, Heizflächen- und Flammenbild).",
     "appHint": "Für Holz-/Pellet-Zentralheizungen 2-Jahres-Erinnerung zur Luftreinhalte-Überprüfung anlegen; bei Inbetriebnahme Pufferspeicher-Dimensionierung dokumentieren.",
     "legalRef": "§ 11 Abs. 1 lit. c, Abs. 2 lit. d, § 12 Abs. 1 lit. c Vbg. Luftreinhalteverordnung",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrVbg&Gesetzesnummer=20001687",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrVbg&Gesetzesnummer=20001687&Paragraf=11",
     "verified": "wortlaut"
    },
    {
@@ -9046,7 +9046,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Diese Anlagen sind „Sonderanlagen“; für ihre Überwachung stellt das Land der Gemeinde eigene Organe zur Verfügung. Intervall wie Holz (2 Jahre).",
     "appHint": "Bei Pellet/Hackgut ab 100 kW Hinweis: Überprüfung erfolgt durch Landesorgan, nicht durch den Rauchfangkehrer; NOx-Messung einplanen.",
     "legalRef": "§ 9 Abs. 1 und 2 lit. b/c, § 12 Abs. 1 lit. d Vbg. Luftreinhalteverordnung",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrVbg&Gesetzesnummer=20001687",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrVbg&Gesetzesnummer=20001687&Paragraf=9",
     "verified": "wortlaut"
    },
    {
@@ -9079,7 +9079,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "In diesen Fällen entfällt die Überprüfung durch das Überwachungsorgan.",
     "appHint": "Erinnerung unterdrücken, wenn die Anlage als Reserve (< 250 h/Jahr), Insellage oder stillgelegt markiert ist.",
     "legalRef": "§ 10 Abs. 2 Vbg. Luftreinhalteverordnung",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrVbg&Gesetzesnummer=20001687",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrVbg&Gesetzesnummer=20001687&Paragraf=10",
     "verified": "wortlaut"
    },
    {
@@ -9112,7 +9112,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Der Betreiber muss Errichtung, wesentliche Änderung, Stilllegung > 1 Jahr, Wiederaufnahme und Abbau binnen eines Monats schriftlich bei der Gemeinde (Bürgermeister) anzeigen; die Anzeige darf auch der beauftragte Installateur machen. Inhalt: Betreiber, Standort, Modell, Baujahr, Zentral/Einzelraum, Brennstoffe, Nennwärmeleistung (bei Zentralheizung auch Brennstoffwärmeleistung) je Brennstoff.",
     "appHint": "Nach Montage/Tausch/Abbau einer Feuerung automatisch eine Anzeige an die Gemeinde mit allen Pflichtangaben vorbereiten (Frist 1 Monat) und dem Kunden die Kopie zur Aufbewahrung bis zum Abbau geben.",
     "legalRef": "§ 4 Abs. 1–3 Vbg. Luftreinhalteverordnung (idF LGBl. Nr. 16/2025)",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrVbg&Gesetzesnummer=20001687",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrVbg&Gesetzesnummer=20001687&Paragraf=4",
     "verified": "wortlaut"
    },
    {
@@ -9145,7 +9145,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Der Betreiber registriert die Anlage im Register nach § 22 AWG 2002 auf edm.gv.at und überwacht SO2/Staub/NOx sinngemäß nach FAV 2019.",
     "appHint": "Bei Anlagen ab 1 MW Brennstoffwärmeleistung Hinweis auf EDM-Registrierung (edm.gv.at) in die Inbetriebnahme-Checkliste aufnehmen.",
     "legalRef": "§ 4 Abs. 4, § 14 Vbg. Luftreinhalteverordnung; § 2 Abs. 3 Landes-Luftreinhaltegesetz",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrVbg&Gesetzesnummer=20001687",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrVbg&Gesetzesnummer=20001687&Paragraf=4",
     "verified": "wortlaut"
    },
    {
@@ -9178,7 +9178,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Bei der Montage eine leicht und gefahrlos zugängliche Messöffnung im geraden Rauchrohrteil vorsehen (Einlauf ≥ 2×D, Auslauf ≥ 1×D). Holzzentralheizungen dürfen nur mit geeignetem Pufferspeicher errichtet werden; Anlagen müssen den Anforderungen der Heizgeräte-Inverkehrbringungs-VO LGBl. Nr. 10/2022 entsprechen.",
     "appHint": "In der Inbetriebnahme-Checkliste Punkte „Messöffnung (2D/1D)“ und bei Holz „Pufferspeicher dimensioniert“ abfragen.",
     "legalRef": "§ 3 Abs. 2 und 3, § 10 Abs. 4 und 5 Vbg. Luftreinhalteverordnung",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrVbg&Gesetzesnummer=20001687",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrVbg&Gesetzesnummer=20001687&Paragraf=3",
     "verified": "wortlaut"
    },
    {
@@ -9211,7 +9211,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Der Betreiber muss dem Überwachungsorgan binnen 8 Wochen nachweisen, dass saniert wurde – als Nachweis gelten Rechnungen sowie Bestätigungen eines befugten Gewerbetreibenden über Reparatur/Wartung und das Ergebnis der Abnahmemessung; sonst Nachprüfung auf Kosten des Betreibers.",
     "appHint": "Bei einem beanstandeten Prüfbefund einen Auftrag mit 8-Wochen-Frist anlegen und nach der Reparatur eine Bestätigung mit Abnahmemessung für das Überwachungsorgan erzeugen.",
     "legalRef": "§ 15 Abs. 2–5, § 16 Vbg. Luftreinhalteverordnung",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrVbg&Gesetzesnummer=20001687",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrVbg&Gesetzesnummer=20001687&Paragraf=15",
     "verified": "wortlaut"
    },
    {
@@ -9244,7 +9244,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Das Überwachungsorgan erstellt ein Protokoll und trägt die Prüfung ins Kontrollheft ein; der Betreiber bewahrt das Kontrollheft nahe der Heizung auf. Protokolle gehen monatlich an das Gemeindeamt, Messdaten jährlich (bis 15. August) an das Amt der Landesregierung. Die Anzeige (§ 4) ist bis zum Abbau, Brennstoff-Bescheinigungen sind mindestens 2 Jahre aufzubewahren.",
     "appHint": "Foto des Kontrollheft-Eintrags und Prüfprotokolls an der Anlage ablegen; daraus das nächste Prüfdatum ableiten.",
     "legalRef": "§ 17, § 4 Abs. 3, § 6 Abs. 4 Vbg. Luftreinhalteverordnung",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrVbg&Gesetzesnummer=20001687",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrVbg&Gesetzesnummer=20001687&Paragraf=17",
     "verified": "wortlaut"
    },
    {
@@ -9275,7 +9275,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Eigentümer/Verfügungsberechtigter lässt Gasfeuerungsanlagen mindestens jährlich (raumluftunabhängig: alle 2 Jahre) überprüfen und nötigenfalls reinigen; Bestätigung ins Rauchfangkehrerbuch oder sonst geeignet.",
     "appHint": "Bei Gasgeräten Feld „raumluftunabhängig ja/nein“ abfragen: ja → 24 Monate, nein → 12 Monate; Installateur darf die Gasfeuerstätte selbst reinigen und bestätigen (Abgasfang bleibt Rauchfangkehrer).",
     "legalRef": "§ 2 Abs. 2 und 4, § 3 Abs. 1, § 5 Abs. 1 Vbg. Feuerpolizeiordnung; VO über die Reinigungsfrist für bestimmte Gasfeuerungsanlagen LGBl. Nr. 7/2000",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrVbg&Gesetzesnummer=20000266",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrVbg&Gesetzesnummer=20000266&Paragraf=0",
     "verified": "wortlaut"
    },
    {
@@ -9306,7 +9306,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Eigentümer/Verfügungsberechtigter lässt die Ölfeuerungsanlage durch den befugten und zuständigen Rauchfangkehrer reinigen; Eintrag ins Rauchfangkehrerbuch.",
     "appHint": "Bei Ölheizung Hinweis „Kehrung durch Rauchfangkehrer jährlich (ganzjährig 6 Monate)“ anzeigen – keine Installateur-Aufgabe.",
     "legalRef": "§ 2 Abs. 2, § 3 Abs. 1, § 5 Abs. 1 Vbg. Feuerpolizeiordnung",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrVbg&Gesetzesnummer=20000264",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrVbg&Gesetzesnummer=20000264&Paragraf=2",
     "verified": "wortlaut"
    },
    {
@@ -9337,7 +9337,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Eigentümer/Verfügungsberechtigter lässt die Feuerungsanlage durch den zuständigen Rauchfangkehrer reinigen.",
     "appHint": "Bei Holz/Pellets nur Hinweis auf die Rauchfangkehrer-Kehrung geben; ganzjähriger Betrieb → alle 3 Monate.",
     "legalRef": "§ 2 Abs. 2 und 5, § 3 Abs. 1 Vbg. Feuerpolizeiordnung",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrVbg&Gesetzesnummer=20000264",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrVbg&Gesetzesnummer=20000264&Paragraf=2",
     "verified": "wortlaut"
    },
    {
@@ -9372,7 +9372,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Der Verfügungsberechtigte lässt die zugänglichen Teile (Wärmeerzeuger, Regelung, Umwälzpumpe) spätestens alle 4 Jahre inspizieren: Wirkungsgrad, Dimensionierung, Energiebedarf, Speicher, Dämmung, Regel- und Messeinrichtungen. Inspektionsbericht mit Verbesserungsempfehlungen an den Verfügungsberechtigten (4 Jahre aufbewahren), Kopie vom Inspektor an die Landesregierung.",
     "appHint": "Bei Heizungen über 70 kW eine 4-Jahres-Erinnerung „Effizienz-Inspektion nach BTV“ anlegen; Bericht mit Empfehlungen erzeugen und Versand an das Land als Aufgabe vermerken.",
     "legalRef": "§ 45, § 47 Vbg. Bautechnikverordnung (LGBl. Nr. 84/2012 idF 17/2024); § 15 Abs. 4, § 49b Baugesetz",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrVbg&Gesetzesnummer=20000735",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrVbg&Gesetzesnummer=20000735&Paragraf=45",
     "verified": "wortlaut"
    },
    {
@@ -9406,7 +9406,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Der Verfügungsberechtigte lässt Regeleinrichtungen, Dichtheit, Verdichter, Wärmetauscher, Luftleitungen, Kältemittelfüllmenge, Wirkungsgrad und Dimensionierung spätestens alle 4 Jahre inspizieren; Bericht an Betreiber (4 Jahre aufbewahren), Kopie an die Landesregierung.",
     "appHint": "Bei Klimaanlagen über 70 kW Kühlleistung eine 4-Jahres-Erinnerung „Klima-Inspektion nach BTV“ anlegen (unabhängig von F-Gas-Dichtheitskontrollen).",
     "legalRef": "§ 46, § 47 Vbg. Bautechnikverordnung (idF LGBl. Nr. 17/2024)",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrVbg&Gesetzesnummer=20000735",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrVbg&Gesetzesnummer=20000735&Paragraf=46",
     "verified": "wortlaut"
    },
    {
@@ -9447,7 +9447,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Der Verfügungsberechtigte lässt die Gesamtenergieeffizienz des veränderten Systems durch eine qualifizierte Person bewerten; Ergebnis dokumentieren, an Eigentümer und Verfügungsberechtigten übergeben, Eigentümer bewahrt es 4 Jahre auf.",
     "appHint": "Beim Abschluss eines Heizungstauschs automatisch ein Bewertungsblatt „Gesamtenergieeffizienz nach § 41d BTV“ ins Übergabeprotokoll aufnehmen und nach Raumregelung fragen.",
     "legalRef": "§ 41c Abs. 1 und 3, § 41d Vbg. Bautechnikverordnung (idF LGBl. Nr. 59/2020)",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrVbg&Gesetzesnummer=20000735",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrVbg&Gesetzesnummer=20000735&Paragraf=41c",
     "verified": "wortlaut"
    },
    {
@@ -9479,7 +9479,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Liegen die Voraussetzungen vor, braucht die Wärmepumpe weder Baubewilligung noch Bauanzeige; sonst ist ein Bauverfahren nötig (Art bitte bei der Gemeinde klären).",
     "appHint": "Bei WP-Angeboten Aufstellungsart, Wärmeleistung und Schallleistungspegel abfragen und warnen, wenn Eckaufstellung oder > 30 kW (Luft) bzw. > 65 dB (Sole) → Bauverfahren nötig.",
     "legalRef": "§§ 1–4 Vbg. Verordnung über freie Bauvorhaben (LGBl. Nr. 30/2026); § 20 Abs. 6 Baugesetz",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrVbg&Gesetzesnummer=20001853",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrVbg&Gesetzesnummer=20001853&Paragraf=1",
     "verified": "wortlaut"
    },
    {
@@ -9512,7 +9512,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Der Rauchfangkehrer achtet auf augenscheinliche grobe feuerpolizeiliche Mängel, meldet nicht sofort behebbare der Baubehörde und meldet den Verdacht auf Luftreinhalte-Verstöße dem Bürgermeister.",
     "appHint": "Wenn der Kunde einen Mängelbericht des Rauchfangkehrers hat, Auftrag mit Priorität anlegen und Behebung dokumentieren.",
     "legalRef": "§ 5 Abs. 2, § 6 Vbg. Feuerpolizeiordnung",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrVbg&Gesetzesnummer=20000264",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrVbg&Gesetzesnummer=20000264&Paragraf=5",
     "verified": "wortlaut"
    },
    {
@@ -9529,7 +9529,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     ],
     "minKw": 0,
     "maxKwExclusive": 26,
-    "conditions": "Nur gasbefeuerte Feuerungsanlagen und Gas-Warmwasserbereiter (Durchlauferhitzer/Vorratswasserheizer); nicht für Raumheizgeräte (z. B. Gaskonvektor) und nicht für Anlagen, die nur als Ausfallreserve dienen oder nachweislich max. 250 h/Jahr laufen. dhw_tank nur, wenn direkt gasbeheizt.",
+    "conditions": "Nur gasbefeuerte Feuerungsanlagen und Gas-Warmwasserbereiter (Durchlauferhitzer/Vorratswasserheizer); nicht für Raumheizgeräte (z. B. Gaskonvektor) und nicht für Anlagen, die nur als Ausfallreserve dienen oder nachweislich max. 250 h/Jahr laufen. Warmwasserspeicher nur, wenn direkt gasbeheizt.",
     "intervalMonths": 48,
     "firstMonths": 1,
     "minUnits": null,
@@ -9547,7 +9547,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Der Betreiber muss die einfache Überprüfung (Abgasmessung) veranlassen; das Prüforgan erstellt den Prüfbericht nach Anlage 2 und klebt bei positivem Befund die Prüfplakette (ausgegeben vom Rauchfangkehrer) an.",
     "appHint": "Frist ab dem Inbetriebnahmedatum (Stichtag) rechnen, nicht ab der letzten Prüfung; Fälligkeit = Stichtag-Monat + 48 Monate, Nachfrist bis 3 Monate nach Monatsende.",
     "legalRef": "§ 23 Abs. 1 Z 1, § 21 Abs. 3 und 4, §§ 27, 28 WHLKG 2015 (LGBl. 14/2016 idF LGBl. 25/2026)",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrW&Gesetzesnummer=20000505",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrW&Gesetzesnummer=20000505&Paragraf=23",
     "verified": "wortlaut"
    },
    {
@@ -9582,7 +9582,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Betreiber lässt alle 2 Jahre eine einfache Überprüfung (Abgasmessung) mit Prüfbericht nach Anlage 2 durchführen.",
     "appHint": "Intervall 24 Monate ab Inbetriebnahme-Stichtag; Erinnerung an Kunden + Prüfbericht-Vorlage Anlage 2 anbieten.",
     "legalRef": "§ 23 Abs. 1 Z 2, § 21 Abs. 3 WHLKG 2015",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrW&Gesetzesnummer=20000505",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrW&Gesetzesnummer=20000505&Paragraf=23",
     "verified": "wortlaut"
    },
    {
@@ -9616,7 +9616,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Betreiber lässt alle 2 Jahre eine einfache Überprüfung inkl. Rußzahl durchführen; Prüfbericht nach Anlage 2.",
     "appHint": "Intervall 24 Monate ab Inbetriebnahme-Stichtag; Messfeld Rußzahl im Protokoll Pflicht.",
     "legalRef": "§ 23 Abs. 1 Z 2 und Abs. 2 WHLKG 2015",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrW&Gesetzesnummer=20000505",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrW&Gesetzesnummer=20000505&Paragraf=23",
     "verified": "wortlaut"
    },
    {
@@ -9650,7 +9650,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Betreiber lässt alle 2 Jahre eine einfache Überprüfung durchführen; Prüfbericht Anlage 2 (Variante feste Brennstoffe).",
     "appHint": "Intervall 24 Monate ab Stichtag; bei Erstprüfung Checkliste Typenschild/CE/Pufferspeicher einblenden.",
     "legalRef": "§ 23 Abs. 1 Z 2, § 21 Abs. 2 Z 1 WHLKG 2015",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrW&Gesetzesnummer=20000505",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrW&Gesetzesnummer=20000505&Paragraf=23",
     "verified": "wortlaut"
    },
    {
@@ -9684,7 +9684,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Betreiber lässt jährlich die einfache Überprüfung und bei Inbetriebnahme die umfassende Überprüfung durchführen.",
     "appHint": "Wenn Brennstoff „nicht standardisiert“ gewählt ist: Intervall 12 Monate und Hinweis auf umfassende Erstprüfung durch externe Stelle.",
     "legalRef": "§ 22 Abs. 1 Z 1 lit. a, § 23 Abs. 1 Z 3 lit. a, § 27 Abs. 2 WHLKG 2015",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrW&Gesetzesnummer=20000505",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrW&Gesetzesnummer=20000505&Paragraf=22",
     "verified": "wortlaut"
    },
    {
@@ -9720,7 +9720,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Betreiber lässt jährlich die einfache Überprüfung durchführen; Prüfbericht Anlage 2, Plakette.",
     "appHint": "Intervall 12 Monate ab Stichtag; ab 400 kW Hinweis auf umfassende Erstprüfung durch externe Prüfstelle.",
     "legalRef": "§ 23 Abs. 1 Z 3 lit. b und c, § 22 Abs. 1 Z 1 lit. b WHLKG 2015",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrW&Gesetzesnummer=20000505",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrW&Gesetzesnummer=20000505&Paragraf=23",
     "verified": "wortlaut"
    },
    {
@@ -9756,7 +9756,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Betreiber lässt umfassende Überprüfungen (Emissionsmessung, 3 Halbstundenmittelwerte) durch qualifizierte Stellen durchführen; dazwischen jährlich einfache Überprüfung.",
     "appHint": "Bei powerKw ≥ 1000 nur Hinweis anzeigen (über 2000 kW Intervall 36 Monate), kein eigener Prüfbericht.",
     "legalRef": "§ 21 Abs. 1, § 22 Abs. 1 Z 2 und 3, § 22a, § 12 Abs. 3–6 WHLKG 2015",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrW&Gesetzesnummer=20000505",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrW&Gesetzesnummer=20000505&Paragraf=21",
     "verified": "wortlaut"
    },
    {
@@ -9789,7 +9789,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Betreiber lässt nach Kessel-/Brennertausch oder Brennstoffwechsel binnen 4 Wochen eine außerordentliche Überprüfung durchführen.",
     "appHint": "Beim Erfassen eines Geräte-/Brennertauschs automatisch Aufgabe „Abgasmessung binnen 4 Wochen“ anlegen.",
     "legalRef": "§ 24, § 25 Abs. 5 WHLKG 2015",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrW&Gesetzesnummer=20000505",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrW&Gesetzesnummer=20000505&Paragraf=24",
     "verified": "wortlaut"
    },
    {
@@ -9822,7 +9822,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Prüforgan vermerkt Mängel und Behebungsfrist im Prüfbericht; Betreiber muss sanieren und binnen 4 Wochen nach Behebung neu prüfen lassen. Der Rauchfangkehrer meldet nicht fristgerecht behobene Mängel der Behörde.",
     "appHint": "Bei Messergebnis „nicht eingehalten“ Frist 8 Wochen und Nachprüfungs-Aufgabe anlegen.",
     "legalRef": "§ 25, § 26 Abs. 2 WHLKG 2015",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrW&Gesetzesnummer=20000505",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrW&Gesetzesnummer=20000505&Paragraf=25",
     "verified": "wortlaut"
    },
    {
@@ -9856,7 +9856,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Das Prüforgan bewahrt den Prüfbericht mind. 7 Jahre auf; der Betreiber verwahrt ihn mind. bis zur nächsten Prüfung sicher im Aufstellungsraum und zeigt ihn Behörde/Rauchfangkehrer auf Verlangen.",
     "appHint": "Prüfberichte mindestens 7 Jahre unlöschbar archivieren; Kunden-PDF mit Hinweis „im Aufstellungsraum aufbewahren“.",
     "legalRef": "§ 23 Abs. 5, § 20 Abs. 2, § 28 Abs. 7 WHLKG 2015",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrW&Gesetzesnummer=20000505",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrW&Gesetzesnummer=20000505&Paragraf=23",
     "verified": "wortlaut"
    },
    {
@@ -9890,7 +9890,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Für die Anlage ist ein Anlagendatenblatt (Anlage 1) zu erstellen und dauerhaft bei der Anlage aufzubewahren; der Betreiber muss Errichtung bzw. Austausch der Überwachungsstelle (bestellter Rauchfangkehrer) anzeigen.",
     "appHint": "Bei Inbetriebnahme Anlagendatenblatt nach Anlage 1 erzeugen und Mail an den Rauchfangkehrer-Betrieb vorbereiten.",
     "legalRef": "§ 12 Abs. 1 Z 6 und Abs. 2 WHLKG 2015",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrW&Gesetzesnummer=20000505",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrW&Gesetzesnummer=20000505&Paragraf=12",
     "verified": "wortlaut"
    },
    {
@@ -9923,7 +9923,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Vor der (Wieder-)Inbetriebnahme muss der Rauchfangkehrer die Abgasanlage prüfen und einen positiven Befund ausstellen; ohne ihn ist die Inbetriebnahme untersagt. Jede die Betriebssicherheit berührende Änderung meldet der Betreiber dem Rauchfangkehrer.",
     "appHint": "Beim Heizungstausch Checkpunkt „Befund Rauchfangkehrer liegt vor“ vor der Inbetriebnahme verlangen.",
     "legalRef": "§ 16 Abs. 2 WFPolG 2015; § 9 WKehrV 2016",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrW&Gesetzesnummer=20000504",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrW&Gesetzesnummer=20000504&Paragraf=16",
     "verified": "wortlaut"
    },
    {
@@ -9956,7 +9956,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Der Hauseigentümer bestellt einen Rauchfangkehrer; dieser überprüft Abgasanlagen alle 13 Wochen und kehrt mindestens einmal jährlich. Ein Befund einer befugten Person über ausreichende Verbrennungsluft (≤ 13 Wochen alt) ersetzt seine Messung.",
     "appHint": "Nur Info: Kunden darauf hinweisen, dass die Abgasmessung des Installateurs vom Rauchfangkehrer kontrolliert wird; Verbrennungsluft-Befund kann der Installateur liefern.",
     "legalRef": "§§ 13, 13a, 14 WFPolG 2015; §§ 2, 3, 5 WKehrV 2016",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrW&Gesetzesnummer=20000513",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrW&Gesetzesnummer=20000513&Paragraf=2",
     "verified": "wortlaut"
    },
    {
@@ -9994,7 +9994,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Betreiber lässt Wärmeerzeuger, Regelung, Umwälzpumpen, Verteilung und Lüftung inspizieren; Inspektionsbericht nach Anlage 3 an Betreiber, Behörde (und ggf. Eigentümer/Mieter) und Upload in eine mit der Energieausweisdatenbank verknüpfbare Datenbank.",
     "appHint": "Bei Anlagen-Summe > 70 kW Inspektion alle 60 Monate vorschlagen und Inspektionsbericht nach Anlage 3 erzeugen.",
     "legalRef": "§ 23a Abs. 1–5, 7, 8, § 27 Abs. 2a, § 28 Abs. 3 WHLKG 2015 idF LGBl. 25/2026",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrW&Gesetzesnummer=20000505",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrW&Gesetzesnummer=20000505&Paragraf=23a",
     "verified": "wortlaut"
    },
    {
@@ -10032,7 +10032,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Betreiber lässt die Anlage mindestens alle 3 Jahre inspizieren; Inspektionsbericht nach Anlage 3 wie oben.",
     "appHint": "Bei Anlagen-Summe > 290 kW Intervall 36 Monate.",
     "legalRef": "§ 23a Abs. 1 WHLKG 2015 idF LGBl. 25/2026",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrW&Gesetzesnummer=20000505",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrW&Gesetzesnummer=20000505&Paragraf=23a",
     "verified": "wortlaut"
    },
    {
@@ -10064,7 +10064,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Betreiber lässt Sichtprüfung, Funktionsprüfung, Reinigung, Kältemittel-/Dichtheitskontrolle usw. durchführen und führt ein aktuelles Anlagenprotokoll der Kälteanlage; die fachkundige Person stellt einen Überprüfungsbefund aus und übermittelt ihn der Behörde.",
     "appHint": "Für AC > 12 kW Intervall 36 Monate ab erster Verwendung; Befund-Checkliste § 30 Abs. 2 Z 1–9 und Erinnerung „Befund an Behörde senden“.",
     "legalRef": "§ 30 Abs. 1, 2, 4, 7, § 31 WHLKG 2015",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrW&Gesetzesnummer=20000505",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrW&Gesetzesnummer=20000505&Paragraf=30",
     "verified": "wortlaut"
    },
    {
@@ -10096,7 +10096,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Betreiber lässt alle 12 Jahre die erweiterte Überprüfung durchführen; Befund mit Zusatzangaben an Betreiber und Behörde.",
     "appHint": "Jede 4. Klima-Prüfung als „erweitert (12 Jahre)“ markieren und Zusatzfelder einblenden.",
     "legalRef": "§ 30 Abs. 1, 3, 4 Z 2 WHLKG 2015",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrW&Gesetzesnummer=20000505",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrW&Gesetzesnummer=20000505&Paragraf=30",
     "verified": "wortlaut"
    },
    {
@@ -10134,7 +10134,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Der Gebäudeeigentümer muss selbstregulierende Raumtemperaturregelung (ggf. hydraulischen Abgleich) einbauen und den Einbau oder die begründete Nicht-Installation der Behörde vor Inbetriebnahme des neuen Erzeugers anzeigen.",
     "appHint": "Beim Heizungstausch Hinweis „Anzeige § 14a WHLKG vor Inbetriebnahme“ für den Eigentümer erzeugen.",
     "legalRef": "§ 14a Abs. 2–4 WHLKG 2015 idF LGBl. 25/2026",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrW&Gesetzesnummer=20000505",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrW&Gesetzesnummer=20000505&Paragraf=14a",
     "verified": "wortlaut"
    },
    {
@@ -10170,7 +10170,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Ein hydraulischer Abgleich ist durch ein befugtes Unternehmen durchzuführen; das Ergebnis der Effizienzbewertung ist zu dokumentieren und vom Eigentümer aufzubewahren.",
     "appHint": "Inbetriebnahme- und Reparaturprotokoll mit Pflichtfeld „Hydraulischer Abgleich durchgeführt“ und Effizienzbewertung.",
     "legalRef": "§ 14b Abs. 5 und 7 WHLKG 2015 idF LGBl. 25/2026",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrW&Gesetzesnummer=20000505",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrW&Gesetzesnummer=20000505&Paragraf=14b",
     "verified": "wortlaut"
    },
    {
@@ -10201,7 +10201,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Der Inhaber lässt die Gasanlage prüfen; der Installateur darf vorher in Betrieb nehmen und meldet die Inbetriebnahme dem Netzbetreiber (genehmigungspflichtige Anlagen: der Behörde). Ohne Befund nach 6 Monaten ist die Anlage zu sperren.",
     "appHint": "Nach Gas-Inbetriebnahme Aufgabe „Meldung an Wiener Netze“ und Frist „Überprüfungsbefund liegt auf“ = IBN + 6 Monate anlegen.",
     "legalRef": "§§ 3, 6, 11 Wiener Gasgesetz 2006 (LGBl. 63/2006 idF LGBl. 2/2024); §§ 1, 2 VO LGBl. 34/2011",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrW&Gesetzesnummer=20000064",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrW&Gesetzesnummer=20000064&Paragraf=3",
     "verified": "wortlaut"
    },
    {
@@ -10233,7 +10233,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Der Inhaber lässt das Gerät höchstens alle 2 Jahre prüfen; Prüfbefund in zwei Ausfertigungen (eine an den Kunden, eine an den Netzbetreiber) und Prüfplakette am Gerät. Bei Gefahr: Gerät stilllegen und Netzbetreiber + Behörde verständigen.",
     "appHint": "Gerätetyp „Gas-Durchlauferhitzer Typ A ≤ 10,5 kW“ anbieten → Intervall 24 Monate und Zweitausfertigung an Wiener Netze.",
     "legalRef": "§§ 1–3 Gas-Durchlauf-Wasserheizer-Verordnung, LGBl. 47/2004",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrW&Gesetzesnummer=20000066",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrW&Gesetzesnummer=20000066&Paragraf=1",
     "verified": "wortlaut"
    },
    {
@@ -10305,7 +10305,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
      "wien"
     ],
     "topic": "rechnung",
-    "title": "Höchstentgelt Abgasmessung/Klimaprüfung (WHKÜV 2026)",
+    "title": "Höchstentgelt Abgasmessung/Klimaprüfung (WHKÜV)",
     "kinds": [
      "gas",
      "oil",
@@ -10316,7 +10316,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     ],
     "minKw": null,
     "maxKwExclusive": null,
-    "conditions": "Höchstpreise inkl. USt ab 01.01.2026: einfache Überprüfung Gas/Öl 66,30 €, feste Brennstoffe 88,20 €, Wegzeit 36,50 €; Klimaanlage 1 Innengerät 179,00 € (2 IG 146,00, 3 IG 128,10, 4 IG 119,90, 5 IG 115,70, ab 6 IG 111,60 je Anlage), je Außeneinheit 128,10 €, Befund 23,70 €; Sonn-/Feiertag/Nacht +100 %. Wegzeit nur einmal je Termin und nicht, wenn zusammen mit Rauchfangkehrer-Termin möglich. Index-Anpassung jährlich.",
+    "conditions": "Höchstpreise inkl. USt.\nBis 31.12.2026: einfache Überprüfung Gas/Öl 66,30 €, feste Brennstoffe 88,20 €, Wegzeit 36,50 €; Klimaanlage 1 Innengerät 179,00 € (2 IG 146,00, 3 IG 128,10, 4 IG 119,90, 5 IG 115,70, ab 6 IG 111,60 je Anlage), je Außeneinheit 128,10 €, Befund 23,70 €.\nAb 01.01.2027: einfache Überprüfung Gas/Öl 68,50 €, feste Brennstoffe 91,10 €, Wegzeit 37,70 €; Klimaanlage 1 Innengerät 184,80 € (2 IG 150,70, 3 IG 132,20, 4 IG 123,80, 5 IG 119,40, ab 6 IG 115,20 je Anlage), je Außeneinheit 132,20 €, Befund 24,50 €.\nSonn-/Feiertag/Nacht +100 %. Wegzeit nur einmal je Termin und nicht, wenn zusammen mit Rauchfangkehrer-Termin möglich. Index-Anpassung jährlich.",
     "intervalMonths": null,
     "firstMonths": null,
     "minUnits": null,
@@ -10330,8 +10330,8 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "prereq": null,
     "duty": "Für Überprüfungen nach §§ 22–24 und § 30 WHLKG darf höchstens das verordnete Entgelt verrechnet werden.",
     "appHint": "Rechnungsposition Abgasmessung/Klima-Prüfung in Wien auf Höchstsatz begrenzen und warnen, wenn überschritten.",
-    "legalRef": "§§ 1–5 und Anlage WHKÜV 2026 (LGBl. 28/2016 idF LGBl. 46/2025)",
-    "sourceUrl": "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=LrW&Gesetzesnummer=20000512",
+    "legalRef": "§§ 1–5 und Anlage WHKÜV (LGBl. 28/2016; bis 31.12.2026 idF LGBl. 46/2025, ab 01.01.2027 idF LGBl. 55/2026)",
+    "sourceUrl": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=LrW&Gesetzesnummer=20000512&Paragraf=1",
     "verified": "wortlaut"
    }
   ],
@@ -10728,7 +10728,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Die Länder dürfen weitergehende Anforderungen an erneuerbare Wärme stellen und Stromdirektheizungen beschränken. Eigene Pflichten beim Heizungstausch bestehen am 06.11.2026 in BW, HH und SH.",
     "appHint": "Landesregeln immer zusätzlich zu den Bundesregeln anzeigen.",
     "legalRef": "§ 9 GModG",
-    "sourceUrl": "https://www.buzer.de/9_GModG.htm",
+    "sourceUrl": "https://www.gesetze-im-internet.de/geg/__9.html",
     "verified": "sekundaer"
    },
    {
@@ -11615,7 +11615,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Wer für den Eigentümer eine Heizung einbaut oder tauscht, muss auf die EWärmeG-Pflicht hinweisen; die Übergabe des Merkblatts des Umweltministeriums genügt.",
     "appHint": "In BW das EWärmeG-Merkblatt automatisch an Angebote für Heizungstausch anhängen.",
     "legalRef": "§ 21 Abs. 1 EWärmeG BW",
-    "sourceUrl": "https://um.baden-wuerttemberg.de/fileadmin/redaktion/m-um/intern/Dateien/Dokumente/5_Energie/Energieeffizienz/EWaermeG_BW/Merkblatt-EWaermeG-2024.pdf",
+    "sourceUrl": "https://um.baden-wuerttemberg.de/fileadmin/redaktion/m-um/intern/Dateien/Dokumente/5_Energie/Energieeffizienz/EWaermeG_BW/Merkblatt-EWaermeG-2026.pdf",
     "verified": "sekundaer"
    },
    {
