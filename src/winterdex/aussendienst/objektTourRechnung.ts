@@ -22,6 +22,8 @@ export interface OtStand {
   ids: string[];
   /** übersprungen — stehen hinten an, in der Reihenfolge des Überspringens */
   uebersprungen: string[];
+  /** zuletzt als erledigt bekannte Objekte dieser Tour (Beginn des Einsatzes) — für die Zeit ohne Netz */
+  erledigt?: Record<string, string>;
 }
 
 export interface OtObjekt {
@@ -139,6 +141,28 @@ export interface OtLage {
   /** Objekte der Tour, die es nicht mehr gibt bzw. die pausiert sind */
   weg: string[];
   gesamt: number;
+}
+
+/**
+ * Was in dieser Tour erledigt ist. Ohne Netz kennt die Seite nur, was auf diesem Gerät noch wartet: Dann gilt dazu, was zuletzt
+ * bekannt war. Sonst spränge die Tour an ein schon dokumentiertes Objekt zurück. Mit Netz entscheidet allein der aktuelle Stand,
+ * auch wenn er ein Objekt wieder öffnet (Neuschnee, neue Runde).
+ */
+export function tourErledigt(t: OtStand, bekannt: ReadonlyMap<string, string>, lueckenhaft: boolean): Map<string, string> {
+  return new Map([...(lueckenhaft ? Object.entries(t.erledigt ?? {}) : []), ...bekannt]);
+}
+
+/** Erledigtes in der Tour merken. null = nichts Neues */
+export function tourMerken(t: OtStand, erledigt: ReadonlyMap<string, string>): OtStand | null {
+  const neu = Object.fromEntries(t.ids.filter((id) => erledigt.has(id)).map((id) => [id, erledigt.get(id)!]));
+  return JSON.stringify(neu) === JSON.stringify(t.erledigt ?? {}) ? null : { ...t, erledigt: neu };
+}
+
+/** Einsatz ist am Server: gleich merken, falls das Netz weg ist, bevor die Tour ihn von dort lädt */
+export function tourDokumentiert(userId: string, objektId: string, at: string, jetzt = new Date(), s: Speicher | null = speicher()): void {
+  const t = tourLesen(userId, jetzt, s);
+  const neu = t && tourMerken(t, new Map([...Object.entries(t.erledigt ?? {}), [objektId, at]]));
+  if (neu) tourSpeichern(userId, neu, s);
 }
 
 /** Aktueller Stand der Tour aus gespeicherter Reihenfolge + Erledigt-Menge + vorhandenen Objekten. */

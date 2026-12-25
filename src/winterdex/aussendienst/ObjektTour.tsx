@@ -10,7 +10,7 @@ import { ArrowLeft, Check, CloudOff, MapPin } from 'lucide-react';
 import { LoadGuard, useAsync, useLiveRefresh } from '../../components/ui';
 import { useOrgOptional } from '../../components/OrgContext';
 import { useEinsatz, usePendingSync } from '../einsatz/context';
-import { loadEinsatzData } from '../einsatz/data';
+import { loadEinsatzData, type EinsatzData } from '../einsatz/data';
 import { fmtDistance } from '../routes';
 import { isIOS } from '../../lib/pwa';
 import type { Property } from '../types';
@@ -19,9 +19,11 @@ import {
   hatGespeicherteReihenfolge,
   luftlinieM,
   naviUrl,
+  tourErledigt,
   tourLage,
   tourLesen,
   tourLoeschen,
+  tourMerken,
   tourNeu,
   tourPlanen,
   tourSpeichern,
@@ -35,6 +37,7 @@ import { betriebsZone } from '../nachweisZeit';
 import { standHinweis } from '../useTeamStand';
 import { $t } from '../../i18n/index.ts';
 import '../../i18n/de/wd-aussendienst.ts';
+import '../../i18n/de/wd-pages.ts';
 
 type Pos = { lat: number; lng: number };
 
@@ -89,6 +92,26 @@ export function ObjektTour() {
     else tourLoeschen(userId);
   };
 
+  const ohneStand = liste.laedt || liste.unbekannt;
+  const sicht = ({ properties, todayOps, offline }: EinsatzData) => {
+    const objekte = properties as Property[];
+    // noch wartend auf die Übertragung zählt auch (nicht, was der Server abgelehnt hat)
+    const wartend = pending.filter((p) => !p.lastError).map((p) => p.row);
+    const einsaetze = [...todayOps, ...wartend.map((r) => ({ property_id: r.property_id, started_at: r.started_at }))];
+    const lage = listenLage(objekte, offline ? null : liste.stand, ohneStand ? [] : todayOps, wartend, userId, nurMeine, new Date(), liste.altSeit !== null);
+    // ohne Team-Stand zählt, was seit dem Start dieser Tour dokumentiert ist
+    const ab = stand && (stand.rundeAb ?? (ohneStand ? stand.startedAt : null));
+    const erledigt = stand ? tourErledigt(stand, ab ? erledigtSeit(einsaetze, ab) : lage.doneAt, offline || ohneStand) : null;
+    return { objekte, lage, erledigt };
+  };
+  // Erledigtes laufend merken: Bricht das Netz ab, geht die Tour am richtigen Ziel weiter
+  useEffect(() => {
+    const erledigt = state.data && !ende ? sicht(state.data).erledigt : null;
+    const neu = stand && erledigt && tourMerken(stand, erledigt);
+    if (neu) merken(neu);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [state.data, liste.stand, liste.laedt, liste.unbekannt, pending, stand, ende]);
+
   const zurueck = (
     <Link to={base} className="ez-back">
       <ArrowLeft className="i" aria-hidden />
@@ -102,17 +125,10 @@ export function ObjektTour() {
       <h1>{$t('wd.aussendienst.ObjektTour.titel')}</h1>
       {/* vor dem Start erst mit dem Team-Stand: Sonst fehlten wieder fällige Objekte in der Tour */}
       <LoadGuard state={{ ...state, loading: state.loading || (liste.laedt && !stand) }}>
-        {({ properties, todayOps, offline }) => {
-          const objekte = properties as Property[];
-          const einsaetze = [
-            ...todayOps,
-            // noch wartend auf die Übertragung zählt auch (nicht, was der Server abgelehnt hat)
-            ...pending.filter((p) => !p.lastError).map((p) => ({ property_id: p.row.property_id, started_at: p.row.started_at })),
-          ];
+        {(daten) => {
+          const { offline } = daten;
+          const { objekte, lage, erledigt } = sicht(daten);
           const name = (id: string) => objekte.find((p) => p.id === id);
-          const wartend = pending.filter((p) => !p.lastError).map((p) => p.row);
-          const ohneStand = liste.laedt || liste.unbekannt;
-          const lage = listenLage(objekte, offline ? null : liste.stand, ohneStand ? [] : todayOps, wartend, userId, nurMeine, new Date(), liste.altSeit !== null);
           const hinweis = offline ? null : standHinweis(liste, tz);
           // ohne angeordneten Einsatz: in keiner Objekt-Tour (wie die App)
           const imSpiel = objekte.filter((p) => lage.info.get(p.id)?.status !== 'ruhig');
@@ -143,7 +159,7 @@ export function ObjektTour() {
           }
 
           // ---- Vor dem Start
-          if (!stand) {
+          if (!stand || !erledigt) {
             const heute = lage.doneAt;
             const auswahl = lage.nurMeineAktiv ? lage.anzeigen : imSpiel;
             const aktive = auswahl.filter((p) => p.active);
@@ -210,9 +226,6 @@ export function ObjektTour() {
           }
 
           // ---- Unterwegs
-          // ohne Team-Stand zählt, was seit dem Start dieser Tour dokumentiert ist
-          const ab = stand.rundeAb ?? (ohneStand ? stand.startedAt : null);
-          const erledigt = ab ? erledigtSeit(einsaetze, ab) : lage.doneAt;
           const tl = tourLage(stand, imSpiel, erledigt);
           const beenden = (geschafft: boolean) => {
             setEnde({ dokumentiert: tl.erledigt.length, offen: tl.offen.length, geschafft });
@@ -245,7 +258,7 @@ export function ObjektTour() {
               </p>
               {offline && (
                 <div className="info-box">
-                  <CloudOff className="i" aria-hidden /> {$t('wd.aussendienst.ObjektTour.offline')}
+                  <CloudOff className="i" aria-hidden /> {$t('wd.pages.Einsatz.keineVerbindungObjektlisteVom')}
                 </div>
               )}
               {hinweis && <p className="ez-warn small" role="status">{hinweis}</p>}

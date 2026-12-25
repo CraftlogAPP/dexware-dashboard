@@ -3,7 +3,7 @@
 // Einmal gespeichert, nie mehr änderbar (nur Storno mit Vermerk durch den Inhaber).
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { tourAktiv } from '../aussendienst/objektTourRechnung';
+import { tourAktiv, tourDokumentiert } from '../aussendienst/objektTourRechnung';
 import { ZustandWahl } from '../aussendienst/ZustandWahl';
 import { ArrowLeft, Camera, Check, CloudOff, MapPin, TriangleAlert, X } from 'lucide-react';
 import { useUnsavedGuard } from '../../components/ui';
@@ -318,6 +318,7 @@ function Erfassen({ propertyId }: { propertyId: string }) {
       setPerformerName(userId, form.performerName.trim());
       // Der Entwurf ging schon beim Einreihen (submit). Nahm das Gerät den Einsatz nicht an, bleibt er als letzte Sicherung, bis der Server ihn hat.
       if (res.result === 'synced' && !res.onDevice) await deleteDraft(userId, propertyId);
+      if (res.result === 'synced') tourDokumentiert(userId, propertyId, row.started_at);
       setResult({ ...res, hadGps: gpsOk });
       setPhase('done');
       window.scrollTo({ top: 0 });

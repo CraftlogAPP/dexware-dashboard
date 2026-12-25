@@ -84,6 +84,31 @@ const T = await web('src/winterdex/aussendienst/objektTourRechnung.ts');
   l = T.tourLage(t, ohneD, new Map());
   check('pausiert/gelöscht während der Tour: zählt nicht mehr', !l.offen.includes('d') && l.gesamt === 3 && l.weg.join() === 'd');
 
+  // Netz bricht mitten in der Tour ab: Der Browser kennt dann nur, was auf dem Gerät wartet
+  {
+    let n = T.tourNeu(['b', 'c', 'a', 'd'], 'gespeichert', null, jetzt);
+    n = T.tourMerken(n, T.tourErledigt(n, new Map([['b', '2026-12-19T08:10:00+01:00'], ['fremd', 'x']]), false));
+    check('mit Netz: Erledigtes dieser Tour wird gemerkt, Fremdes nicht', JSON.stringify(n.erledigt) === '{"b":"2026-12-19T08:10:00+01:00"}', n.erledigt);
+    check('… und nur geschrieben, wenn sich etwas ändert', T.tourMerken(n, new Map([['b', '2026-12-19T08:10:00+01:00']])) === null);
+    const ohne = T.tourErledigt(n, new Map([['c', '2026-12-19T08:40:00+01:00']]), true);
+    check('ohne Netz: b bleibt erledigt, c wartet auf diesem Gerät → Ziel ist a, nicht wieder b', T.tourLage(n, objekte, ohne).offen[0] === 'a', T.tourLage(n, objekte, ohne).offen);
+    n = T.tourMerken(n, ohne);
+    check('… das Wartende ist inzwischen gesendet, das Netz wieder weg: c bleibt erledigt', T.tourLage(n, objekte, T.tourErledigt(n, new Map(), true)).offen[0] === 'a');
+    const wieder = T.tourErledigt(n, new Map([['c', '2026-12-19T08:40:00+01:00']]), false);
+    check('mit Netz entscheidet der Server allein: b ist nach Neuschnee wieder offen', T.tourLage(n, objekte, wieder).offen[0] === 'b' && T.tourMerken(n, wieder).erledigt.b === undefined);
+    const runde = T.tourNeu(['b', 'c'], 'gespeichert', jetzt.toISOString(), jetzt);
+    check('neue Runde ohne Netz: nichts aus der ersten Runde gilt als erledigt', T.tourLage(runde, objekte, T.tourErledigt(runde, new Map(), true)).offen.join() === 'b,c');
+    const m2 = new Map();
+    const S2 = { getItem: (k) => m2.get(k) ?? null, setItem: (k, v) => m2.set(k, v), removeItem: (k) => m2.delete(k) };
+    T.tourDokumentiert('u1', 'b', 'x', jetzt, S2);
+    check('ohne laufende Tour merkt der Einsatz nichts', m2.size === 0);
+    T.tourSpeichern('u1', runde, S2);
+    T.tourDokumentiert('u1', 'b', jetzt.toISOString(), jetzt, S2);
+    check('gleich nach dem Einsatz gemerkt, noch bevor die Tour neu lädt', T.tourLage(runde, objekte, T.tourErledigt(T.tourLesen('u1', jetzt, S2), new Map(), true)).offen.join() === 'c');
+    const ee = lies('src/winterdex/pages/EinsatzErfassen.tsx');
+    check('die Erfassung meldet nur, was der Server hat', /if \(res\.result === 'synced'\) tourDokumentiert\(userId, propertyId, row\.started_at\);/.test(ee));
+  }
+
   const mem = new Map();
   const S = { getItem: (k) => mem.get(k) ?? null, setItem: (k, v) => mem.set(k, v), removeItem: (k) => mem.delete(k) };
   T.tourSpeichern('u1', t, S);
