@@ -53,6 +53,8 @@ const WOERTER = [
   ['Clear · Grit · Prove it', 'Clear · Salt · Prove it'],
   ['clear snow, grit.', 'clear snow, salt.'],
   ['Grit / de-icer', 'Salt / de-icer'],
+  ['sleet', 'rain and snow mix'], // „sleet“ sind in den USA Eiskörner, nicht Schneeregen
+  ['24 November', 'November 24'], // Datum im Fließtext (Hinweis zum AVV)
 ];
 
 const gross = (s) => s.charAt(0).toUpperCase() + s.slice(1);

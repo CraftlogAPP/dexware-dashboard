@@ -50,10 +50,10 @@ const V = await import(pathToFileURL(path.join(W, 'tools/i18n/enUS.mjs')).href);
 // ---------------------------------------------------------------------------------------------------------------- [1]
 console.log('\n[1] Wortliste = die der App');
 {
-  const KOPIE_SHA = '20d16026a07a75ebd77b88cad31cce4f6d1fa9c79ebc79bed482c880e9823913'; // App master 7e459ec (Zeile „einsatz.liste.suche“ dort seit 47da489 entfallen: „Property, route or action“ ist britisch wie amerikanisch)
+  const KOPIE_SHA = '078ce45308b1c6f761974ae722d82d932af21c21689e51e1fe927f9ca44edab7'; // App 1.1.13 d5f080d („sleet“ und „24 November“ dazu), davor master 7e459ec (Zeile „einsatz.liste.suche“ dort seit 47da489 entfallen: „Property, route or action“ ist britisch wie amerikanisch)
   const kopie = lf(readFileSync(path.join(W, 'tools/i18n/enUS.cjs'), 'utf8'));
   const sha = createHash('sha256').update(kopie).digest('hex');
-  check('tools/i18n/enUS.cjs = App-Stand 7e459ec (Fingerabdruck)', sha === KOPIE_SHA, sha);
+  check('tools/i18n/enUS.cjs = App-Stand d5f080d (Fingerabdruck)', sha === KOPIE_SHA, sha);
   const mobil = process.env.WINTERDEX_MOBILE;
   if (!mobil) console.log('  HINWEIS: byte-gleich mit der App NICHT geprüft — WINTERDEX_MOBILE=…/mobile setzen (im Release Pflicht, Drehbuch V6)');
   else {
