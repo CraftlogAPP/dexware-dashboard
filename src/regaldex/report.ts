@@ -16,12 +16,13 @@ import {
   type Warehouse,
 } from './types';
 import { isSafeImgSrc } from '../lib/imgSrc';
-import { nurDE, rechtssatz } from '../pruefen/berichtLand';
+import { nurDE, rechtssatzLand } from '../pruefen/berichtLand';
 import { altePruefungText } from '../pruefen/ohneEintrag';
 import { sonstNichtsOffen, weiterOffenHtml, type WeiterOffen } from '../pruefen/weiterOffen';
 import type { InspMeta } from './api';
 import { wasserzeichenHtml } from '../pruefen/wasserzeichen';
 import { REGALDEX_VOR_ORT } from './vorOrt';
+import { RECHT } from './recht';
 
 function esc(s: string): string {
   return s
@@ -203,14 +204,14 @@ export function buildReportHtml(
       : ''
   }</div>
   ${inventory}
-  <div class="legal">${esc(rechtssatz(LEGAL_BASIS, org.land))}</div>
+  <div class="legal">${rechtssatzLand(LEGAL_BASIS, RECHT, org.land, esc)}</div>
 
   <table>
     <thead>
       <tr>
         <th>Datum / Uhrzeit</th>
         <th>Inspektionsart</th>
-        <th>Ergebnis (Checkliste ${nurDE(org.land, 'DIN ')}EN 15635)</th>
+        <th>Ergebnis (Checkliste angelehnt an ${nurDE(org.land, 'DIN ')}EN 15635)</th>
         <th>GPS-Stempel</th>
         <th>Kontrolliert von</th>
         <th>Fotos</th>
@@ -242,7 +243,7 @@ export function buildReportHtml(
 
   ${gpsProofNote(inspections, 'Lager')}
   <div class="footer">
-    <span>Einträge sind append-only dokumentiert; Korrekturen nur als gekennzeichnete Stornos. Erstellt mit RegalDex — regaldex.dexware.app</span>
+    <span>Einträge sind append-only dokumentiert; Korrekturen nur als gekennzeichnete Stornos. Erstellt mit RegalDex — regaldex.dexware.app. RegalDex ist ein privates Produkt von Dexware, keine Behörden-App und keine Rechtsberatung.</span>
     <span>Erstellt am ${fmtDateTime(new Date().toISOString())}</span>
   </div>
 </body>

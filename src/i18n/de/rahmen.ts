@@ -830,7 +830,7 @@ registrieren({
   'rahmen.lib.webOnboarding.dieTrbs21211': 'Die TRBS 2121-1 konkretisiert die Prüfpflichten der BetrSichV — ergänzt durch die DGUV Information 201-011 (Verwendung von Arbeits-, Schutz- und Montagegerüsten).',
   'rahmen.lib.webOnboarding.inspektionen': 'Inspektionen',
   'rahmen.lib.webOnboarding.zBLogistikMueller': 'z. B. Logistik Müller GmbH',
-  'rahmen.lib.webOnboarding.dieDinEn15635': 'Die DIN EN 15635 gilt europaweit als anerkannte Regel der Technik — in Deutschland ergänzt durch die DGUV Regel 108-007.',
+  'rahmen.lib.webOnboarding.dieDinEn15635': 'Die DIN EN 15635 gilt europaweit als anerkannte Regel der Technik — in Deutschland ergänzt durch die DGUV Information 208-061.',
   'rahmen.lib.webOnboarding.kontrollen': 'Kontrollen',
   'rahmen.lib.webOnboarding.zBHausmeisterserviceHuber': 'z. B. Hausmeisterservice Huber',
   'rahmen.lib.webOnboarding.dieDinEn1176': 'Die DIN EN 1176 gilt in der gesamten DACH-Region als anerkannte Regel der Technik.',

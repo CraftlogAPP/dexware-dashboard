@@ -3,6 +3,7 @@ import { FileDown } from 'lucide-react';
 import { useSearchParams } from 'react-router-dom';
 import { useAppAuth } from '../../auth/AppAuthContext';
 import { useOrg } from '../../components/OrgContext';
+import { ohneQuelle } from '../../pruefen/landTexte';
 import { LoadGuard, useAsync } from '../../components/ui';
 import { useAusAdresse } from '../../lib/ausAdresse';
 import { fmtDate, parseLocalDate, toInputDate } from '../../lib/format';
@@ -84,8 +85,8 @@ export function Report() {
     <>
       <h1>Prüfbericht-PDF</h1>
       <p className="muted" style={{ marginTop: -6 }}>
-        Prüfbericht Regalinspektion je Lager und Zeitraum — mit Rechtsgrundlage
-        (DIN EN 15635 / DGUV Information 208-061), Checklisten-Ergebnissen, Regal-Inventar,
+        Prüfbericht Regalinspektion je Lager und Zeitraum —{' '}
+        {ohneQuelle(orgCtx?.org.land, 'mit Rechtsgrundlage (DIN EN 15635 / DGUV Information 208-061)')}, Checklisten-Ergebnissen, Regal-Inventar,
         Schadens-Liste im Ampelverfahren, GPS-Stempeln und Foto-Anhang. {pdfSaveHint()}
       </p>
 

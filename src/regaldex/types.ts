@@ -2,6 +2,7 @@
 // aber in DB-Schreibweise snake_case). Org/Role/Member leben in src/lib/orgApi.ts.
 
 import type { Org } from '../lib/orgApi';
+import type { NeutraleTexte } from '../pruefen/landTexte.ts';
 
 // ---------------------------------------------------------------------------
 // Inspektionsarten nach DIN EN 15635 Abs. 9.4
@@ -20,8 +21,8 @@ export const INSPECTION_SHORT: Record<InspectionType, string> = {
 
 /** Erklärung je Prüfart — wortgleich zur App (mobile/src/types.ts), erscheint beim Erfassen „Vor Ort“. */
 export const INSPECTION_HINTS: Record<InspectionType, string> = {
-  visual: 'Regelmäßige Sichtprüfung durch eine beauftragte Person (Sicherheitsbeauftragter Lager) — üblich: wöchentlich, dokumentiert.',
-  expert: 'Inspektion durch eine fachkundige Person nach DIN EN 15635 — mindestens alle 12 Monate. RegalDex dokumentiert Termin und Ergebnis.',
+  visual: 'Regelmäßige Sichtkontrolle durch eine beauftragte, dafür befähigte Person des Betriebs (z. B. Lagerleitung). Frist laut Gefährdungsbeurteilung; DIN EN 15635 empfiehlt wöchentlich.',
+  expert: 'Inspektion durch eine zur Prüfung befähigte Person (DE: BetrSichV, TRBS 1203; AT: fachkundige, CH: sachkundige Person). Frist laut Gefährdungsbeurteilung; DIN EN 15635 empfiehlt mindestens alle 12 Monate. RegalDex dokumentiert Termin und Ergebnis.',
 };
 
 /** Empfohlenes Intervall in Tagen je Inspektionsart (Fälligkeits-Anzeige). */
@@ -30,8 +31,26 @@ export const INSPECTION_INTERVAL_DAYS: Record<InspectionType, number> = {
   expert: 365,
 };
 
+/** Außerhalb von Deutschland, Österreich und der Schweiz — wortgleich zu den neutralen Texten der App (pruefen/landTexte.ts). */
+export const NEUTRAL: NeutraleTexte = {
+  arten: {
+    visual: {
+      hint: 'Regelmäßige Sichtkontrolle durch eine beauftragte, unterwiesene Person des Betriebs (z. B. Lagerleitung). EN 15635 empfiehlt sie wöchentlich.',
+      hintPflicht: 'Regelmäßige Sichtkontrolle durch eine beauftragte, unterwiesene Person des Betriebs (z. B. Lagerleitung). In deinem Land ist sie jede Woche vorgeschrieben.',
+      tage: INSPECTION_INTERVAL_DAYS.visual,
+    },
+    expert: {
+      hint: 'Gründliche Inspektion durch eine prüfende Person mit Fachkenntnis. EN 15635 empfiehlt sie mindestens {{takt}}. RegalDex dokumentiert Termin und Ergebnis.',
+      hintPflicht: 'Gründliche Inspektion durch eine prüfende Person mit Fachkenntnis. In deinem Land ist sie {{takt}} vorgeschrieben. RegalDex dokumentiert Termin und Ergebnis.',
+      tage: INSPECTION_INTERVAL_DAYS.expert,
+    },
+  },
+  ampel: 'Gefährdungsstufe (Ampel nach EN 15635)',
+  qualifikation: 'z. B. geprüft für Regalinspektionen',
+};
+
 // ---------------------------------------------------------------------------
-// Checkliste der Regalinspektion (DIN EN 15635 / DGUV Regel 108-007) —
+// Checkliste der Regalinspektion (DIN EN 15635 / DGUV Information 208-061) —
 // identisch zur App, damit die gespeicherten checklist-Keys aufgelöst werden.
 // ---------------------------------------------------------------------------
 export type CheckResult = 'ok' | 'defect' | 'na';
@@ -48,7 +67,7 @@ export const CHECKLIST: ChecklistItem[] = [
   { id: 'impact_protection', label: 'Anfahrschutz', hint: 'Eck- und Stützenschutz vorhanden und unbeschädigt? Verformter Anfahrschutz hat gewirkt — austauschen.' },
   { id: 'uprights', label: 'Stützen / Rahmen', hint: 'Dellen, Risse, Anfahrschäden? Grenzwerte: 5 mm in Gassenrichtung, 3 mm quer — gemessen mit 1-m-Richtlatte.' },
   { id: 'base_anchors', label: 'Fußplatten & Verankerung', hint: 'Fußplatten vollflächig aufliegend, Anker fest, keine gerissenen Dübel oder unterlegten Provisorien?' },
-  { id: 'plumb', label: 'Lotrechtstellung', hint: 'Rahmen im Lot? Max. Abweichung 1/350 der Höhe (z. B. 17 mm bei 6 m).' },
+  { id: 'plumb', label: 'Lotrechtstellung', hint: 'Rahmen im Lot? Beladenes Regal: max. 1/200 der Höhe (30 mm bei 6 m). Leer, direkt nach der Montage: max. 1/350 (17 mm). Gibt der Hersteller weniger vor, gilt sein Wert.' },
   { id: 'bracing', label: 'Diagonalen / Aussteifung', hint: 'Verbände vollständig, unbeschädigt und fest verschraubt?' },
   { id: 'beams', label: 'Traversen (Längsträger)', hint: 'Bleibende Verformung nach Entlastung, Risse, beschädigte Schweißnähte, aufgebogene Endplatten?' },
   { id: 'beam_locks', label: 'Sicherungsstifte', hint: 'Aushebesicherungen an JEDER Traverse beidseitig vorhanden und eingerastet?' },
@@ -179,7 +198,7 @@ export interface DamageWithPhotos extends Damage {
 
 // Rechtsgrundlage je Land — erscheint im Berichtskopf (wie mobile pdf/report.ts).
 export const LEGAL_BASIS: Record<Org['land'], string> = {
-  DE: 'Grundlage: Prüfpflicht des Arbeitgebers (BetrSichV §§ 3, 14; ArbSchG) i. V. m. DIN EN 15635 (Ortsfeste Regalsysteme — Anwendung und Wartung) und DGUV Information 208-061 (Lagereinrichtungen und Ladungsträger).',
-  AT: 'Grundlage: ArbeitnehmerInnenschutzgesetz (ASchG) und Arbeitsmittelverordnung (AM-VO) i. V. m. ÖNORM EN 15635 — Anwendung und Wartung ortsfester Regalsysteme.',
+  DE: 'Grundlage: Prüfpflicht des Arbeitgebers (BetrSichV §§ 3, 14; ArbSchG) i. V. m. DIN EN 15635 (Ortsfeste Regalsysteme — Anwendung und Wartung) und DGUV Information 208-061 (Lagereinrichtungen und Ladungsträger) — Fristen legt der Arbeitgeber in der Gefährdungsbeurteilung fest; DIN EN 15635 empfiehlt eine wöchentliche Sichtkontrolle und mindestens alle 12 Monate eine Experteninspektion durch eine zur Prüfung befähigte Person (BetrSichV, TRBS 1203).',
+  AT: 'Grundlage: ArbeitnehmerInnenschutzgesetz (ASchG) und Arbeitsmittelverordnung (AM-VO) i. V. m. ÖNORM EN 15635 — Anwendung und Wartung ortsfester Regalsysteme; Fristen laut Arbeitsplatzevaluierung (§ 4 ASchG), die Norm empfiehlt eine wöchentliche Sichtkontrolle und mindestens alle 12 Monate eine Inspektion durch eine fachkundige Person.',
   CH: 'Grundlage: Arbeitsmittel-Pflichten nach VUV (Art. 32b) und EKAS-Richtlinien i. V. m. SN EN 15635 sowie den Empfehlungen der Suva zur Regalsicherheit.',
 };
