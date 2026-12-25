@@ -3,15 +3,15 @@
 // eintragen (Server prüft Familie Pro, family_is_pro). Ohne Pro: Bestand bleibt sichtbar, Neues ist gesperrt — wie die App.
 // Familie Pro neu (02.12.2026): erlaubt der Server Gratis-Ausgaben je Kalendermonat (pro_grenzen, Wiener Zeit), gehen
 // ohne Pro so viele wie die App (Zähler „noch 3 von 5“), danach gesperrt. Ohne Server-Nachtrag: genau wie vorher.
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Check, Plus, Receipt, Trash2, X, HandCoins } from 'lucide-react';
 import { Modal } from '../../components/form';
 import { useWz } from '../context';
 import { Fehler, ParentDot, ProHinweis } from '../parts';
-import { addExpense, decideExpense, deleteExpense, familyPro, signedUrls } from '../data';
+import { addExpense, decideExpense, deleteExpense, familyPro, kennungFuer, signedUrls, type Merker } from '../data';
 import { balance } from '../lib/balance';
 import { expenseActions, expenseGroups, gratisLage, nameOf, paidBy, proFeatures, proOffen, zaehlerText, type ExpenseAction } from '../lib/web';
-import { ago, fmtMoney, parseMoney } from '../lib/format';
+import { ago, fmtMoney, parseMoney, waehrungKurz } from '../lib/format';
 import { errorText } from '../lib/errors';
 import { isSafeImgSrc } from '../../lib/imgSrc';
 import type { Expense, Slot } from '../types';
@@ -285,7 +285,7 @@ function DeclineDialog({ e, onClose, onDone }: { e: Expense; onClose: () => void
 }
 
 function AddDialog({ gratisFrei, onClose, onDone }: { gratisFrei: boolean; onClose: () => void; onDone: () => void }) {
-  const { db, me, parents, kids, client, refreshPro } = useWz();
+  const { db, me, parents, kids, client, refresh, refreshPro } = useWz();
   const [title, setTitle] = useState('');
   const [amount, setAmount] = useState('');
   const [paidByS, setPaidBy] = useState<Slot>(me.slot);
@@ -293,6 +293,7 @@ function AddDialog({ gratisFrei, onClose, onDone }: { gratisFrei: boolean; onClo
   const [child, setChild] = useState<string>(kids.length === 1 ? kids[0].id : '');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const kennung: Merker = useRef<Merker['current']>(null);
   const cents = parseMoney(amount);
   const pct = Number(split);
   async function go() {
@@ -301,6 +302,10 @@ function AddDialog({ gratisFrei, onClose, onDone }: { gratisFrei: boolean; onClo
     if (!Number.isFinite(pct) || pct < 0 || pct > 100) return setError('Die Aufteilung ist ein Anteil von 0 bis 100 %.');
     setBusy(true);
     setError(null);
+    const neu = { childId: child || null, title, amountCents: cents, paidBy: paidByS, splitPctA: pct };
+    const id = kennungFuer(kennung, neu);
+    // Steht sie nach einem Versuch ohne Antwort schon in der Liste, ist nichts mehr zu speichern
+    if (db.expenses.some((e) => e.id === id)) return onDone();
     try {
       // Server prüft Familie Pro anhand des zuletzt bestätigten Stands — vorher frisch bei RevenueCat nachfragen lassen.
       // Ist noch eine Gratis-Ausgabe frei, entscheidet der Server (Monatsgrenze, gleichzeitige Einträge des anderen).
@@ -309,10 +314,11 @@ function AddDialog({ gratisFrei, onClose, onDone }: { gratisFrei: boolean; onClo
         refreshPro();
         throw new Error(pro === false ? 'pro required: expenses' : 'Familie Pro lässt sich gerade nicht prüfen. Bitte gleich noch einmal versuchen.');
       }
-      await addExpense(client, db.family.id, { childId: child || null, title, amountCents: cents, paidBy: paidByS, splitPctA: pct });
+      await addExpense(client, db.family.id, neu, id);
       onDone();
     } catch (err) {
       setError(errorText(err));
+      refresh(); // vielleicht kam sie an und nur die Antwort fehlt: dann steht sie jetzt in der Liste
       setBusy(false);
     }
   }
@@ -326,7 +332,7 @@ function AddDialog({ gratisFrei, onClose, onDone }: { gratisFrei: boolean; onClo
       </label>
       <div className="wz-form-row">
         <label className="field">
-          Betrag in €
+          Betrag in {waehrungKurz()}
           <input inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} placeholder="49,90" />
         </label>
         <label className="field">

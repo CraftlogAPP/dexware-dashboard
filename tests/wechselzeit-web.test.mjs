@@ -261,4 +261,97 @@ console.log('\n[8 Familie Pro neu: Gratis-Ausgaben, Bezugsperson, ohne Server-Na
   check('Beispiel-Zugang kennt pro_grenzen (keine Warnung im Beispiel)', /pro_grenzen: \(\) =>/.test(quelle('src/dev/beispiel/wechselzeit.ts')));
 }
 
+console.log('\n[9 Schlechtes Netz und andere Währung]');
+{
+  const F = await lade('src/wechselzeit/lib/format.ts');
+  const T = await lade('src/wechselzeit/lib/describe.ts');
+  const NETZ = { message: 'TypeError: Failed to fetch' };
+
+  // Kommt nur die Antwort nicht an, darf der zweite Klick nichts doppelt speichern
+  const merker = { current: null };
+  const eins = D.kennungFuer(merker, ['Hallo', 'school']);
+  check('gleiche Eingabe noch einmal → gleiche Kennung', D.kennungFuer(merker, ['Hallo', 'school']) === eins && /^[0-9a-f-]{36}$/.test(eins));
+  check('andere Eingabe → neue Kennung', D.kennungFuer(merker, ['Hallo!', 'school']) !== eins);
+  const zeilen = new Map();
+  let antwortFehlt = true;
+  const server = {
+    from: () => ({
+      insert: async (row) => {
+        if (zeilen.has(row.id)) return { error: { code: '23505', message: 'duplicate key value violates unique constraint' } };
+        zeilen.set(row.id, row);
+        const weg = antwortFehlt;
+        antwortFehlt = false;
+        return { error: weg ? NETZ : null };
+      },
+    }),
+  };
+  const zweimal = async (senden) => {
+    zeilen.clear();
+    antwortFehlt = true;
+    const m = { current: null };
+    let erster = false;
+    await senden(m).catch(() => { erster = true; });
+    await senden(m);
+    return erster && zeilen.size === 1;
+  };
+  check('Nachricht: gespeichert, Antwort fehlt, noch einmal gesendet → steht einmal da', await zweimal((m) => D.sendMessage(server, 'fam', 'Hallo', null, D.kennungFuer(m, ['Hallo', '']))));
+  const jacke = { childId: null, title: 'Jacke', amountCents: 4990, paidBy: 'a', splitPctA: 50 };
+  check('Ausgabe: ebenso', await zweimal((m) => D.addExpense(server, 'fam', jacke, D.kennungFuer(m, jacke))));
+  const nach = quelle('src/wechselzeit/pages/Nachrichten.tsx');
+  const aus = quelle('src/wechselzeit/pages/Ausgaben.tsx');
+  check('beide Seiten geben die Kennung mit und laden nach einem Fehler neu', /sendMessage\(client, db\.family\.id, text, topic \|\| null, id\)/.test(nach) && /addExpense\(client, db\.family\.id, neu, id\)/.test(aus) && [nach, aus].every((q) => /setError\(errorText\(e(rr)?\)\);\s+refresh\(\);/.test(q)));
+  check('nach dem Senden beginnt eine neue Nachricht mit neuer Kennung', /kennung\.current = null;\s+setText\(''\);/.test(nach));
+
+  // Eine Störung ist kein „Noch keine Familie“
+  const sb = C.beispielClient(daten);
+  const fremd = 'b0000099-0000-4000-8000-000000000001';
+  const wirft = async (fehler) => {
+    try {
+      await D.loadBereich({ from: sb.from, rpc: async () => ({ data: null, error: fehler }) }, fremd);
+      return false;
+    } catch (e) {
+      return e.message === fehler.message;
+    }
+  };
+  check('Bezugsperson: keine Verbindung oder Server überlastet → Fehler, nicht „Noch keine Familie“', (await wirft(NETZ)) && (await wirft({ code: '57014', message: 'canceling statement due to statement timeout' })));
+
+  // Währung der Familie
+  const familie = (o, mitSpalte = true) => {
+    const gefragt = [];
+    const echt = sb.from('family');
+    return {
+      gefragt,
+      from: (tabelle) => {
+        if (tabelle !== 'family') return sb.from(tabelle);
+        return {
+          select: (spalten) => {
+            gefragt.push(spalten.includes('waehrung'));
+            if (!mitSpalte && spalten.includes('waehrung')) return { eq: () => ({ maybeSingle: async () => ({ data: null, error: { code: '42703', message: 'column family.waehrung does not exist' } }) }) };
+            return { eq: (s, w) => ({ maybeSingle: async () => { const a = await echt.select('*').eq(s, w).maybeSingle(); return { ...a, data: a.data && { ...a.data, ...o } }; } }) };
+          },
+        };
+      },
+    };
+  };
+  const glatt = (s) => s.replace(/\s/g, ' ');
+  const laden = async (o, spalte) => { const k = familie(o, spalte); const db = await D.loadFamily(k, daten.nutzer.id); return { k, db }; };
+  const franken = await laden({ waehrung: 'CHF' });
+  check('Familie in Franken → Beträge in CHF, Feld „Betrag in CHF“', glatt(F.fmtMoney(4990)) === '49,90 CHF' && F.waehrungKurz() === 'CHF');
+  const satz = (kind, data) => glatt(T.logText({ kind, data }, { a: 'Anna', b: 'Tom' }, 'Anna'));
+  check('… Verlauf ebenso', satz('expense_added', { title: 'Jacke', amount_cents: 4990 }) === 'Anna hat die Ausgabe „Jacke“ (49,90 CHF) eingetragen.');
+  check('… und der Auszug: kein €', (() => { const h = glatt(PDF.buildHtml(franken.db, { from: '2026-10-01', to: '2026-12-31' }).replace(/&nbsp;/g, ' ')); return h.includes(' CHF') && !h.includes('€'); })());
+  check('Wechsel der Währung steht mit alt und neu im Verlauf, andere Änderungen wie bisher', satz('family_changed', { art: 'waehrung', alt: 'EUR', neu: 'CHF' }) === 'Anna hat die Währung von EUR auf CHF geändert.' && satz('family_changed', { name: 'x' }) === 'Anna hat die Familien-Einstellungen geändert.');
+  check('… mehr als 100.000,00 geht wie am Server', F.parseMoney('250.000,00') === 25_000_000);
+  await laden({ waehrung: 'HUF' });
+  check('Forint ohne Nachkommastellen, wenn ganz', glatt(F.fmtMoney(1_250_000)) === '12.500 HUF');
+  await laden({ waehrung: 'EUR' });
+  check('Euro wie bisher: Zeichen, Höchstbetrag', glatt(F.fmtMoney(8450)) === '84,50 €' && F.waehrungKurz() === '€' && F.parseMoney('100.000,00') === 10_000_000 && F.parseMoney('100.000,01') === null);
+  await laden({ waehrung: 'XYZ' });
+  check('unbekannte Währung → Euro', F.waehrungKurz() === '€');
+  const ohne = await laden({}, false);
+  check('Server ohne die Spalte: Familie lädt trotzdem, in Euro', ohne.db?.family.name === 'Familie Berger' && ohne.k.gefragt.join() === 'true,false' && F.waehrungKurz() === '€');
+  const danach = await laden({}, false);
+  check('… und die Spalte wird danach nicht mehr abgefragt', danach.k.gefragt.join() === 'false');
+}
+
 ende();

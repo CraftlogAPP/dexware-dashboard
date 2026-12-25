@@ -12,6 +12,8 @@ export interface Family {
   split_pct_a: number;
   /** Name des anderen Elternteils, solange er nicht in der App ist (Allein-Modus) */
   absent_name: string | null;
+  /** Währung der Ausgaben (ISO); fehlt am Server ohne NACHTRAG-WAEHRUNG und heißt dann Euro. Es wird nie umgerechnet. */
+  waehrung?: string | null;
   pro_override?: boolean;
   pro_seen_at?: string | null;
   created_at: string;

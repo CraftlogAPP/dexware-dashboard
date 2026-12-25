@@ -126,12 +126,25 @@ export function combine(day: string, time: string): string | null {
   return new Date(p[0], p[1] - 1, p[2], Number(t[1]), Number(t[2]), 0, 0).toISOString();
 }
 
-/** Cent → „84,50 €“ */
+// Währung der Familie (wie mobile/src/lib/waehrung.ts): Beträge stehen in der kleinsten Einheit, es wird nie umgerechnet
+export const WAEHRUNGEN: readonly string[] = ['EUR', 'CHF', 'GBP', 'CZK', 'DKK', 'HUF', 'NOK', 'PLN', 'RON', 'SEK', 'USD', 'CAD', 'AUD', 'NZD'];
+let aktiv = 'EUR';
+/** Setzt loadFamily (data.ts), sobald die Familie geladen ist. Unbekanntes und Leeres = Euro. */
+export function setzeWaehrung(w: string | null | undefined): void {
+  aktiv = w && WAEHRUNGEN.includes(w) ? w : 'EUR';
+}
+/** Für „Betrag in …“: € oder das Kürzel (CHF, PLN …) */
+export const waehrungKurz = (): string => (aktiv === 'EUR' ? '€' : aktiv);
+/** Höchster Betrag einer Ausgabe (kleinste Einheit) wie am Server: Euro 100.000, sonst mehr (Forint, Kronen). */
+export const hoechstBetrag = (): number => (aktiv === 'EUR' ? 10_000_000 : 1_000_000_000);
+
+/** Cent → „84,50 €“ (Währung der Familie) */
 export function fmtMoney(cents: number): string {
   try {
-    return new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR' }).format(cents / 100);
+    // Forint gibt es nur ganz: „12.500 HUF“ statt „12.500,00 HUF“
+    return new Intl.NumberFormat('de-DE', { style: 'currency', currency: aktiv, ...(aktiv === 'HUF' && cents % 100 === 0 ? { minimumFractionDigits: 0 } : {}) }).format(cents / 100);
   } catch {
-    return `${(cents / 100).toFixed(2).replace('.', ',')} €`;
+    return `${(cents / 100).toFixed(2).replace('.', ',')} ${waehrungKurz()}`;
   }
 }
 
@@ -142,7 +155,7 @@ export function parseMoney(s: string): number | null {
   if (c.includes(',')) c = c.replace(/\./g, '').replace(',', '.');
   if (!/^\d+(\.\d{1,2})?$/.test(c)) return null;
   const v = Math.round(Number(c) * 100);
-  return v > 0 && v <= 10_000_000 ? v : null;
+  return v > 0 && v <= hoechstBetrag() ? v : null;
 }
 
 /** Alter in Jahren aus dem Geburtstag */

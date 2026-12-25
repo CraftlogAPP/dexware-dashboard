@@ -5,7 +5,7 @@ import { Fragment, useEffect, useMemo, useRef, useState, type KeyboardEvent } fr
 import { Lock, Send } from 'lucide-react';
 import { useWz } from '../context';
 import { Fehler, Photos } from '../parts';
-import { markRead, sendMessage } from '../data';
+import { kennungFuer, markRead, sendMessage, type Merker } from '../data';
 import { readAt, unreadIds } from '../lib/web';
 import { dayLabel, dayOf, fmtTime, TOPICS, topicLabel } from '../lib/format';
 import { errorText } from '../lib/errors';
@@ -21,6 +21,7 @@ export function NachrichtenPage() {
   const [error, setError] = useState<string | null>(null);
   const [limit, setLimit] = useState(PAGE);
   const endRef = useRef<HTMLDivElement>(null);
+  const kennung: Merker = useRef<Merker['current']>(null);
   const list = db.messages;
   const shown = list.slice(Math.max(0, list.length - limit));
   const unread = useMemo(() => unreadIds(db, userId), [db, userId]);
@@ -49,12 +50,16 @@ export function NachrichtenPage() {
     setBusy(true);
     setError(null);
     try {
-      await sendMessage(client, db.family.id, text, topic || null);
+      const id = kennungFuer(kennung, [text.trim(), topic]);
+      // Steht sie nach einem Versuch ohne Antwort schon im Verlauf, ist nichts mehr zu senden
+      if (!db.messages.some((m) => m.id === id)) await sendMessage(client, db.family.id, text, topic || null, id);
+      kennung.current = null;
       setText('');
       setTopic('');
       refresh();
     } catch (e) {
       setError(errorText(e));
+      refresh(); // vielleicht kam sie an und nur die Antwort fehlt: dann steht sie jetzt im Verlauf
     } finally {
       setBusy(false);
     }

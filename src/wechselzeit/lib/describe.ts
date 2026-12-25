@@ -82,7 +82,9 @@ export function logText(l: LogEntry, names: Names, actorName: string): string {
     case 'expense_declined': return `${actorName} hat „${s('title')}“ abgelehnt${s('reason') ? ` („${s('reason')}“)` : ''}.`;
     case 'expense_settled': return `${actorName} hat den Ausgleich für „${s('title')}“ bestätigt.`;
     case 'expense_removed': return `${actorName} hat die offene Ausgabe „${s('title')}“ gelöscht.`;
-    case 'family_changed': return `${actorName} hat die Familien-Einstellungen geändert.`;
+    case 'family_changed':
+      if (s('art') === 'waehrung') return `${actorName} hat die Währung von ${s('alt')} auf ${s('neu')} geändert.`;
+      return `${actorName} hat die Familien-Einstellungen geändert.`;
     default: return `${actorName}: ${l.kind}`;
   }
 }

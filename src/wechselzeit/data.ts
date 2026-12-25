@@ -9,6 +9,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Child, DB, Expense, Family, LogEntry, Member, Message, MessageRead, PlanOverride, PlanPattern, Slot, SwapRequest, Topic, WpEvent } from './types';
 import { bezugAlsDb, bezugDatenAus, grenzenAus, type BezugDaten, type Grenzen } from './lib/proGrenzen';
+import { hoechstBetrag, setzeWaehrung } from './lib/format';
 
 export const BUCKET = 'wp';
 // member.push_token ist für Clients gesperrt → Spalten immer ausdrücklich nennen (wie die App)
@@ -33,14 +34,26 @@ async function readAll<T>(page: (from: number, to: number) => Page<T>): Promise<
 const sortAt = <T extends { created_at: string; id: string }>(a: T, b: T) =>
   a.created_at < b.created_at ? -1 : a.created_at > b.created_at ? 1 : a.id < b.id ? -1 : 1;
 
+// Die Spalte family.waehrung kommt erst mit NACHTRAG-WAEHRUNG-2026-12-23: Fehlt sie, bis zum Neuladen der Seite ohne sie
+let ohneWaehrung = false;
+async function familieLesen(sb: SupabaseClient, fid: string): Promise<Family | null> {
+  const lesen = (spalten: string) => sb.from('family').select(spalten).eq('id', fid).maybeSingle();
+  let { data, error } = await lesen(ohneWaehrung ? FAMILY_COLS : `${FAMILY_COLS}, waehrung`);
+  if (error && !ohneWaehrung && (/^(42703|PGRST204)$/.test(error.code ?? '') || /waehrung/.test(error.message))) {
+    ohneWaehrung = true;
+    ({ data, error } = await lesen(FAMILY_COLS));
+  }
+  if (error) throw new Error(error.message);
+  return data as Family | null;
+}
+
 /** Familie des angemeldeten Kontos; null = (noch) in keiner Familie. */
 export async function loadFamily(sb: SupabaseClient, userId: string): Promise<DB | null> {
   const { data: mem, error: mErr } = await sb.from('member').select('family_id').eq('user_id', userId).limit(1).maybeSingle();
   if (mErr) throw new Error(mErr.message);
   const fid = (mem as { family_id: string } | null)?.family_id;
   if (!fid) return null;
-  const { data: fam, error } = await sb.from('family').select(FAMILY_COLS).eq('id', fid).maybeSingle();
-  if (error) throw new Error(error.message);
+  const fam = await familieLesen(sb, fid);
   if (!fam) return null;
   const by = <T,>(table: string, cols = '*') =>
     readAll<T>((f, t) => sb.from(table).select(cols).eq('family_id', fid).order('id').range(f, t) as unknown as Page<T>);
@@ -59,8 +72,9 @@ export async function loadFamily(sb: SupabaseClient, userId: string): Promise<DB
   const reads = await readAll<MessageRead>(
     (f, t) => sb.from('message_read').select('message_id, user_id, read_at').order('message_id').order('user_id').range(f, t) as unknown as Page<MessageRead>,
   );
+  setzeWaehrung(fam.waehrung);
   return {
-    family: fam as Family,
+    family: fam,
     members,
     children,
     patterns,
@@ -105,18 +119,15 @@ export async function proGrenzen(sb: SupabaseClient): Promise<Grenzen | null> {
 /**
  * Bezugsperson (Lesezugang, keine member-Zeile)? Dann ihre Daten (nur Plan + Termine ohne Notiz) und eine nur lesbare
  * Familie im Format der App (bezugAlsDb). null = keine Bezugsperson ODER Server ohne Nachtrag (Funktion fehlt) — dann
- * zeigt der Bereich wie bisher „Noch keine Familie“. Meldet der Server „ruht, Pro“ (gespeicherter Stand alt), wird wie
+ * zeigt der Bereich wie bisher „Noch keine Familie“. Jeder andere Fehler wird geworfen: Eine Störung ist kein „keine Familie“. Meldet der Server „ruht, Pro“ (gespeicherter Stand alt), wird wie
  * in der App einmal nachgefragt (bezug_pro_pruefen) und bei Erfolg neu geladen.
  */
 export async function loadBezug(sb: SupabaseClient): Promise<{ daten: BezugDaten; db: DB } | null> {
   const holen = async (): Promise<BezugDaten | null> => {
-    try {
-      const { data, error } = await sb.rpc('bezug_daten');
-      if (error) return null;
-      return bezugDatenAus(data);
-    } catch {
-      return null;
-    }
+    const { data, error } = await sb.rpc('bezug_daten');
+    if (!error) return bezugDatenAus(data);
+    if (/PGRST202|42883|could not find the function|does not exist/i.test(`${error.code ?? ''} ${error.message}`)) return null;
+    throw new Error(error.message);
   };
   let d = await holen();
   if (d?.ruht && d.grund === 'pro') {
@@ -149,12 +160,21 @@ const isDuplicate = (e: { code?: string } | null) => e?.code === '23505';
 
 export const newId = (): string => crypto.randomUUID();
 
+/** Kennung einer Eingabe, bis sie gespeichert ist. Kommt nur die Antwort nicht an, hat der zweite Versuch mit demselben
+ *  Inhalt dieselbe Kennung: Der Server nimmt ihn nicht doppelt auf (23505 = schon da). Anderer Inhalt = neue Kennung. */
+export type Merker = { current: { inhalt: string; id: string } | null };
+export function kennungFuer(merker: Merker, inhalt: unknown): string {
+  const text = JSON.stringify(inhalt);
+  if (merker.current?.inhalt !== text) merker.current = { inhalt: text, id: newId() };
+  return merker.current!.id;
+}
+
 /** Nachricht (nur Text) senden — Zeitstempel und Absender setzt der Server; danach nicht mehr änderbar. */
-export async function sendMessage(sb: SupabaseClient, familyId: string, body: string, topic: Topic | null): Promise<void> {
+export async function sendMessage(sb: SupabaseClient, familyId: string, body: string, topic: Topic | null, id: string = newId()): Promise<void> {
   const text = body.trim();
   if (!text) throw new Error('message empty');
   if (text.length > 4000) throw new Error('Die Nachricht ist zu lang (höchstens 4.000 Zeichen).');
-  const { error } = await sb.from('message').insert({ id: newId(), family_id: familyId, topic, body: text, photos: [] });
+  const { error } = await sb.from('message').insert({ id, family_id: familyId, topic, body: text, photos: [] });
   if (error && !isDuplicate(error)) throw new Error(error.message);
 }
 
@@ -182,12 +202,13 @@ export async function addExpense(
   sb: SupabaseClient,
   familyId: string,
   p: { childId: string | null; title: string; amountCents: number; paidBy: Slot; splitPctA: number },
+  id: string = newId(),
 ): Promise<void> {
   const title = p.title.trim().slice(0, 120);
   if (!title) throw new Error('title missing');
-  if (!(p.amountCents > 0 && p.amountCents <= 10_000_000)) throw new Error('bad amount');
+  if (!(p.amountCents > 0 && p.amountCents <= hoechstBetrag())) throw new Error('bad amount');
   const { error } = await sb.from('expense').insert({
-    id: newId(),
+    id,
     family_id: familyId,
     child_id: p.childId,
     title,
