@@ -1,7 +1,7 @@
 // Mietzeuge Web — reine Helfer über die geladene Mietakte (ohne React, testbar mit Node: tests/mietzeuge-web.test.mjs).
 // Gleiche Regeln wie die App (Mietzeuge/mobile/src/lib/protocols.ts, data/household.ts, lib/entitlement.ts), aber über
 // übergebene Listen statt über den Gerätespeicher. Nur lesen — geändert wird in der App.
-import type { Defect, FileRef, Flat, Item, PointId, Protocol, ProtocolKind, Reading, Room } from '../types';
+import type { Defect, FileRef, Flat, Item, Land, PointId, Protocol, ProtocolKind, Reading, Room } from '../types';
 import { POINTS, PROTOCOL_KINDS } from '../types';
 
 export const WEB_BASE = 'https://mietzeuge.dexware.app';
@@ -10,7 +10,7 @@ export const verifyUrl = (code: string) => `${WEB_BASE}/verify/?c=${encodeURICom
 
 /** Alles, was der Browser von der Mietakte geladen hat (RLS: nur die eigene Mietakte). */
 export interface Akte {
-  org: { id: string; name: string; land: 'DE' | 'AT' | 'CH' };
+  org: { id: string; name: string; land: Land };
   role: 'owner' | 'member';
   flats: Flat[];
   /** Räume einschließlich entfernter (abgeschlossene Protokolle zeigen ihre Räume von damals) */

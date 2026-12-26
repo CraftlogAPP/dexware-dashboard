@@ -1,9 +1,11 @@
 // Mietzeuge Web — Kaution der gewählten Wohnung: Stand und Zeitplan nach dem Auszug nach Landesregel (DE/AT/CH,
-// Richtwerte, keine Rechtsberatung) — dieselbe Rechnung wie die App (lib/deposit.ts). Eintragen/ändern in der App.
+// Richtwerte, keine Rechtsberatung; andere Länder neutral) — dieselbe Rechnung wie die App (lib/deposit.ts). Eintragen/ändern in der App.
+import { landName } from '../../lib/landName';
 import { useMz } from '../context';
 import { Pill } from '../parts';
 import { protocolsOf } from '../lib/akte';
 import { auszugLautProtokoll, depositRule, depositStatus } from '../lib/deposit';
+import { hatLandesrecht } from '../lib/landRegeln';
 import { daysUntil, fmtDay, money, relDays } from '../lib/util';
 import { DEPOSIT_KINDS } from '../types';
 
@@ -71,7 +73,7 @@ export function KautionPage() {
       )}
 
       <section className="mz-card" aria-label={`Regeln ${land}`}>
-        <h2>Was gilt ({land === 'AT' ? 'Österreich' : land === 'CH' ? 'Schweiz' : 'Deutschland'})?</h2>
+        <h2>{hatLandesrecht(land) ? `Was gilt (${landName(land)})?` : 'Was gilt für die Kaution?'}</h2>
         <p>
           <b>Höhe:</b> {rule.max}
         </p>

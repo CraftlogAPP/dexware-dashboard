@@ -6,7 +6,8 @@
 // (Ionicons nur in der App)
 
 export type IconName = string;
-export type Land = 'DE' | 'AT' | 'CH';
+/** Land als ISO-Kürzel. Eigene Regeln gibt es für DE, AT und CH, jedes andere Land bekommt neutrale Sätze (lib/landRegeln.ts). */
+export type Land = string;
 
 /** Gemeinsame Felder aller abgeglichenen Datensätze. */
 export interface SyncRow {

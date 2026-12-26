@@ -5,6 +5,7 @@
 //   [4] Beweiskette unangetastet: im Bereich kein Schreiben (insert/update/upsert/delete/rpc/upload/remove)
 //   [5] PDF wie App: Prüfcode + QR + Prüfseite, Fotos nur sichere Quellen, Unterschrift nur Pfad, Texte maskiert
 //   [6] Kaution: Zeitplan nach Landesregel, Monatsende gekappt, Kalendertage in Ortszeit
+//   [6c] Andere Länder: neutral wie die App, Währung des Landes; DE, AT und CH unverändert
 //   [7] Registry/Anmeldung: unlisted, eigene Marke, kein Suite-Abo, anon-Schlüssel
 //   Aufruf: node tests/mietzeuge-web.test.mjs
 process.env.TZ = 'Europe/Vienna';
@@ -215,6 +216,32 @@ console.log('\n[6b Keine falsche Entwarnung (wie App c0a6d66)]');
   check('nur ein Entwurf oder gar kein Auszugsprotokoll → wie bisher', DEP.auszugLautProtokoll([protos[1], protos[2]]) === null && DEP.depositStatus(ohne, 'DE', undefined, null).state === 'running');
   check('eingetragener Auszug bleibt, Kaution schon zurück bleibt grün', DEP.depositStatus({ ...ohne, move_out: '2026-07-05' }, 'DE', new Date(2026, 11, 2, 9), laut).state === 'due' && DEP.depositStatus({ ...ohne, deposit_returned_on: '2026-12-10', deposit_returned_amount: ohne.deposit_amount }, 'DE', undefined, laut).state === 'returned');
   for (const s of ['Kaution', 'Uebersicht']) check(`${s}: rechnet mit dem Auszugsprotokoll`, /depositStatus\(flat, land, undefined, auszugLautProtokoll\(/.test(quelle(`src/mietzeuge/pages/${s}.tsx`)));
+}
+
+console.log('\n[6c Andere Länder]');
+{
+  const RECHT = /§|BGB|MRG|Art\. ?\d|gesetzlich|Rechtsprechung|Nettokaltmiet|Sperrkonto|Raten|Deutschland|Österreich|Schweiz/i;
+  const LAENDER = ['BE', 'BG', 'CZ', 'DK', 'FI', 'FR', 'GB', 'HU', 'IE', 'IT', 'LI', 'LU', 'NL', 'NO', 'PL', 'RO', 'SE', 'XX'];
+  const texte = (r) => [r.max, r.returns, r.source, ...r.steps.flatMap((x) => [x.title, x.text])].join(' ');
+  for (const art of [null, 'guarantee', 'insurance']) check(`kein fremdes Recht, keine Frist (${art ?? 'Kaution'})`, LAENDER.every((l) => !RECHT.test(texte(DEP.depositRule(l, art))) && DEP.depositRule(l, art).steps.map((x) => x.months).join() === '1,3'), LAENDER.filter((l) => RECHT.test(texte(DEP.depositRule(l, art)))));
+  check('DE, AT und CH: eigener Rechtssatz wie bisher', DEP.depositRule('DE').source.startsWith('§ 551 BGB') && DEP.depositRule('AT').source.startsWith('§ 16b MRG') && DEP.depositRule('CH').source.startsWith('Art. 257e OR'));
+  const weg = { ...A.flatsSorted(akte.flats)[1], move_out: '2026-01-05' };
+  const st = (l) => DEP.depositStatus(weg, l, new Date(2026, 11, 26, 9)).state;
+  check('ohne bekannte Frist nie „überfällig“, in DE, AT und CH weiter', LAENDER.every((l) => st(l) === 'due') && ['DE', 'AT'].every((l) => st(l) === 'overdue') && DEP.depositStatus(weg, 'CH', new Date(2027, 1, 1)).state === 'overdue', LAENDER.map(st));
+  const geld = (l) => U.money(1500, l, 2).replace(/[\u00a0\u202f]/g, ' ');
+  check('Währung des Landes', geld('GB') === '1.500,00 GBP' && geld('PL') === '1.500,00 PLN' && geld('SE') === '1.500,00 SEK' && geld('FR') === '1.500,00 €' && geld('BG') === '1.500,00 €' && geld('LI') === geld('CH'), ['GB', 'PL', 'SE', 'FR', 'BG', 'LI'].map(geld));
+  check('DE, AT und CH: Beträge wie bisher', geld('DE') === '1.500,00 €' && /^1.500,00 €$/.test(geld('AT')) && /^CHF 1.500.00$/.test(geld('CH')) && U.money(1500) === U.money(1500, 'DE'), ['DE', 'AT', 'CH'].map(geld));
+  check('Überschrift: Name nur mit eigenem Recht, sonst die der App', quelle('src/mietzeuge/pages/Kaution.tsx').includes("{hatLandesrecht(land) ? `Was gilt (${landName(land)})?` : 'Was gilt für die Kaution?'}"));
+  const app = process.env.MIETZEUGE_REPO;
+  if (app) {
+    const { readFileSync } = await import('node:fs');
+    const wort = readFileSync(path.join(app, 'mobile/src/i18n/de/kaution.ts'), 'utf8') + "'";
+    const r = DEP.depositRule('FR');
+    check('Sätze Wort für Wort wie in der App', [r.max, r.returns, r.source, ...r.steps.flatMap((x) => [x.title, x.text]), 'Was gilt für die Kaution?'].every((x) => wort.includes(`'${x}'`)));
+    const regeln = readFileSync(path.join(app, 'mobile/src/lib/landRegeln.ts'), 'utf8');
+    const zeile = (t) => t.match(/const WAEHRUNG[^\r\n]+/)?.[0];
+    check('Währungen wie in der App', !!zeile(regeln) && zeile(regeln) === zeile(quelle('src/mietzeuge/lib/landRegeln.ts')));
+  }
 }
 
 console.log('\n[7 Registry]');

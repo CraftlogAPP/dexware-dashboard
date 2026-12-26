@@ -2,6 +2,7 @@
 // Mietzeuge — Datum, Geld, Ampel-Töne.
 // Datumsregeln: nie toISOString().slice(0,10) (UTC!), Monatsende kappen.
 import type { Land } from '../types';
+import { waehrungZeichen } from './landRegeln';
 
 // ---------------------------------------------------------------------------
 // Datum
@@ -95,12 +96,13 @@ export function parseUserTime(s: string): string | null {
 // ---------------------------------------------------------------------------
 export function money(v?: number | null, land: Land = 'DE', digits = 0): string {
   if (v === null || v === undefined || !isFinite(v)) return '–';
-  const cur = land === 'CH' ? 'CHF' : '€';
-  const s = v.toLocaleString(land === 'CH' ? 'de-CH' : land === 'AT' ? 'de-AT' : 'de-DE', {
+  const cur = waehrungZeichen(land);
+  const vorn = cur === 'CHF'; // Schweiz und Liechtenstein: „CHF 1’500“
+  const s = v.toLocaleString(vorn ? 'de-CH' : land === 'AT' ? 'de-AT' : 'de-DE', {
     minimumFractionDigits: digits,
     maximumFractionDigits: digits,
   });
-  return land === 'CH' ? `${cur} ${s}` : `${s} ${cur}`;
+  return vorn ? `${cur} ${s}` : `${s} ${cur}`;
 }
 /** „1.234,50“ / „1234.5“ / „1 234“ → Zahl */
 export function parseMoney(s?: string | null): number | null {

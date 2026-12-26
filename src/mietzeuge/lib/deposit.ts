@@ -1,4 +1,4 @@
-// KOPIE aus Mietzeuge/mobile/src/lib/deposit.ts (Stand 24.12.2026, Mietzeuge c0a6d66) — gleiche Regeln/Texte wie die App, nur dort ändern und hierher kopieren.
+// KOPIE aus Mietzeuge/mobile/src/lib/deposit.ts (Stand 26.12.2026, Mietzeuge 77c331e) — gleiche Regeln/Texte wie die App, nur dort ändern und hierher kopieren.
 // Mietzeuge — Kaution: Länderregeln (Richtwerte, keine Rechtsberatung), Zeitplan nach dem Auszug, Status.
 // Quellen (Stand 11/2026):
 //  DE: § 551 BGB (höchstens 3 Nettokaltmieten, Zahlung in 3 Raten möglich, getrennt + verzinst anzulegen).
@@ -10,8 +10,11 @@
 //  CH: Art. 257e OR: Geld/Wertpapiere auf Sperrkonto auf den Namen des Mieters, höchstens 3 Monatszinse (Wohnräume);
 //      macht der Vermieter innert 1 Jahr nach Mietende keinen Anspruch rechtlich geltend, kann der Mieter die
 //      Rückerstattung von der Bank verlangen. Bürgschaft/Kautionsversicherung fallen nicht unter die Sperrkonto-Regel.
+//  Alle anderen Länder: kein Höchstbetrag, keine Frist, kein Paragraf — nur der neutrale Satz und zwei Erinnerungen zum
+//      Nachfragen. Nie „überfällig“, denn eine Frist kennt die App dort nicht (24.12.2026).
 //  Zeitplan: gerechnet ab dem eingetragenen Auszug — das Mietende laut Vertrag kann später liegen (kein eigenes Feld).
 import type { DepositKind, Flat, Land, Protocol } from '../types';
+import { hatLandesrecht } from './landRegeln';
 import { addMonths, daysUntil, fmtDay, localDay, type Tone } from './util'; // (type-Import: Web-Build mit verbatimModuleSyntax)
 
 export interface DepositRule {
@@ -23,6 +26,17 @@ export interface DepositRule {
 }
 
 export function depositRule(land: Land, kind?: DepositKind | null): DepositRule {
+  if (!hatLandesrecht(land)) {
+    return {
+      max: 'Wie hoch die Kaution sein darf, steht im Mietvertrag und in den örtlichen Vorschriften.',
+      returns: 'Wann die Kaution zurückgezahlt wird, richtet sich nach dem Mietvertrag und den örtlichen Vorschriften.',
+      steps: [
+        { months: 1, title: 'Kaution nachfragen', text: 'Ein Monat seit Auszug: freundlich nach der Rückzahlung fragen.' },
+        { months: 3, title: 'Noch einmal nachfragen', text: 'Drei Monate seit Auszug: schriftlich nachfragen, wie es mit der Kaution aussieht.' },
+      ],
+      source: 'Maßgeblich sind der Mietvertrag und die örtlichen Vorschriften',
+    };
+  }
   if (land === 'AT') {
     return {
       max: 'Gesetzlich nicht begrenzt; üblich sind drei, zulässig bis zu sechs Bruttomonatsmieten.',
@@ -123,7 +137,7 @@ export function depositStatus(f: Flat, land: Land, now = new Date(), laut: strin
   });
   const upcoming = timeline.find((t) => !t.done) ?? null;
   const last = timeline[timeline.length - 1];
-  const overdue = last && last.day <= today;
+  const overdue = last && last.day <= today && hatLandesrecht(land); // ohne bekannte Frist nie „überfällig“
   const next = upcoming ? { ...upcoming, days: daysUntil(upcoming.day, now) } : null;
   if (overdue) {
     return {
