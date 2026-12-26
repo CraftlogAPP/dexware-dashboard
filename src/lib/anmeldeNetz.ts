@@ -38,6 +38,12 @@ export const NACHFRAGE_FRIST_MS = 5_000;
  * Bibliothek selbst. Öfter hieße nur: noch mehr Anfragen an einen Server, der schon nicht nachkommt.
  */
 export const PAUSE_MS = 60_000;
+/**
+ * Der Server ist da, auf das Erneuern kommt aber keine Antwort. Die Daten-Bibliothek wiederholt eine lesende Anfrage nach 1, 2
+ * und 4 Sekunden, und jedes Mal dauerte das Erneuern wieder bis zu 40 Sekunden: Das Rad drehte sich vier Minuten. So lange nach
+ * dem Ende des Versuchs wird deshalb nicht noch einmal erneuert, dann steht „keine Verbindung“ da.
+ */
+export const KURZE_PAUSE_MS = 10_000;
 
 /** Was der Netz-Zugriff über seine Verbindung wissen muss. */
 export interface Verbindung {
@@ -81,6 +87,7 @@ const merker = (client: SupabaseClient) => client.auth as unknown as { lastRefre
 const alle: Verbindung[] = [];
 const laufend = new Map<string, Promise<string | null>>();
 const pauseBis = new Map<string, number>();
+const kurzePauseBis = new Map<string, number>();
 
 /** Die im Browser gespeicherte Anmeldung, auch eine abgelaufene. Alle Fenster teilen sie sich. */
 export function gespeichert(appId: string): Session | null {
@@ -130,14 +137,15 @@ function anmeldungHolen(v: Verbindung): Promise<string | null> {
     const konto = gespeichert(v.appId)?.user?.id;
     // Ein anderes Konto als das, mit dem dieses Fenster gerade noch arbeitete: nicht unter dessen Namen senden.
     if (!konto || (v.konto !== undefined && v.konto !== konto)) return null;
-    if (Date.now() < (pauseBis.get(v.appId) ?? 0)) return null;
+    if (Date.now() < Math.max(pauseBis.get(v.appId) ?? 0, kurzePauseBis.get(v.appId) ?? 0)) return null;
     try {
       // Erst kurz nachfragen: Ohne Netz dauerte das Erneuern sonst bei jeder Anfrage 25 Sekunden.
       const da = await mitFrist(`${v.url}/auth/v1/health`, { headers: { apikey: v.anonKey }, cache: 'no-store' }, NACHFRAGE_FRIST_MS);
       if (da.status >= 500) return null;
       if (merker(client).lastRefreshFailure) merker(client).lastRefreshFailure = null;
       const { data, error } = await client.auth.getSession();
-      if (!data.session && error?.status) pauseBis.set(v.appId, Date.now() + PAUSE_MS); // ohne Status = Netz weg
+      if (!data.session && error?.status) pauseBis.set(v.appId, Date.now() + PAUSE_MS);
+      else if (!data.session && error) kurzePauseBis.set(v.appId, Date.now() + KURZE_PAUSE_MS); // ohne Status = keine Antwort
       // Inzwischen hat sich jemand anderes angemeldet: Die alte Anfrage darf nicht unter dessen Namen hinausgehen.
       return data.session?.user.id === konto ? data.session.access_token : null;
     } catch {
@@ -153,6 +161,7 @@ function anmeldungHolen(v: Verbindung): Promise<string | null> {
 export function wiederDa(): void {
   for (const v of alle) {
     const client = v.client();
+    kurzePauseBis.delete(v.appId); // „antwortet nicht“ gilt jetzt nicht mehr, „kann gerade nicht“ (5xx) schon
     if (client && merker(client).lastRefreshFailure) void anmeldungHolen(v);
   }
 }

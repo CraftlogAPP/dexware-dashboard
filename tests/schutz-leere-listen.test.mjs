@@ -44,7 +44,7 @@ const URL_ = 'http://127.0.0.1:9';
 const OFFEN = 'oeffentlicher-schluessel';
 const json = (status, o) => new Response(o === undefined ? null : JSON.stringify(o), { status, headers: { 'content-type': 'application/json' } });
 let netz = 'da'; // da | weg | haengt
-let token = 'gut'; // gut | 400 | 500 | haengt | reisst (Netz weg, nur dort) | spaet (antwortet erst mit `spaeteAntwort()`)
+let token = 'gut'; // gut | 400 | 500 | haengt | traege (nach 30 Sekunden) | reisst (Netz weg, nur dort) | spaet (antwortet erst mit `spaeteAntwort()`)
 let spaeteAntwort = null;
 let nachfrage = 'gut'; // gut | spaet
 let zaehler = 0;
@@ -76,6 +76,7 @@ setze('fetch', async (input, init) => {
     if (teil !== 'token') return json(200, {});
     if (url.includes('password')) return json(200, sitzung(JSON.parse(init.body).email.split('@')[0]));
     if (token === 'haengt') return haengen(init);
+    if (token === 'traege') return Promise.race([haengen(init), new Promise((r) => setTimeout(() => r(json(200, sitzung('a'))), 30_000))]);
     if (token === 'reisst') throw new TypeError('Failed to fetch');
     if (token === 'spaet') return new Promise((r) => (spaeteAntwort = () => r(json(200, sitzung('a')))));
     if (token === '400') return json(400, { code: 'refresh_token_not_found', message: 'x' });
@@ -90,7 +91,7 @@ const daten = () => anfragen.filter((a) => a.art === 'daten');
 const erneuert = () => anfragen.filter((a) => a.teil === 'token' && a.url.includes('refresh_token'));
 
 const { getClient } = await lade('src/lib/supabaseClients.ts');
-const { sitzungsSchluessel, PAUSE_MS } = await lade('src/lib/anmeldeNetz.ts');
+const { sitzungsSchluessel, PAUSE_MS, KURZE_PAUSE_MS } = await lade('src/lib/anmeldeNetz.ts');
 const { isNetworkError } = await lade('src/winterdex/einsatz/backend.ts');
 const { dbFehlerArt, kontoId } = await lade('src/lib/orgApi.ts');
 const { createClient } = await import('@supabase/supabase-js');
@@ -216,6 +217,53 @@ console.log('\n[4] Das Netz ist da, aber der Anmelde-Server kann nicht erneuern'
   token = 'gut';
   const t = Date.now();
   check('wackeliges Netz: danach geht es ohne Pause weiter', (await w.lade()).data?.length === 3 && Date.now() - t < 5000, Date.now() - t);
+}
+
+console.log('\n[4b] Der Anmelde-Server ist da, antwortet beim Erneuern aber nicht oder viel zu spät');
+{
+  const melde = async (name) => {
+    for (const [n, f] of hoerer) if (n === name) f();
+    await warte(60);
+  };
+  const gut = (p) => !p.ereignisse.includes('SIGNED_OUT') && speicher.has(p.key) && p.gemerkt() === 3;
+  const alt = async (t) => {
+    const p = await neu();
+    vor(2 * STUNDE);
+    token = t;
+    return p;
+  };
+  for (const [t, was] of [['haengt', 'nie'], ['traege', 'erst nach 30 Sekunden']]) {
+    const p = await alt(t);
+    const seit = Date.now();
+    const { r } = await schnell(p.lade);
+    const s = Math.round((Date.now() - seit) / 1000);
+    check(`antwortet ${was}: Meldung nach höchstens 100 Sekunden, nicht nach vier Minuten`, r.error && isNetworkError(r.error) && s <= 100, `${s} s`);
+    check(`antwortet ${was}: niemand abgemeldet, die Liste bleibt voll, nichts ohne Anmeldung`, gut(p) && daten().length === 0, p.ereignisse.join());
+    token = 'gut';
+    check('gleich danach noch einmal versucht: sofort eine Antwort, kein neues Warten', (await schnell(p.lade)).ms < 300);
+    vor(KURZE_PAUSE_MS);
+    check('zehn Sekunden später ist die ganze Liste da', (await p.lade()).data?.length === 3 && gut(p));
+  }
+
+  for (const name of ['online', 'visibilitychange']) {
+    const p = await alt('haengt');
+    await p.lade();
+    token = 'gut';
+    anfragen = [];
+    await melde(name);
+    check(`„${name}“ während der kurzen Pause: gleich wieder angemeldet`, erneuert().filter((a) => a.app === p.appId).length === 1 && JSON.parse(speicher.get(p.key)).expires_at * 1000 > Date.now());
+    check('und die Liste kommt ohne Warten', (await p.lade()).data?.length === 3);
+  }
+
+  const q = await alt('500');
+  await q.lade();
+  token = 'gut';
+  anfragen = [];
+  await melde('online');
+  await melde('visibilitychange');
+  check('nach einem Fehler vom Server gilt die ganze Minute, auch bei „online“', erneuert().filter((a) => a.app === q.appId).length === 0 && gut(q));
+  vor(PAUSE_MS + 1);
+  check('danach geht es weiter', (await q.lade()).data?.length === 3);
 }
 
 console.log('\n[5] Der Server lehnt die Anmeldung ab');
