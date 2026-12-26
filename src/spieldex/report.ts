@@ -17,11 +17,12 @@ import {
 } from './types';
 import { isSafeImgSrc } from '../lib/imgSrc';
 import { istDach } from '../pruefen/abstand';
-import { rechtssatz } from '../pruefen/berichtLand';
+import { rechtssatzLand } from '../pruefen/berichtLand';
 import { altePruefungText } from '../pruefen/ohneEintrag';
 import { sonstNichtsOffen, weiterOffenHtml, type WeiterOffen } from '../pruefen/weiterOffen';
 import type { InspMeta } from './api';
 import { wasserzeichenHtml } from '../pruefen/wasserzeichen';
+import { RECHT } from './recht';
 import { SPIELDEX_VOR_ORT } from './vorOrt';
 
 /** Name der Norm je Land wie im PDF der App; in anderen Ländern nur die Europanorm. */
@@ -207,7 +208,7 @@ export function buildReportHtml(
       : ''
   }</div>
   ${inventory}
-  <div class="legal">${esc(rechtssatz(LEGAL_BASIS, org.land))}</div>
+  <div class="legal">${rechtssatzLand(LEGAL_BASIS, RECHT, org.land, esc)}</div>
 
   <table>
     <thead>

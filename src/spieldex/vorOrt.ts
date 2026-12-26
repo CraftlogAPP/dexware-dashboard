@@ -15,11 +15,13 @@ import {
   INSPECTION_INTERVAL_DAYS,
   INSPECTION_LABELS,
   INSPECTION_SHORT,
+  NEUTRAL,
   SEVERITY_HINTS,
   SEVERITY_LABELS,
   type DefectSeverity,
   type InspectionType,
 } from './types.ts';
+import { RECHT } from './recht.ts';
 
 /** Gratis-Grenze wie in der App (mobile/src/lib/entitlement.ts → FREE_LIMITS.playgrounds): 1 aktiver Spielplatz. */
 export const FREE_PLAYGROUNDS = 1;
@@ -67,6 +69,8 @@ export const SPIELDEX_VOR_ORT: PruefConfig = {
     notesExample: 'z. B. Sandkasten frisch aufgefüllt',
     report: 'Kontrollbuch-PDF',
   },
+  neutral: NEUTRAL,
+  landRecht: { tabelle: RECHT },
   checklist: CHECKLIST,
   kinds: (Object.keys(INSPECTION_LABELS) as InspectionType[]).map((id) => ({
     id,

@@ -1,7 +1,9 @@
 import { Link, useParams } from 'react-router-dom';
 import { useAppAuth } from '../../auth/AppAuthContext';
+import { useOrg } from '../../components/OrgContext';
 import { LoadGuard, useAsync } from '../../components/ui';
 import { GemeldeteAnzahl } from '../../pruefen/DashListen';
+import { mitLand } from '../../pruefen/landTexte';
 import { fmtDateTime } from '../../lib/format';
 import { gpsProofHtml, proofStampHtml } from '../../lib/gpsProof';
 import { VerifyProof } from '../../components/VerifyProof';
@@ -15,6 +17,7 @@ import {
   type InspectionWithPhotos,
   type Playground,
 } from '../types';
+import { SPIELDEX_VOR_ORT } from '../vorOrt';
 
 interface Data {
   inspection: InspectionWithPhotos;
@@ -31,6 +34,7 @@ const RESULT_BADGE: Record<CheckResult, { className: string; label: string }> = 
 export function InspectionDetail() {
   const { id } = useParams<{ id: string }>();
   const { client } = useAppAuth();
+  const { data: org } = useOrg();
 
   const state = useAsync<Data>(async () => {
     const inspection = await fetchInspectionWithPhotos(client, id!);
@@ -101,7 +105,7 @@ export function InspectionDetail() {
           </div>
 
           <div className="section-head">
-            <h2>Checkliste (DIN EN 1176-7)</h2>
+            <h2>{mitLand(SPIELDEX_VOR_ORT, { land: org?.org.land }).labels.checklist}</h2>
           </div>
           {Object.keys(i.checklist).length === 0 ? (
             <div className="card empty">

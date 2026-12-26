@@ -17,6 +17,8 @@ export interface NeutraleTexte {
   arten?: Readonly<Record<string, NeutraleArt>>;
   punkte?: Readonly<Record<string, { label?: string; hint?: string }>>;
   stufen?: Readonly<Record<string, string>>;
+  /** Überschrift der Checkliste, wo eine Norm auch in anderen Ländern gilt; ohne sie fällt nur die Vorschrift in Klammern weg */
+  checkliste?: string;
   /** Überschrift der Ampel-Stufen */
   ampel?: string;
   qualifikation?: string;
@@ -33,8 +35,8 @@ export interface NeutraleArt {
   tage: number;
 }
 
-/** Nennt der Text eine deutsche Vorschrift, ohne dass Deutschland dabeisteht („DE: …“)? DIN EN gilt auch in Österreich und der Schweiz. */
-const nurDeutsch = (text: string): boolean => /BetrSichV|DGUV|TRBS|ArbSchG|\bASR\b|\bDIN\b(?! EN)/.test(text) && !/\bDE[: ]|Deutschland/.test(text);
+/** Nennt der Text eine deutsche Vorschrift, ohne dass Deutschland dabeisteht („DE: …“)? DIN EN gilt auch in Österreich und der Schweiz, DIN 79161 (Spielplatzprüfer) nennt die App dort auch. */
+const nurDeutsch = (text: string): boolean => /BetrSichV|DGUV|TRBS|ArbSchG|\bASR\b|\bDIN\b(?! EN| 79161)/.test(text) && !/\bDE[: ]|Deutschland/.test(text);
 /** Bleibt der bisherige Text? In Deutschland und ohne Land immer, in Österreich und der Schweiz ohne deutsche Vorschrift, sonst nie. */
 const bleibt = (l: string | null, text: string): boolean => !l || l === 'DE' || (istDach(l) && !nurDeutsch(text));
 
@@ -113,7 +115,7 @@ export function mitLand(cfg: PruefConfig, org: Record<string, unknown> | null | 
     severities: cfg.severities.map((s) => ({ ...s, hint: text(s.hint, n.stufen?.[s.id]) })),
     labels: {
       ...cfg.labels,
-      checklist: ohneQuelle(land, cfg.labels.checklist),
+      checklist: n.checkliste ? text(cfg.labels.checklist, n.checkliste) : ohneQuelle(land, cfg.labels.checklist),
       severityTitle: text(cfg.labels.severityTitle, n.ampel),
       qualificationExample: text(cfg.labels.qualificationExample, n.qualifikation),
     },

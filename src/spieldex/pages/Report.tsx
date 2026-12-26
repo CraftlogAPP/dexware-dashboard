@@ -7,6 +7,7 @@ import { LoadGuard, useAsync } from '../../components/ui';
 import { useAusAdresse } from '../../lib/ausAdresse';
 import { fmtDate, parseLocalDate, toInputDate } from '../../lib/format';
 import { openReportWindowAfter, pdfSaveHint } from '../../lib/print';
+import { ohneQuelle } from '../../pruefen/landTexte';
 import {
   fetchDefectsForReport,
   fetchWeiterOffen,
@@ -84,8 +85,8 @@ export function Report() {
     <>
       <h1>Kontrollbuch-PDF</h1>
       <p className="muted" style={{ marginTop: -6 }}>
-        Spielplatz-Kontrollbuch je Spielplatz und Zeitraum — mit Rechtsgrundlage
-        (DIN EN 1176-7), Checklisten-Ergebnissen, Geräte-Inventar, Mängel-Liste,
+        Spielplatz-Kontrollbuch je Spielplatz und Zeitraum —{' '}
+        {ohneQuelle(orgCtx?.org.land, 'mit Rechtsgrundlage (DIN EN 1176-7)')}, Checklisten-Ergebnissen, Geräte-Inventar, Mängel-Liste,
         GPS-Stempeln und Foto-Anhang. {pdfSaveHint()}
       </p>
 

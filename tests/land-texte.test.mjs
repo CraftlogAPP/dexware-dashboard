@@ -11,8 +11,9 @@ import { check, ende, lade, quelle, WURZEL } from './q-helfer.mjs';
 const L = await lade('src/pruefen/landTexte.ts');
 const DE = ['DE', 'de', '', null, undefined];
 const HEIMAT = [...DE, 'AT', 'CH'];
-// deutsche Vorschrift, ohne dass Deutschland dabeisteht (wie scripts/test-vorschrift-land.mjs in den Apps; DIN EN gilt auch in AT und CH)
-const nurDeutsch = (t) => /BetrSichV|DGUV|TRBS|ArbSchG|\bASR\b|\bDIN\b(?! EN)/.test(t) && !/\bDE[: ]|Deutschland/.test(t);
+// deutsche Vorschrift, ohne dass Deutschland dabeisteht (wie scripts/test-vorschrift-land.mjs in den Apps; DIN EN gilt auch in AT und CH,
+// DIN 79161 für Spielplatzprüfer nennt die App dort ebenfalls: SpielDex types.ts, fachwortDach)
+const nurDeutsch = (t) => /BetrSichV|DGUV|TRBS|ArbSchG|\bASR\b|\bDIN\b(?! EN| 79161)/.test(t) && !/\bDE[: ]|Deutschland/.test(t);
 const RECHTSBEGRIFF = /befähigt|sachkundig/i; // gibt es nur in DE, AT und CH
 const FREMD = /\b(?:DIN|ASR|DGUV|BetrSichV|ArbSchG|TRBS|PSA-V|AStV|VUV|BauAV)\b|Suva|\b\d+ cm\b|jährlich|{{/;
 

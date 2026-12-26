@@ -2,6 +2,7 @@
 // aber in DB-Schreibweise snake_case). Org/Role/Member leben in src/lib/orgApi.ts.
 
 import type { Org } from '../lib/orgApi';
+import type { NeutraleTexte } from '../pruefen/landTexte';
 
 // ---------------------------------------------------------------------------
 // Kontrollarten nach DIN EN 1176-7
@@ -32,6 +33,21 @@ export const INSPECTION_INTERVAL_DAYS: Record<InspectionType, number> = {
   visual: 7,
   operational: 90,
   main: 365,
+};
+
+/**
+ * Neutrale Fassungen für Betriebe außerhalb von Deutschland, Österreich und der Schweiz (landTexte.ts → mitLand). Der Hinweis
+ * ist der der App (typen.hauptinspektionNeutral). „Sachkundige Person“ und DIN 79161 gibt es nur in DE, AT und CH.
+ */
+export const NEUTRAL: NeutraleTexte = {
+  arten: {
+    main: {
+      hint: 'Üblich einmal im Jahr: gründliche Hauptinspektion durch eine prüfende Person. SpielDex dokumentiert Termin und Ergebnis.',
+      tage: INSPECTION_INTERVAL_DAYS.main,
+    },
+  },
+  checkliste: 'Checkliste (EN 1176-7)',
+  qualifikation: 'z. B. fachkundige Person für Spielplätze',
 };
 
 // ---------------------------------------------------------------------------
