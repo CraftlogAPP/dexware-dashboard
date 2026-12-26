@@ -110,9 +110,16 @@ export function formatiereEingabe(eingabe: string): string {
   return `WD-${roh.slice(0, 4)}${roh.length > 4 ? '-' + roh.slice(4) : ''}`;
 }
 
-/** Weihnachtsgeschenk 2026: Codes lassen sich bis 31.12.2026, 23:59 Uhr (Wien) einlösen — danach verschwindet der Hinweis dazu. */
-export const WEIHNACHTEN_ENDE = Date.parse('2027-01-01T00:00:00+01:00');
+/**
+ * Weihnachtsgeschenk 2026: Codes lassen sich bis 04.01.2027, 23:59 Uhr (Wien) einlösen — danach verschwindet der Hinweis dazu.
+ * Ob ein Code noch gilt, entscheidet allein der Server (Einstellung WEIHNACHTEN_ENDE der Funktion „gutschein“). Hier steht das Ende
+ * nur für die Anzeige: Die Seite fragt es nicht ab, denn die Abfrage legt für das Konto einen Code an.
+ */
+export const WEIHNACHTEN_ENDE = Date.parse('2027-01-05T00:00:00+01:00');
 export const weihnachtenLaeuft = (jetzt: number = Date.now()): boolean => jetzt < WEIHNACHTEN_ENDE;
+/** Letzter Tag der Aktion für die (deutschen) Sätze: „4. Januar 2027“. Aus WEIHNACHTEN_ENDE, damit Satz und Schalter nie auseinanderlaufen. */
+export const weihnachtenLetzterTag = (): string =>
+  new Date(WEIHNACHTEN_ENDE - 1000).toLocaleDateString('de-DE', { timeZone: 'Europe/Vienna', day: 'numeric', month: 'long', year: 'numeric' });
 
 /** Datum in Wien (die Fristen enden um 23:59:59 Ortszeit — angezeigt wird dieser Tag). */
 export function datumWien(iso: string | null | undefined): string {

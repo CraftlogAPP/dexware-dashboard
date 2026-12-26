@@ -1,6 +1,6 @@
 // „Code einlösen“ (Jahresabo-Dankeschön, 25.11.2026) — gemeinsame Seite für den ObjektDex- und den SpielDex-Bereich.
 // Der Code (WD-XXXX-XXXX) stammt aus WinterDex („Dein Dankeschön“) und gehört zur Person mit derselben E-Mail.
-// Seit 23.12.2026 auch der Code vom Weihnachtsgeschenk (7 Tage Pro, in jeder teilnehmenden App einmal, einlösbar bis 31.12.2026).
+// Seit 23.12.2026 auch der Code vom Weihnachtsgeschenk (7 Tage Pro, in jeder teilnehmenden App einmal, einlösbar bis 04.01.2027).
 // Dankeschön-Code = 30 Tage Pro in dieser App ab heute; der Server (Funktion „gutschein“) prüft Anmeldung, Besitz, App und Frist.
 // Danach meldet suite-status für diese App Pro → org_pro_active schaltet den Betrieb frei, wenn der Inhaber einlöst.
 // BaumDex löst im eigenen Portal ein (baumdex.dexware.app/subscribe#gutschein).
@@ -18,6 +18,7 @@ import {
   formatiereEingabe,
   normalisiereCode,
   weihnachtenLaeuft,
+  weihnachtenLetzterTag,
   type EinloesenApi,
   type GutscheinApp,
 } from '../lib/gutschein';
@@ -68,9 +69,9 @@ export function CodeEinloesenInhalt({
       const r = await api.einloesen(code);
       setProBis(r.pro_bis);
     } catch (err) {
-      // Weihnachts-Codes gelten nicht ein Jahr, sondern bis 31.12.2026
+      // Weihnachts-Codes gelten nicht ein Jahr, sondern nur bis zum Ende der Aktion
       const weihnachtenVorbei = err instanceof GutscheinFehler && err.code === 'abgelaufen' && err.extra.weihnachten;
-      setFehler(weihnachtenVorbei ? 'Die Weihnachtsaktion ist vorbei. Einlösen ging bis 31.12.2026.' : fehlerText(err as Error, 'einloesen'));
+      setFehler(weihnachtenVorbei ? `Die Weihnachtsaktion ist vorbei. Einlösen ging bis ${weihnachtenLetzterTag()}.` : fehlerText(err as Error, 'einloesen'));
     } finally {
       setBusy(false);
     }
@@ -153,7 +154,8 @@ export function CodeEinloesenInhalt({
         {weihnachtenLaeuft() && (
           <p className="muted small" style={{ marginBottom: 0 }}>
             <b>Weihnachts-Code:</b> Du findest ihn in WinterDex, ObjektDex und weiteren Dexware-Apps auf dem Android-Handy unter „Mehr“ oder
-            Einstellungen → „Dein Weihnachtsgeschenk“. Du kannst ihn bis 31.12.2026 in jeder App, die mitmacht, einmal einlösen.
+            Einstellungen → „Dein Weihnachtsgeschenk“. Du kannst ihn bis {weihnachtenLetzterTag()} in jeder App,
+            die mitmacht, einmal einlösen.
           </p>
         )}
         <p className="muted small" style={{ marginBottom: 0 }}>

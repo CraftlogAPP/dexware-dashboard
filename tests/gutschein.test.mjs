@@ -109,11 +109,12 @@ console.log('\n[2] Texte');
   const texte = lies('src/lib/gutschein.ts') + lies('src/winterdex/pages/Dankeschoen.tsx') + lies('src/components/CodeEinloesen.tsx');
   check('Wortwahl: kein „rechtssicher“/„lückenlos“', !/rechtssicher|lückenlos/i.test(texte));
   // Weihnachtsgeschenk 2026: anderer Ort und andere Frist als beim Dankeschön
-  check('Weihnachtsaktion läuft bis 31.12.2026, 23:59 Uhr (Wien), dann nicht mehr', G.weihnachtenLaeuft(Date.parse('2026-12-31T23:59:59+01:00')) && !G.weihnachtenLaeuft(Date.parse('2027-01-01T00:00:00+01:00')));
+  check('Weihnachtsaktion läuft bis 04.01.2027, 23:59 Uhr (Wien), dann nicht mehr', G.weihnachtenLaeuft(Date.parse('2027-01-01T00:00:00+01:00')) && G.weihnachtenLaeuft(Date.parse('2027-01-04T22:59:59Z')) && !G.weihnachtenLaeuft(Date.parse('2027-01-04T23:00:00Z')));
+  check('Letzter Tag im Satz: „4. Januar 2027“', G.weihnachtenLetzterTag() === '4. Januar 2027', G.weihnachtenLetzterTag());
   const seite = lies('src/components/CodeEinloesen.tsx');
-  check('Code-Seite: Fundort und Frist beider Codes, Weihnachten nur solange die Aktion läuft', /weihnachtenLaeuft\(\) && \([\s\S]{0,260}Dein Weihnachtsgeschenk[\s\S]{0,120}bis 31\.12\.2026/.test(seite) && /Dankeschön-Code zum Jahresabo:[\s\S]{0,140}gilt ein Jahr/.test(seite));
+  check('Code-Seite: Fundort und Frist beider Codes, Weihnachten nur solange die Aktion läuft', /weihnachtenLaeuft\(\) && \([\s\S]{0,260}Dein Weihnachtsgeschenk[\s\S]{0,120}bis \{weihnachtenLetzterTag\(\)\}/.test(seite) && !/31\.\s?(12\.|Dezember)/.test(seite) && /Dankeschön-Code zum Jahresabo:[\s\S]{0,140}gilt ein Jahr/.test(seite));
   {
-    // Die Seite wirklich darstellen, einmal mit der Uhrzeit kurz vor Neujahr und einmal um Mitternacht: Am 01.01. muss niemand etwas hochladen
+    // Die Seite wirklich darstellen, zu Neujahr, in der letzten Minute der Aktion und um Mitternacht danach: Am 05.01. muss niemand etwas hochladen
     const v = await createServer({ root: path.join(here, '..'), configFile: false, logLevel: 'error', appType: 'custom', server: { middlewareMode: true, hmr: false, ws: false, watch: null }, optimizeDeps: { noDiscovery: true, include: [] } });
     const { CodeEinloesenInhalt } = await v.ssrLoadModule('/src/components/CodeEinloesen.tsx');
     const echt = Date.now;
@@ -125,13 +126,14 @@ console.log('\n[2] Texte');
         Date.now = echt;
       }
     };
-    const silvester = um('2026-12-31T23:59:59+01:00');
     const neujahr = um('2027-01-01T00:00:00+01:00');
+    const letzte = um('2027-01-04T23:59:59+01:00');
+    const danach = um('2027-01-05T00:00:00+01:00');
     await v.close();
-    check('Silvester 23:59 Uhr (Wien): beide Codes', silvester.includes('Löse hier deinen Weihnachts-Code oder deinen Dankeschön-Code aus WinterDex ein – für SpielDex Pro ab dem Einlösen.') && silvester.includes('wie in der App, in der dein Code steht.') && silvester.includes('Weihnachts-Code: Du findest ihn in WinterDex, ObjektDex und weiteren Dexware-Apps'), silvester);
-    check('Neujahr 0:00 Uhr (Wien): nirgends mehr „Weihnachten“', neujahr.includes('Löse hier deinen Dankeschön-Code aus WinterDex ein – für SpielDex Pro ab dem Einlösen.') && neujahr.includes('E-Mail-Adresse an wie in WinterDex.') && neujahr.includes('Dankeschön-Code zum Jahresabo:') && !/weihnacht/i.test(neujahr), neujahr);
+    for (const [wann, text] of [['Neujahr 0:00 Uhr', neujahr], ['4. Januar 23:59 Uhr', letzte]]) check(`${wann} (Wien): beide Codes, Ende 4. Januar 2027`, text.includes('Du kannst ihn bis 4. Januar 2027 in jeder App, die mitmacht, einmal einlösen.') && text.includes('Löse hier deinen Weihnachts-Code oder deinen Dankeschön-Code aus WinterDex ein – für SpielDex Pro ab dem Einlösen.') && text.includes('wie in der App, in der dein Code steht.') && text.includes('Weihnachts-Code: Du findest ihn in WinterDex, ObjektDex und weiteren Dexware-Apps'), text);
+    check('5. Januar 0:00 Uhr (Wien): nirgends mehr „Weihnachten“', danach.includes('Löse hier deinen Dankeschön-Code aus WinterDex ein – für SpielDex Pro ab dem Einlösen.') && danach.includes('E-Mail-Adresse an wie in WinterDex.') && danach.includes('Dankeschön-Code zum Jahresabo:') && !/weihnacht/i.test(danach), danach);
   }
-  check('abgelaufener Weihnachts-Code: nicht „Codes gelten ein Jahr“', /err\.code === 'abgelaufen' && err\.extra\.weihnachten/.test(seite) && /Die Weihnachtsaktion ist vorbei/.test(seite));
+  check('abgelaufener Weihnachts-Code: nicht „Codes gelten ein Jahr“', /err\.code === 'abgelaufen' && err\.extra\.weihnachten/.test(seite) && /Die Weihnachtsaktion ist vorbei\. Einlösen ging bis \$\{weihnachtenLetzterTag\(\)\}\./.test(seite));
   check('Abo-Seite: Hinweis passt für beide Codes', /Du hast einen Code aus WinterDex \(WD-…\)\?/.test(lies('src/i18n/de/rahmen.ts')));
   check('Datum in Wien: 23:59:59 Ortszeit bleibt derselbe Tag', G.datumWien('2027-11-25T22:59:59.000Z') === '25.11.2027' && G.datumWien('2027-03-31T21:59:59.000Z') === '31.03.2027' && G.datumWien(null) === '–');
 }
