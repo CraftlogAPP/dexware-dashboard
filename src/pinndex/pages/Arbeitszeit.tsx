@@ -16,6 +16,7 @@ import { addDays, dayKey, memberColor, memberName, newId } from '../logic';
 import { Segmented, Sheet, useNow } from '../parts';
 import { ROLE_LABEL, type PinnMember, type ZeitAenderung, type ZeitArt, type ZeitBlock } from '../types';
 import {
+  abschnitteDerTage,
   aenderungText,
   ART_LABEL,
   ARTEN,
@@ -112,8 +113,8 @@ function Arbeitszeitbuch() {
   const soll = sollOf(org);
   const teamAbo = Math.max(org.seat_limit, org.seat_override ?? 0) > 1;
 
-  // zwei Tage Vorlauf (Ruhezeit zum Vortag, Nachtschicht), einen Tag Nachlauf
-  const st = useAsync(() => data.zeit(addDays(from, -2), addDays(to, 1)), [data, from.getTime()]);
+  // zwei Tage Vorlauf (Ruhezeit zum Vortag, Nachtschicht), zwei Tage Nachlauf (eine Schicht kann über das Monatsende hinausgehen)
+  const st = useAsync(() => data.zeit(addDays(from, -2), addDays(to, 2)), [data, from.getTime()]);
   const first = useRef(version);
   useEffect(() => {
     if (version !== first.current) st.refresh();
@@ -155,22 +156,26 @@ function Arbeitszeitbuch() {
   const darfKorr = canManage && !!person && !(buero && !teamAbo);
 
   const step = (n: number) => setAnker((a) => new Date(a.getFullYear(), a.getMonth() + n, 1));
-  const monatsBlocks = (p: Person) => blocksVon(p).filter((b) => Date.parse(b.beginn) >= from.getTime() - 86_400_000 && Date.parse(b.beginn) < to.getTime());
+  /** Tage des Monats und die Abschnitte dazu, für Druck und Excel. Geladen sind auch Tage davor und danach, die zählen hier nicht. */
+  const monatVon = (p: Person, jetzt: number) => {
+    const zeilen = tageDerPerson(blocksVon(p), from, to, buch, jetzt);
+    return { name: p.name, tage: zeilen, blocks: abschnitteDerTage(zeilen) };
+  };
 
   function druckeBuch(alle: boolean) {
     setFehler(null);
-    const liste = alle ? personen.filter((p) => blocksVon(p).length > 0) : person ? [person] : [];
+    const jetzt = Date.now();
+    const liste = alle ? personen.map((p) => monatVon(p, jetzt)).filter((p) => p.blocks.length > 0) : person ? [monatVon(person, jetzt)] : [];
     void openReportWindowAfter(async () => {
-      const ids = liste.flatMap((p) => monatsBlocks(p).map((b) => b.id));
-      const verlauf = await data.zeitVerlauf(ids);
+      const verlauf = await data.zeitVerlauf(liste.flatMap((p) => p.blocks.map((b) => b.id)));
       return arbeitszeitbuchHtml({
         orgName: org.name,
         monat: from,
         land: lawLandOf(buch.land),
         soll: sollOf(buch),
         ohneLand: !orgRoh.land,
-        personen: liste.map((p) => ({ name: p.name, tage: tageDerPerson(blocksVon(p), from, to, buch, Date.now()), blocks: monatsBlocks(p), verlauf })),
-        now: Date.now(),
+        personen: liste.map((p) => ({ ...p, verlauf })),
+        now: jetzt,
       });
     })
       .then((ok) => !ok && setFehler('Das Druckfenster wurde blockiert. Bitte Pop-ups für dieses Dashboard erlauben und erneut versuchen.'))
@@ -178,14 +183,14 @@ function Arbeitszeitbuch() {
   }
 
   async function excel() {
-    const liste = role === 'worker' ? personen.filter((p) => p.id === me.user_id) : personen.filter((p) => blocksVon(p).length > 0);
     const n = Date.now();
+    const liste = role === 'worker' ? personen.filter((p) => p.id === me.user_id).map((p) => monatVon(p, n)) : personen.map((p) => monatVon(p, n)).filter((p) => p.blocks.length > 0);
     const sheets = zeitSheets({
       orgName: org.name,
       zeitraum: titel,
       land: lawLandOf(buch.land),
       ohneLand: !orgRoh.land,
-      personen: liste.map((p) => ({ name: p.name, tage: tageDerPerson(blocksVon(p), from, to, buch, n), blocks: monatsBlocks(p).filter((b) => Date.parse(b.beginn) >= from.getTime()) })),
+      personen: liste,
       now: n,
     });
     await downloadXlsx(`Laufzettel_Arbeitszeiten_${dayKey(from).slice(0, 7)}`, sheets, { title: `Laufzettel Arbeitszeiten ${titel}`, creator: 'Laufzettel', timeZone: ZEIT_TZ });

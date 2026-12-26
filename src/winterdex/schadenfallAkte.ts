@@ -373,6 +373,23 @@ export function raeumzeitAm(duty: Property['duty_times'] | null | undefined, ms:
   return typeof v === 'string' && v.trim() ? v.trim().replace(/\s*-\s*/, '–') : null;
 }
 
+const gleicheZeit = (a: string | null, b: string | null) => (a ?? '').replace(/[\s–-]+/g, '-') === (b ?? '').replace(/[\s–-]+/g, '-');
+
+/**
+ * Satz zur hinterlegten Räumzeit. Montag bis Samstag steht die Zeit für Sonn- und Feiertage dabei, wenn sie anders ist: Ob der
+ * Tag ein Feiertag war, rechnet die Akte nicht aus, sie nennt beide. Fehlt eine der zwei Zeiten, steht auch das da.
+ */
+export function raeumzeitSatz(duty: Property['duty_times'] | null | undefined, ms: number, tz: string): string {
+  const tag = wochentag(ms, tz);
+  const rz = raeumzeitAm(duty, ms, tz);
+  const so = typeof duty?.so === 'string' ? duty.so.trim().replace(/\s*-\s*/, '–') : '';
+  if (wochentagNr(ms, tz) !== 0 && !gleicheZeit(rz, so)) {
+    if (!rz) return $t('wd.schadenfallAkte.raeumzeitNurFeiertag', { wochentag: tag, feier: so });
+    return so ? $t('wd.schadenfallAkte.raeumzeitUndFeiertag', { wochentag: tag, rz, feier: so }) : $t('wd.schadenfallAkte.raeumzeitFeiertagFehlt', { wochentag: tag, rz });
+  }
+  return rz ? $t('wd.schadenfallAkte.hinterlegteRaeumzeitFuerUhr', { wochentag: tag, rz }) : $t('wd.schadenfallAkte.raeumzeitFuerNichtHinterlegt', { wochentag: tag });
+}
+
 const opZeile = (o: OperationWithPhotos, tz: string) =>
   $t('wd.schadenfallAkte.uhr2', { zeitKurz: zeitKurz(Date.parse(o.started_at), tz), w: ACTION_LABELS[o.action] ?? o.action, w2: o.grit_material ? `, ${gritLabel(o.grit_material, o.grit_amount)}` : '', w3: o.performer_name ? `, ${o.performer_name}` : '' });
 
@@ -425,8 +442,7 @@ export function akteKern(e: AkteEingabe): { satz: string; punkte: string[] } {
       $t('wd.schadenfallAkte.einschaetzungDerLeitungKein', { w: lVor ? $t('wd.schadenfallAkte.vor') : $t('wd.schadenfallAkte.nach'), zeitKurz: zeitKurz(l.ms, tz), wer: l.wer, dauerText: dauerText(Math.abs(Z - l.ms)), w2: lVor ? $t('wd.schadenfallAkte.vorher') : $t('wd.schadenfallAkte.danach') }),
     );
   }
-  const rz = raeumzeitAm(e.objekt.duty_times, Z, tz);
-  punkte.push(rz ? $t('wd.schadenfallAkte.hinterlegteRaeumzeitFuerUhr', { wochentag: wochentag(Z, tz), rz }) : $t('wd.schadenfallAkte.raeumzeitFuerNichtHinterlegt', { wochentag: wochentag(Z, tz) }));
+  punkte.push(raeumzeitSatz(e.objekt.duty_times, Z, tz));
 
   if (e.server.art === 'ok') {
     const w = e.server.d.wetter;

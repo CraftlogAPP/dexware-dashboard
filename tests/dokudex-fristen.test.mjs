@@ -3,7 +3,7 @@
 // abgelaufenen („Mit Fristen“). Die Datums-Erkennung ist eine unveränderte Kopie der App-Datei.
 //   Aufruf:  node tests/dokudex-fristen.test.mjs
 import './i18n-quelle.mjs'; // Quelltext-Prüfungen sehen den deutschen Wortlaut (Sprach-Umbau)
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { registerHooks } from 'node:module';
 import { check, ende, lade, quelle } from './q-helfer.mjs';
 
@@ -49,6 +49,10 @@ if (existsSync(APP) && existsSync(APP.replace('deadlineDate.js', 'fristSprachen.
   // Gleiche Ergebnisse wie die App-Datei an vielen Beispielen (Signalwörter, Bereiche, ohne Jahr, KI-Datum, Englisch)
   const { pathToFileURL } = await import('node:url');
   const A = await import(pathToFileURL(APP).href);
+  // Stände der App ohne die Regel zum Jahreswechsel (Jahr davor, jährliche Termine, Kündigungen): Texte ohne Jahr dort nicht vergleichen,
+  // sie stehen in tests/jahreswechsel.test.mjs
+  const appKennt = readFileSync(APP, 'utf8').includes('KUENDIGEN');
+  const ohneJahr = (t, ref) => WEB.findDates(t, ref).some((f) => f.guessed);
   const texte = [
     'Zahlung bis 15.01.2025', 'Zahlbar bis 20.12.2026', 'vom 01.01.2026 bis 31.03.2027', '01.01.–31.03.2027', 'Widerspruch bis 05.12.',
     'spätestens 15. Januar 2027', 'due January 15, 2027', 'Rechnungsdatum 10.11.2026, fällig 24.11.2026', '13/01/2027', '03/04/2027',
@@ -60,15 +64,17 @@ if (existsSync(APP) && existsSync(APP.replace('deadlineDate.js', 'fristSprachen.
   const refs = [new Date(2026, 11, 1), new Date(2026, 0, 10), new Date(2027, 5, 30)];
   const ai = [null, '2027-02-28', '2026-12-24', 'kaputt'];
   let gleich = 0;
+  let ausgelassen = 0;
   let verschieden = [];
   for (const language of sprachen) for (const t of texte) for (const ref of refs) for (const a of ai) {
+    if (!appKennt && ohneJahr(t, ref)) { ausgelassen++; continue; }
     const x = A.parseDeadlineDate(t, { ref, aiDate: a, language });
     const y = WEB.parseDeadlineDate(t, { ref, aiDate: a, language });
     const k = (r) => JSON.stringify([r.date ? r.date.getTime() : null, r.source, r.guessedYear]);
     if (k(x) === k(y)) gleich++;
     else verschieden.push(`${language ?? 'de'} | ${t} | ${ref.toDateString()} | ${a}: App ${k(x)} ≠ Web ${k(y)}`);
   }
-  check(`Fristen-Erkennung = App (${gleich} Fälle)`, verschieden.length === 0, verschieden.slice(0, 3).join('\n        '));
+  check(`Fristen-Erkennung = App (${gleich} Fälle${ausgelassen ? `, ${ausgelassen} ohne Jahr nicht verglichen: die App kennt die Regel zum Jahreswechsel noch nicht` : ''})`, gleich > 1000 && verschieden.length === 0, verschieden.slice(0, 3).join('\n        '));
   const woerter = await import(pathToFileURL(APP.replace('deadlineDate.js', 'fristSprachen.js')).href);
   check('Fristen-Wörter der weiteren Sprachen = App', JSON.stringify(woerter.FRIST_SPRACHE) === JSON.stringify((await lade('src/dokudex/fristSprachen.ts')).FRIST_SPRACHE));
   const d = new Date(2026, 11, 3);

@@ -941,7 +941,7 @@ export function Plantafel() {
                         <b>KW {isoWeek(week)}</b>
                         <span className="muted">
                           {deDate(days[0])} – {deDate(days[6])}
-                          {days[0].getFullYear()}
+                          {days[6].getFullYear()}
                         </span>
                       </>
                     )}

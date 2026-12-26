@@ -572,6 +572,12 @@ export function kennzeichen(b: ZeitBlock): string[] {
   return k;
 }
 
+/**
+ * Alle Abschnitte, aus denen diese Tage bestehen, auch die gestrichenen. Eine Schicht vom Monatsletzten bringt ihre
+ * Abschnitte nach Mitternacht mit, die der Schicht davor bleiben draußen: So stimmen Tage, Abschnitte und Fußnoten überein.
+ */
+export const abschnitteDerTage = (tage: TagZeile[]): ZeitBlock[] => tage.flatMap((t) => [...t.blocks, ...t.gestrichen]);
+
 /** Zeitraum eines Monats [1., 1. des Folgemonats). */
 export function monatsZeitraum(anker: Date): { from: Date; to: Date } {
   const from = new Date(anker.getFullYear(), anker.getMonth(), 1);

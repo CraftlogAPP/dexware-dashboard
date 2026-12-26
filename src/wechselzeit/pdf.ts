@@ -3,7 +3,7 @@
 // Zeitraum. Neutral, ohne Wertung; alle Texte aus Daten werden HTML-maskiert. Ausgabe über das Druckfenster
 // (lib/print.ts → „Als PDF speichern“). Reine Funktion (ohne React) — tests/wechselzeit-web.test.mjs prüft sie.
 import type { DB, Slot } from './types';
-import { makeDay, makeResolver, monthGrid, shiftMonth, splitDay } from './lib/plan';
+import { daysInMonth, makeDay, makeResolver, monthGrid, shiftMonth, splitDay } from './lib/plan';
 import { dayOf, fmtDay, fmtMoney, fmtStamp, monthTitle, topicLabel, WD_SHORT } from './lib/format';
 import { logText, namesOf, STATUS_TEXT, swapSummary, swapTitle } from './lib/describe';
 import { balance } from './lib/balance';
@@ -29,6 +29,9 @@ export interface ExportRange {
   to: string;
 }
 
+/** So viele Kalendermonate zeigt der Plan höchstens; ist der Zeitraum länger, steht es darüber */
+export const PLAN_MONATE = 37;
+
 export function buildHtml(db: DB, range: ExportRange, now: Date = new Date()): string {
   const names = namesOf(db);
   // Elternfarbe nur als #RRGGBB (landet in einem style-Attribut)
@@ -44,11 +47,15 @@ export function buildHtml(db: DB, range: ExportRange, now: Date = new Date()): s
   };
   const kids = db.children.filter((c) => !c.deleted_at);
 
-  // Plan je Kind und Monat (höchstens 12 Monate)
+  // Plan je Kind und Monat (höchstens drei Jahre; „12 Monate“ zurück berühren 13 Kalendermonate)
   const [fy, fm] = splitDay(range.from)!;
   const [ty, tm] = splitDay(range.to)!;
   const months: [number, number][] = [];
-  for (let ym: [number, number] = [fy, fm]; (ym[0] < ty || (ym[0] === ty && ym[1] <= tm)) && months.length < 12; ym = shiftMonth(ym[0], ym[1], 1)) months.push(ym);
+  for (let ym: [number, number] = [fy, fm]; (ym[0] < ty || (ym[0] === ty && ym[1] <= tm)) && months.length < PLAN_MONATE; ym = shiftMonth(ym[0], ym[1], 1)) months.push(ym);
+  const [ly, lm] = months[months.length - 1] ?? [ty, tm];
+  const planEnde = makeDay(ly, lm, daysInMonth(ly, lm));
+  // Wortlaut wie in der App (pdf.planGekuerzt)
+  const gekuerzt = planEnde < range.to ? `<p>${esc(`Der Betreuungsplan zeigt höchstens ${PLAN_MONATE} Monate, hier ${fmtDay(range.from)} bis ${fmtDay(planEnde)}. Die Listen darunter umfassen den ganzen Zeitraum.`)}</p>` : '';
   const plan = (kids.length ? kids : [{ id: null as string | null, name: '' }])
     .map((k) => {
       const resolve = makeResolver(db.patterns, db.overrides, k.id);
@@ -95,7 +102,7 @@ export function buildHtml(db: DB, range: ExportRange, now: Date = new Date()): s
   <div class="meta">Erstellt am ${esc(fmtStamp(now.toISOString()))} · Zeitraum ${esc(fmtDay(range.from))} bis ${esc(fmtDay(range.to))}<br>
   Familie: ${esc(db.family.name)} · Eltern: ${esc(names.a)} und ${esc(names.b)}${kids.length ? ` · Kind${kids.length > 1 ? 'er' : ''}: ${esc(kids.map((k) => k.name).join(', '))}` : ''}</div>
 
-  <h2>Betreuungsplan</h2>
+  <h2>Betreuungsplan</h2>${gekuerzt}
   <div class="legend"><span style="background:${tint('a')}">${esc(names.a[0])} = ${esc(names.a)}</span><span style="background:${tint('b')}">${esc(names.b[0])} = ${esc(names.b)}</span> * = Ausnahme oder Tausch. Gemeint ist jeweils die Nacht.</div>
   ${plan}
 

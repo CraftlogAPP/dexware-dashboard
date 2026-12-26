@@ -234,7 +234,7 @@ export function RechnungEinrichtungSeite() {
               />
               <span className="field-hint">
                 {e.anzahl > 0
-                  ? 'Danach wird fortlaufend weitergezählt. Eine schon vergebene Nummer ist nicht möglich.'
+                  ? 'Danach wird fortlaufend weitergezählt. Steht das Jahr in der Nummer, beginnt jedes Jahr wieder bei 1. Eine schon vergebene Nummer ist nicht möglich.'
                   : `Wenn du schon Rechnungen geschrieben hast: hier mit der nächsten freien Nummer weitermachen, z. B. ${jahr}-0042 oder RE-118. Steht das Jahr in der Nummer, beginnt jedes Jahr wieder bei 1.`}
               </span>
             </label>

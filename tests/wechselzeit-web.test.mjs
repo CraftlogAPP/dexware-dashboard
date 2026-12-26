@@ -168,7 +168,9 @@ console.log('\n[6 Auszug als PDF]');
   check('Titel und Hinweis wie App („Auszug aus Wechselzeit“, keine rechtliche Bewertung)', html.includes('<h1>Auszug aus Wechselzeit</h1>') && html.includes('keine rechtliche Bewertung'));
   check('Texte maskiert (kein eingeschleustes Skript)', !html.includes('<script>alert') && html.includes('&lt;script&gt;'));
   check('Elternfarbe ungültig → Standard (keine fremde Adresse im Bericht)', !html.includes('boese.example'));
-  check('höchstens 12 Monate im Plan', (html.match(/<div class="month">/g) ?? []).length === 12 * 2);
+  const [vj, vm] = P.addDays(heute, -400).split('-').map(Number);
+  const [bj, bm] = heute.split('-').map(Number);
+  check('alle Monate des Zeitraums im Plan, für beide Kinder', (html.match(/<div class="month">/g) ?? []).length === ((bj - vj) * 12 + bm - vm + 1) * 2);
   check('Saldo im Bericht (25,10 € an Anna)', /Ausgleich offen[^<]*25,10\s€ an Anna/.test(html));
 }
 

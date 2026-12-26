@@ -2,6 +2,7 @@
 // TypeScript-Typen. Das Dashboard zeigt so dieselben „nächsten Fristen“ wie die Startseite der App (HomeScreen: erkanntes
 // Datum ab heute, früheste zuerst). Logik nur in der App ändern und hierher übernehmen; tests/dokudex-fristen.test.mjs
 // vergleicht beide Fassungen an vielen Beispielen Wert für Wert. Regeln (Fristende, „vor dem 15.“, Bereiche): siehe App-Datei.
+// Fristen ohne Jahr rund um den Jahreswechsel: tests/jahreswechsel.test.mjs.
 import { FRIST_SPRACHE } from './fristSprachen.ts';
 
 /** Ein gefundenes Datum im Text */
@@ -101,12 +102,47 @@ export function parseIsoDay(s: unknown): Date | null {
   return m ? makeDate(Number(m[1]), Number(m[2]), Number(m[3])) : null;
 }
 
+// „Jährlich kündbar bis 31.12.“: Der Termin kommt wieder, es zählt der nächste. In allen Sprachen der App, denn ältere Auswertungen
+// können in einer anderen Sprache sein. „halbjährlich“ und „half-yearly“ gehören nicht dazu, „jährliche Gebühr“ auch nicht (das kann eine alte Rechnung sein).
+const JAEHRLICH = new RegExp(`(?:^|[^a-z\\u00C0-\\u024F\\u0400-\\u04FF-])(?:${[
+  'alljährlich|jährlich|jaehrlich|jede[sn] (?:kalender|vertrags)?jahre?s?|jahresende|ende (?:des|eines|jedes) (?:kalender|vertrags|versicherungs)?jahres', // i18n-ok Erkennungswörter
+  'annually|yearly|(?:every|each) (?:calendar |contract )?year|year[- ]end|end of (?:the|each|every|a) (?:calendar |contract )?year', // i18n-ok Erkennungswörter
+  "annuellement|chaque année|tous les ans|fin (?:de l['’]|d['’]|de chaque )année", "annualmente|ogni anno|tutti gli anni|fine (?:dell['’]|di ogni )?anno", // i18n-ok Erkennungswörter
+  'jaarlijks|(?:elk|ieder) jaar|jaareinde|eind(?:e)? van (?:het|elk|ieder) (?:kalender|contract)?jaar', 'corocznie|rocznie|co roku?|każdego roku|koń(?:ca|cem|cu) (?:każdego )?roku|koniec (?:każdego )?roku', // i18n-ok Erkennungswörter
+  'každoročně|ročně|každý rok|každého roku|kon(?:ce|ci|cem|ec) (?:každého )?(?:kalendářního )?roku', 'évente|évenként|minden év(?:ben)?|év vég(?:e|én|éig)', // i18n-ok Erkennungswörter
+  'anual|în fiecare an|sf[âî]r[șş]itul(?:ui)? (?:anului|fiecărui an)', 'ежегодно|годишно|всяка година|края на (?:годината|всяка година|календарната година)', // i18n-ok Erkennungswörter
+  'vuosittain|joka vuosi|(?:jokaisen |kunkin )?vuoden (?:loppuun|lopussa)', 'årligen|varje år|årets slut|slutet av (?:året|varje år|kalenderåret)|årsskiftet', // i18n-ok Erkennungswörter
+  'årligt?|hvert år|årets (?:slutt|slutning|udgang)|(?:slutten|udgangen|slutningen) af (?:året|hvert år|kalenderåret)|(?:slutten|utgangen) av (?:året|hvert år|kalenderåret)|årsskiftet?', // i18n-ok Erkennungswörter
+].join('|')})(?![a-z\\u00C0-\\u024F\\u0400-\\u04FF])`, 'i'); // i18n-ok Erkennungswörter, werden nie angezeigt
+/** Kündigen, in allen Sprachen. „angekündigt“ gehört nicht dazu. */
+const KUENDIGEN = new RegExp(`(?:^|[^a-z\\u00C0-\\u024F\\u0400-\\u04FF])(?:${[
+  '(?!an)[a-zäöüß]*k(?:ü|ue)nd(?:ig|bar)', // i18n-ok Erkennungswörter
+  'cancel|terminat|notice period|give notice|notice to quit|résili|dénonc|préavis|annul(?:er|é|ation|able)|disdett|disdir|disdic|reced|recess|rescind', // i18n-ok Erkennungswörter
+  'wypowied|wypowiad|rezygn|rozwiąz|anulow|výpov|vypov|odstoup|rezili|den?un[țţ]|renun[țţ]|anul(?:are|a[țţ]i|ează)|прекрат|предизвест|разтрог|анулир', // i18n-ok Erkennungswörter
+  '(?:säg(?:a|er|s)?|sag[td]s?|si(?:er|es)?|sig(?:e|er|es)?|zeg(?:t|gen)?)\\s(?:[^.]{0,40}\\s)?(?:upp|opp|op)(?![a-z\\u00C0-\\u024F\\u0400-\\u04FF])|mond(?:d|ja|juk|hatod|ható)? fel|sano\\S*\\s[^.]{0,40}irti', // i18n-ok Erkennungswörter
+].join('|')})|${'opzeg|opgezegd|felmond|lemond|irtisan|uppsäg|uppsag|avbeställ|oppsig|oppsag|avbestill|opsig|opsag|afbestil'}`, 'i'); // i18n-ok Erkennungswörter
+/** „Der Vertrag verlängert sich“, „Ende des Abos“: beides muss dastehen. „Fristverlängerung“ allein zählt nicht. */
+const LAEUFT_WEITER = new RegExp([
+  'verläng|beend|endet|renew|exten(?:d|sion)|prolong|expire|renouvel|recondu|prorog|échéance|rinnov|prolung|scad(?:e|enza)|verleng|beëindig', // i18n-ok Erkennungswörter
+  'przedłuż|odnow|odnaw|zakończ|prodlouž|prodluž|obnov|ukonč|zruš|hosszabb|megúj|megszün|prelung|re[iî]nno|încet|удълж|поднов|продълж|изтич', // i18n-ok Erkennungswörter
+  'jatku|uusiu|päätty|förläng|förny|avslut|upphör|forleng|forny|opphør|forlæng|afslut|ophør', // i18n-ok Erkennungswörter
+].join('|'), 'i');
+const VERTRAG = new RegExp([
+  'vertrag|abos?(?![a-z])|abonn|mitglied|versicherung|poli[zc]|laufzeit|automat|contra(?:t|ct)|subscription|membership|insurance|agreement|tenancy|adhésion|assurance|tacit', // i18n-ok Erkennungswörter
+  'iscrizion|assicuraz|lidmaatschap|verzekering|polis|overeenkomst|stilzwijgend|um[oó]w|abonament|subskryp|członkost|ubezpiecz|sml[ou]+v|předplat|členstv|pojiš|pojist', // i18n-ok Erkennungswörter
+  'szerződés|előfizet|tagság|biztosít|asigur|poli[țţ]|договор|абонамент|членств|застрахов|полиц|автоматич|sopimu|tilau|jäseny|vakuutu', // i18n-ok Erkennungswörter
+  'avtal|medlemskap|försäkring|prenumeration|kontrakt|forsikring|aftale|medlemskab', // i18n-ok Erkennungswörter
+].join('|'), 'i');
+/** Kommt der Termin wieder, zählt der nächste: Ein verpasster Kündigungstermin kostet ein ganzes Vertragsjahr, eine Erinnerung zu viel nichts. */
+const kommtWieder = (text: string): boolean => JAEHRLICH.test(text) || KUENDIGEN.test(text) || (LAEUFT_WEITER.test(text) && VERTRAG.test(text));
+const gleicherTag = (a: Date, b: Date) => a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
 const dayStart = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate());
 
 // Datum ohne Jahr: nächstes Vorkommen ab dem Bezugstag (bis 31 Tage zurück = selbes Jahr).
 function withGuessedYear(m: number, d: number, ref: Date): Date | null {
   const floor = new Date(ref.getFullYear(), ref.getMonth(), ref.getDate() - 31);
-  for (let y = ref.getFullYear(); y <= ref.getFullYear() + 4; y++) {
+  // ab dem Vorjahr: Am 5. Jänner gehört „bis 28.12.“ zum Dezember davor
+  for (let y = ref.getFullYear() - 1; y <= ref.getFullYear() + 4; y++) {
     const dt = makeDate(y, m, d);
     if (dt && dt >= floor) return dt;
   }
@@ -357,6 +393,17 @@ export function parseDeadlineDate(
     if (vorTag[i] && roles[i] === 'end') tokens[i] = { ...tokens[i], date: new Date(d.getFullYear(), d.getMonth(), d.getDate() - 1) };
   }
 
+  // Kommt der Termin jedes Jahr wieder und steht kein Jahr dabei, gilt der nächste, nicht der gerade vergangene
+  const jaehrlich = kommtWieder(text);
+  if (jaehrlich) {
+    const heute = dayStart(ref);
+    tokens.forEach((t, i) => {
+      if (!t.guessed || t.date >= heute) return;
+      const [y, m, d] = [t.date.getFullYear() + 1, t.date.getMonth() + 1, t.date.getDate()];
+      tokens[i] = { ...t, date: makeDate(y, m, d) ?? makeDate(y, m, d - 1) ?? t.date }; // 29.02. → 28.02.
+    });
+  }
+
   let pool = tokens.filter((_, i) => roles[i] === 'end');
   if (!pool.length) pool = tokens.filter((_, i) => roles[i] !== 'start');
   if (!pool.length) pool = tokens;
@@ -369,6 +416,15 @@ export function parseDeadlineDate(
     // „vor dem 15.“, und die KI nennt den 15.: Es bleibt beim 14., auch wenn der schon vorbei ist
     const vorher = tokens.some((t, i) => vorTag[i] && t.date === textDate);
     if (vorher && isoOf(aiDate) === isoOf(new Date(textDate.getFullYear(), textDate.getMonth(), textDate.getDate() + 1))) return { date: textDate, source: 'text', guessedYear: false };
+    // Im Text fehlt das Jahr, und die KI nennt denselben Tag in einem früheren Jahr: Es gilt, was näher am Bezugstag liegt.
+    // Liegt das Datum der KI weiter weg, hat sie sich im Jahr geirrt, und bei Gleichstand bleibt es bei der Erinnerung.
+    if (guessedYear && !jaehrlich) {
+      const morgen = new Date(textDate.getFullYear(), textDate.getMonth(), textDate.getDate() + 1);
+      const ki = gleicherTag(aiDate, textDate) ? aiDate
+        : vorher && gleicherTag(aiDate, morgen) ? new Date(aiDate.getFullYear(), aiDate.getMonth(), aiDate.getDate() - 1) : null;
+      const vorbei = ki ? (daysUntilDeadline(ref, ki) ?? 0) : 0; // Tage seit dem Datum der KI
+      if (vorbei > 0 && vorbei < (daysUntilDeadline(textDate, ref) ?? 0)) return { date: ki, source: 'ai', guessedYear: true };
+    }
     const chosen = pickConservative([aiDate, textDate], ref);
     return chosen === aiDate
       ? { date: aiDate, source: 'ai', guessedYear: false }
