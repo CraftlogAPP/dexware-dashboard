@@ -1,12 +1,19 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import type { AppConfig } from '../apps/registry';
-import { netzFuer, sitzungsSchluessel } from './anmeldeNetz';
+import { netzFuer, sitzungsSchluessel, wiederDa, type Verbindung } from './anmeldeNetz';
 import { $t } from '../i18n/index.ts';
 import '../i18n/de/rahmen.ts';
 
 // Ein Client pro App, gecacht — jede App ist ein eigenes Supabase-Projekt.
 // storageKey ist pro App namespaced, damit Sessions sich nicht überschreiben.
 const clients = new Map<string, SupabaseClient>();
+const verbindungen: Verbindung[] = [];
+
+if (typeof window !== 'undefined') {
+  const nachsehen = () => verbindungen.forEach(wiederDa);
+  window.addEventListener('online', nachsehen);
+  document.addEventListener('visibilitychange', () => document.visibilityState === 'visible' && nachsehen());
+}
 
 export function getClient(app: AppConfig): SupabaseClient {
   if (!app.supabase) {
@@ -14,7 +21,8 @@ export function getClient(app: AppConfig): SupabaseClient {
   }
   let client = clients.get(app.id);
   if (!client) {
-    client = createClient(app.supabase.url, app.supabase.anonKey, {
+    const v: Verbindung = { appId: app.id, url: app.supabase.url, anonKey: app.supabase.anonKey, client: () => clients.get(app.id) };
+    client = createClient(v.url, v.anonKey, {
       auth: {
         storageKey: sitzungsSchluessel(app.id),
         persistSession: true,
@@ -24,9 +32,10 @@ export function getClient(app: AppConfig): SupabaseClient {
         detectSessionInUrl: true,
         flowType: 'pkce',
       },
-      global: { fetch: netzFuer(app.id) },
+      global: { fetch: netzFuer(v) },
     });
     clients.set(app.id, client);
+    verbindungen.push(v);
   }
   return client;
 }

@@ -1,8 +1,17 @@
-// Netz-Zugriff der Server-Verbindungen (supabaseClients.ts). Fast alles geht unverändert hinaus. Ausnahme:
+// Netz-Zugriff der Server-Verbindungen (supabaseClients.ts). Mit Anmeldung geht alles unverändert hinaus. Drei Ausnahmen:
 //
-// ABMELDEN: Die Anmelde-Bibliothek schickt die Abmeldung ohne Zeitgrenze, und bei abgelaufener Anmeldung versucht sie
-// vorher bis zu 25 Sekunden lang, sie zu erneuern. Hat der Nutzer sich inzwischen für „Angemeldet bleiben“ entschieden,
-// darf eine verspätete Abmeldung nicht doch noch hinausgehen (Funkloch in der Nacht: Ohne Netz käme er nicht mehr hinein).
+// 1. ABMELDEN: Die Anmelde-Bibliothek schickt die Abmeldung ohne Zeitgrenze, und bei abgelaufener Anmeldung versucht sie
+//    vorher bis zu 25 Sekunden lang, sie zu erneuern. Hat der Nutzer sich inzwischen für „Angemeldet bleiben“ entschieden,
+//    darf eine verspätete Abmeldung nicht doch noch hinausgehen (Funkloch in der Nacht: Ohne Netz käme er nicht mehr hinein).
+//
+// 2. DATEN NIE OHNE ANMELDUNG: Läuft die Anmeldung im Funkloch ab, schickt die Bibliothek danach alles mit dem öffentlichen
+//    Schlüssel, nach der Rückkehr des Netzes noch bis zu einer Minute lang. Der Server antwortet darauf mit einer leeren
+//    Liste statt mit einem Fehler: Die Seite zeigte „0 Objekte“ und merkte sich das auch noch für unterwegs. Solche Anfragen
+//    gehen hier nicht hinaus. Zuerst wird die Anmeldung erneuert; geht das nicht, gilt es als „kein Netz“. Dann bleibt die
+//    gemerkte Liste stehen, und Wartendes wird später gesendet. (Seiten ohne Anmeldung nutzen diese Verbindungen nicht.)
+//
+// 3. ANMELDE-SERVER ANTWORTET NICHT: nach 20 Sekunden aufgeben, sonst warten alle Anfragen für immer mit.
+import type { SupabaseClient } from '@supabase/supabase-js';
 
 /** Je App der letzte Versuch, sich am Server abzumelden. Abgebrochen = es darf keine Abmeldung mehr hinaus. */
 const versuche = new Map<string, AbortController>();
@@ -18,15 +27,109 @@ export function abmeldeVersuch(appId: string): AbortController {
   return v;
 }
 
+/** So lange wartet eine Anfrage an den Anmelde-Server. */
+export const ANMELDE_FRIST_MS = 20_000;
+/** So lange dauert höchstens die Nachfrage, ob der Anmelde-Server wieder da ist. */
+export const NACHFRAGE_FRIST_MS = 5_000;
+/**
+ * Der Server antwortet, kann die Anmeldung aber gerade nicht erneuern (5xx): so lange nicht noch einmal versuchen, wie die
+ * Bibliothek selbst. Öfter wäre gefährlich: Auf „zu viele Anfragen“ (429) meldet sie eine abgelaufene Anmeldung ganz ab.
+ */
+export const PAUSE_MS = 60_000;
+
+/** Was der Netz-Zugriff über seine Verbindung wissen muss. */
+export interface Verbindung {
+  appId: string;
+  url: string;
+  anonKey: string;
+  /** Erst nach dem Anlegen da, darum als Funktion */
+  client: () => SupabaseClient | undefined;
+}
+
+const DATEN = /\/(rest|storage|functions)\/v1\//;
+
 const adresse = (input: RequestInfo | URL): string =>
   typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
 
-export function netzFuer(appId: string): typeof fetch {
+/** Wie ein Netzfehler benannt, damit alle Bereiche ihn so behandeln (isNetworkError, dbFehlerArt: „keine Verbindung“). */
+const keineAnmeldung = () => new TypeError('Network request failed (keine gültige Anmeldung)');
+
+/** fetch mit Zeitgrenze; ein eigenes Abbruch-Zeichen des Aufrufers geht vor. */
+async function mitFrist(input: RequestInfo | URL, init: RequestInit | undefined, ms: number): Promise<Response> {
+  if (init?.signal) return fetch(input, init);
+  const ab = new AbortController();
+  const uhr = setTimeout(() => ab.abort(), ms);
+  try {
+    return await fetch(input, { ...init, signal: ab.signal });
+  } finally {
+    clearTimeout(uhr);
+  }
+}
+
+/**
+ * Nach einem gescheiterten Erneuern merkt sich die Bibliothek das eine Minute lang und versucht es nicht noch einmal.
+ * Ist der Server nachweislich wieder da, wird dieser Merker gelöscht. Fehlt er in einer späteren Fassung der Bibliothek,
+ * bleibt es bei der einen Minute (tests/schutz-leere-listen.test.mjs wird dann rot).
+ */
+const merker = (client: SupabaseClient) => client.auth as unknown as { lastRefreshFailure?: unknown };
+
+const laufend = new Map<string, Promise<string | null>>();
+const pauseBis = new Map<string, number>();
+
+/** Gültiges Zugriffszeichen holen, wenn eine Anmeldung gespeichert ist. null = gerade nicht möglich. Höchstens einmal gleichzeitig. */
+function anmeldungHolen(v: Verbindung): Promise<string | null> {
+  const schon = laufend.get(v.appId);
+  if (schon) return schon;
+  const neu = (async () => {
+    const client = v.client();
+    if (!client) return null;
+    try {
+      if (!localStorage.getItem(sitzungsSchluessel(v.appId))) return null;
+    } catch {
+      return null; // Browser-Speicher gesperrt
+    }
+    if (Date.now() < (pauseBis.get(v.appId) ?? 0)) return null;
+    try {
+      // Erst kurz nachfragen: Ohne Netz dauerte das Erneuern sonst bei jeder Anfrage 25 Sekunden.
+      const da = await mitFrist(`${v.url}/auth/v1/health`, { headers: { apikey: v.anonKey }, cache: 'no-store' }, NACHFRAGE_FRIST_MS);
+      if (da.status >= 500) return null;
+      if (merker(client).lastRefreshFailure) merker(client).lastRefreshFailure = null;
+      const { data, error } = await client.auth.getSession();
+      if (!data.session && error?.status) pauseBis.set(v.appId, Date.now() + PAUSE_MS); // ohne Status = Netz weg
+      return data.session?.access_token ?? null;
+    } catch {
+      return null;
+    }
+  })();
+  laufend.set(v.appId, neu);
+  void neu.finally(() => laufend.delete(v.appId));
+  return neu;
+}
+
+/** Das Netz ist zurück oder die Seite wieder vorne: eine gescheiterte Erneuerung gleich nachholen. Sonst passiert nichts. */
+export function wiederDa(v: Verbindung): void {
+  const client = v.client();
+  if (client && merker(client).lastRefreshFailure) void anmeldungHolen(v);
+}
+
+export function netzFuer(v: Verbindung): typeof fetch {
   return async (input, init) => {
-    const versuch = versuche.get(appId);
-    if (versuch && adresse(input).includes('/auth/v1/logout')) {
+    const ziel = adresse(input);
+    if (ziel.includes('/auth/v1/')) {
+      const versuch = versuche.get(v.appId);
+      if (!versuch || !ziel.includes('/auth/v1/logout')) return mitFrist(input, init, ANMELDE_FRIST_MS);
       if (versuch.signal.aborted) throw new TypeError('Failed to fetch (Abmelden abgebrochen)');
       return fetch(input, { ...init, signal: versuch.signal });
+    }
+    if (DATEN.test(ziel)) {
+      const kopf = new Headers(init?.headers);
+      const zeichen = kopf.get('Authorization');
+      if (!zeichen || zeichen === `Bearer ${v.anonKey}`) {
+        const frisch = await anmeldungHolen(v);
+        if (!frisch) throw keineAnmeldung();
+        kopf.set('Authorization', `Bearer ${frisch}`);
+        return fetch(input, { ...init, headers: kopf });
+      }
     }
     return fetch(input, init);
   };
