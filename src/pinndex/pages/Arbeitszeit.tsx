@@ -8,6 +8,7 @@ import { useSearchParams } from 'react-router-dom';
 import { ChevronLeft, ChevronRight, FileText, Printer, Settings2, Timer } from 'lucide-react';
 import { LoadGuard, useAsync, useLiveRefresh } from '../../components/ui';
 import { ExcelButton } from '../../components/ExcelButton';
+import { landName, landWahl } from '../../lib/landName';
 import { openReportWindowAfter } from '../../lib/print';
 import { downloadXlsx } from '../../lib/xlsx';
 import { usePinn } from '../context';
@@ -28,9 +29,14 @@ import {
   grundOk,
   istAktiv,
   kennzeichen,
+  excelZone,
+  feiertageAlleFrei,
+  landHinweis,
   lawLandOf,
+  LAENDER,
   LAND_NAME,
   buchOrg,
+  mitFeiertagSchalter,
   mitLand,
   minutenOf,
   monatName,
@@ -53,7 +59,7 @@ import {
 } from '../zeit/logic';
 import { MiniBand } from '../zeit/Tagesband';
 import { arbeitszeitbuchHtml, stundenzettelHtml } from '../zeit/zeitDruck';
-import { ZEIT_TZ, zeitSheets } from '../zeit/zeitExport';
+import { zeitSheets } from '../zeit/zeitExport';
 import { Times } from './Times';
 
 type Reiter = 'person' | 'auftrag';
@@ -189,11 +195,12 @@ function Arbeitszeitbuch() {
       orgName: org.name,
       zeitraum: titel,
       land: lawLandOf(buch.land),
+      zone: excelZone(orgRoh.land),
       ohneLand: !orgRoh.land,
       personen: liste,
       now: n,
     });
-    await downloadXlsx(`Laufzettel_Arbeitszeiten_${dayKey(from).slice(0, 7)}`, sheets, { title: `Laufzettel Arbeitszeiten ${titel}`, creator: 'Laufzettel', timeZone: ZEIT_TZ });
+    await downloadXlsx(`Laufzettel_Arbeitszeiten_${dayKey(from).slice(0, 7)}`, sheets, { title: `Laufzettel Arbeitszeiten ${titel}`, creator: 'Laufzettel', timeZone: excelZone(orgRoh.land) });
   }
 
   const tagZeile = tagOffen ? tage.find((t) => t.key === tagOffen) ?? null : null;
@@ -837,15 +844,24 @@ const TAGE_REIHE: [number, string][] = [
   [0, 'So'],
 ];
 
+const DACH_WAHL = LAENDER.map((l) => ({ value: l as string, label: LAND_NAME[l] }));
+
 function Einstellungen({ onSaved }: { onSaved: () => void }) {
   const { data, org } = usePinn();
   const [an, setAn] = useState(!!org.zeit_an);
-  const [land, setLand] = useState<'AT' | 'DE' | 'CH' | ''>(org.land ?? '');
+  const [land, setLand] = useState<string>(org.land ?? '');
+  const [frei, setFrei] = useState<boolean | null>(org.feiertag_frei ?? null);
   const [std, setStd] = useState(org.soll_woche_min ? String(Math.round((org.soll_woche_min / 60) * 100) / 100).replace('.', ',') : '');
   const [tage, setTage] = useState<number[]>(org.soll_tage?.length ? org.soll_tage : [1, 2, 3, 4, 5]);
   const [busy, setBusy] = useState(false);
   const [meldung, setMeldung] = useState<{ ok: boolean; text: string } | null>(null);
   const [offen, setOffen] = useState(!org.zeit_an);
+
+  // anderes Land als DE/AT/CH: neutral, mit seinen Feiertagen (wie die App)
+  const anderes = lawLandOf(land) === 'XX';
+  const mitSchalter = mitFeiertagSchalter(land, org);
+  const alleFrei = feiertageAlleFrei(land, frei);
+  const satz = landHinweis(land, landName(land), frei);
 
   async function speichern() {
     setMeldung(null);
@@ -854,7 +870,7 @@ function Einstellungen({ onSaved }: { onSaved: () => void }) {
     if (min !== null && !tage.length) return setMeldung({ ok: false, text: 'Bitte mindestens einen Arbeitstag wählen.' });
     setBusy(true);
     try {
-      await data.setZeitEinstellungen({ zeit_an: an, land: land || null, soll_woche_min: min, soll_tage: [...tage].sort((a, b) => a - b) });
+      await data.setZeitEinstellungen({ zeit_an: an, land: land || null, soll_woche_min: min, soll_tage: [...tage].sort((a, b) => a - b), ...(mitSchalter && frei !== (org.feiertag_frei ?? null) ? { feiertag_frei: frei } : {}) });
       onSaved();
       setMeldung({ ok: true, text: 'Gespeichert.' });
     } catch (e) {
@@ -870,25 +886,34 @@ function Einstellungen({ onSaved }: { onSaved: () => void }) {
         <b>
           <Settings2 className="i" aria-hidden /> Einstellungen Zeiterfassung
         </b>
-        <span className="muted small"> — {org.zeit_an ? 'an' : 'aus'} · {org.land ? LAND_NAME[org.land] : 'Land nicht gewählt'} · {sollText(sollOf(org))}</span>
+        <span className="muted small"> — {org.zeit_an ? 'an' : 'aus'} · {org.land ? landName(org.land) : 'Land nicht gewählt'} · {sollText(sollOf(org))}</span>
       </summary>
       <div style={{ marginTop: 12 }}>
         <button type="button" role="switch" aria-checked={an} className={`pinn-switch plain${an ? ' on' : ''}`} onClick={() => setAn(!an)}>
           <span className="pinn-switch-knob" aria-hidden /> Zeiterfassung {an ? 'an' : 'aus'}
         </button>
         <p className="muted small">
-          Die App stempelt aus „Arbeit starten“/„Fertig“, „Pause“ und „Feierabend“ — ohne Standort. Du bist als Betrieb für die Arbeitszeitaufzeichnung
-          verantwortlich: Sag deinem Team Bescheid, dass Chef und Büro die Zeiten sehen. Gibt es einen Betriebsrat, kann eine Betriebsvereinbarung nötig sein (AT §§ 96, 96a ArbVG; DE § 87
-          Abs. 1 Nr. 6 BetrVG).
+          Die App stempelt aus „Arbeit starten“/„Fertig“, „Pause“ und „Feierabend“ — ohne Standort.{' '}
+          {anderes ? (
+            'Informiere dein Team vorher. Welche Regeln für die Aufzeichnung gelten, hängt vom Land ab.'
+          ) : (
+            <>
+              Du bist als Betrieb für die Arbeitszeitaufzeichnung
+              verantwortlich: Sag deinem Team Bescheid, dass Chef und Büro die Zeiten sehen. Gibt es einen Betriebsrat, kann eine Betriebsvereinbarung nötig sein (AT §§ 96, 96a ArbVG; DE § 87
+              Abs. 1 Nr. 6 BetrVG).
+            </>
+          )}
         </p>
         <div className="zt-settings">
           <label className="field">
             Land (Gesetzes-Hinweise, Feiertage)
-            <select value={land} onChange={(e) => setLand(e.target.value as typeof land)}>
+            <select value={land} onChange={(e) => setLand(e.target.value)}>
               <option value="">Bitte wählen</option>
-              <option value="AT">Österreich</option>
-              <option value="DE">Deutschland</option>
-              <option value="CH">Schweiz</option>
+              {landWahl(DACH_WAHL, org.land ?? '').map((o) => (
+                <option key={o.value} value={o.value}>
+                  {o.label}
+                </option>
+              ))}
             </select>
           </label>
           <label className="field">
@@ -906,6 +931,19 @@ function Einstellungen({ onSaved }: { onSaved: () => void }) {
             </div>
           </div>
         </div>
+        {satz && (
+          <p className="muted small" style={{ marginTop: 10 }}>
+            {satz}
+          </p>
+        )}
+        {mitSchalter && (
+          <>
+            <button type="button" role="switch" aria-checked={alleFrei} className={`pinn-switch plain${alleFrei ? ' on' : ''}`} onClick={() => setFrei(!alleFrei)}>
+              <span className="pinn-switch-knob" aria-hidden /> An Feiertagen kein Soll
+            </button>
+            <p className="muted small">Einschalten, wenn dein Betrieb an den landesweiten Feiertagen geschlossen hat.</p>
+          </>
+        )}
         <div className="row" style={{ gap: 10, marginTop: 12 }}>
           <button type="button" className="btn small" onClick={() => void speichern()} disabled={busy}>
             {busy ? 'Speichert …' : 'Einstellungen speichern'}

@@ -11,17 +11,19 @@
 //  - Hinweise (leise, nie Sperre): Pause (AT § 11 AZG / DE § 4 ArbZG / CH Art. 15 ArG), Höchstarbeitszeit (AT 12 Std.
 //    § 9 AZG / DE 10 Std. § 3 ArbZG / CH keine Tagesgrenze), Ruhezeit 11 Std. (§ 12 AZG / § 5 ArbZG / Art. 15a ArG),
 //    Ende fehlt, Überschneidung.
-//  - Feiertage bundesweit (AT/DE/CH) wie AngebotDex (installateurdex/planung/zeitbuch.ts holidays).
-//  - Soll/Saldo nur, wenn der Betrieb eine Normalarbeitszeit gesetzt hat (org.soll_woche_min + soll_tage); Feiertage ohne Soll.
+//  - Feiertage bundesweit (AT/DE/CH) wie AngebotDex (installateurdex/planung/zeitbuch.ts holidays); andere Länder: feiertageLand.ts.
+//  - Soll/Saldo nur, wenn der Betrieb eine Normalarbeitszeit gesetzt hat (org.soll_woche_min + soll_tage); Feiertage ohne Soll —
+//    außerhalb von DE/AT/CH nur, wo das Arbeitsrecht frei gibt oder „An Feiertagen kein Soll“ an ist (feiertageAlleFrei).
 // Suite-Datumsregel: Kalendertage immer LOKAL (dayKey), nie über toISOString().slice(0, 10).
 
 import { addDays, dayKey, MONTHS, parseDay, startOfDay, WD_SHORT } from '../logic';
 import type { PinnOrg, ZeitAenderung, ZeitArt, ZeitBlock } from '../types';
+import { alleTageFrei, einzelneTageFrei, feiertagSollWaehlbar, hatLandFeiertage, landFeiertage, osterSonntag } from './feiertageLand';
 
 export const ART_LABEL: Record<ZeitArt, string> = { auftrag: 'Beim Kunden', fahrt: 'Fahrt & Sonstiges', sonst: 'Arbeit', pause: 'Pause' };
 export const ARTEN: ZeitArt[] = ['auftrag', 'fahrt', 'sonst', 'pause'];
 
-/** XX = Land, dessen Arbeitszeitrecht hier nicht hinterlegt ist: keine Gesetzes-Hinweise, keine Feiertage, neutraler Titel */
+/** XX = Land, dessen Arbeitszeitrecht hier nicht hinterlegt ist: keine Gesetzes-Hinweise, neutraler Titel (Feiertage: feiertagsLand) */
 export type LawLand = 'AT' | 'DE' | 'CH' | 'XX';
 /** Ohne Angabe gilt Österreich — die Aufrufer setzen vorher mitLand/buchOrg ein; jedes andere Land bekommt nie fremdes Recht, sondern XX. */
 export const lawLandOf = (land: string | null | undefined): LawLand => (!land || land === 'AT' ? 'AT' : land === 'DE' || land === 'CH' ? land : 'XX');
@@ -33,6 +35,8 @@ const LAW = {
 } as const;
 export const lawName = (l: LawLand) => LAW[l].name;
 export const lawBuch = (l: LawLand) => LAW[l].buch;
+/** Stunden je Auftrag sind kein Arbeitszeitbuch; die Gesetze nur in AT, DE und CH nennen (dort immer derselbe Satz) */
+export const keineAufzeichnung = (l: LawLand) => `Keine Arbeitszeitaufzeichnung${l === 'XX' ? '' : ' im Sinne von § 16 Abs. 2 ArbZG bzw. § 26 AZG'} (Pausen, Fahrten außerhalb von Aufträgen fehlen).`;
 
 /** Länder, die der Betrieb wählen kann (Spalte org.land) */
 export type OrgLand = 'AT' | 'DE' | 'CH';
@@ -52,9 +56,18 @@ export const zeitzonenLand = (zone: string = geraeteZone()): OrgLand | null => Z
 export const mitLand = <T extends Pick<PinnOrg, 'land'>>(org: T, zone?: string): T => (org.land ? org : { ...org, land: zeitzonenLand(zone) });
 /**
  * Für das Arbeitszeitbuch: muss für alle Personen eines Betriebs gleich sein, darf also nie vom Gerät abhängen. Ohne gewähltes
- * Land daher neutral: kein Paragraf, keine Gesetzes-Hinweise, keine Feiertage und deshalb auch kein Soll/Saldo.
+ * Land daher neutral: kein Paragraf, keine Gesetzes-Hinweise, keine Feiertage und deshalb auch kein Soll/Saldo. Ein gewähltes
+ * Land ohne Feiertagsliste (Ungarn) behält sein Land, hat aber ebenfalls kein Soll: Sonst zählte der 1. Jänner als Arbeitstag
+ * und der Saldo wäre zu niedrig (landHinweis sagt das unter der Länderwahl).
  */
-export const buchOrg = <T extends PinnOrg>(org: T): T => (org.land ? org : { ...org, land: 'XX', soll_woche_min: null });
+export const buchOrg = <T extends PinnOrg>(org: T): T => {
+  if (!org.land) return { ...org, land: 'XX', soll_woche_min: null };
+  return lawLandOf(org.land) !== 'XX' || hatLandFeiertage(org.land) ? org : { ...org, soll_woche_min: null };
+};
+
+/** Uhrzeiten in Excel: Zeitzone des Landes. Nicht genannt = dieselbe Uhrzeit wie Berlin, Wien und Zürich. */
+const EXCEL_ZONE: Readonly<Record<string, string>> = { GB: 'Europe/London', IE: 'Europe/Dublin', FI: 'Europe/Helsinki', RO: 'Europe/Bucharest', BG: 'Europe/Sofia' };
+export const excelZone = (land: string | null | undefined): string => EXCEL_ZONE[land ?? ''] ?? 'Europe/Berlin';
 
 /** Nachtrag eingespielt? (die Spalte org.zeit_an gibt es) */
 export const zeitVerfuegbar = (org: Pick<PinnOrg, 'zeit_an'>) => typeof org.zeit_an === 'boolean';
@@ -175,9 +188,15 @@ export function pauseNoetig(arbeit: number, land: LawLand): number {
   return arbeit > 9 * 60 && land === 'DE' ? 45 : arbeit > 6 * 60 ? 30 : 0;
 }
 
-/** Gesetzliche Feiertage bundesweit (JJJJ-MM-TT → Name) — gleiche Liste wie AngebotDex holidays() ohne Bundesland. */
-export function feiertage(year: number, land: LawLand): Map<string, string> {
+/** Land für die Feiertage: wie lawLandOf, andere Länder mit eigener Liste unter ihrem Code (XX = keine Liste) */
+export const feiertagsLand = (land: string | null | undefined): string => {
+  const l = lawLandOf(land);
+  return l === 'XX' && hatLandFeiertage(land) ? land : l;
+};
+/** Gesetzliche Feiertage bundesweit (JJJJ-MM-TT → Name) — DE/AT/CH: gleiche Liste wie AngebotDex holidays() ohne Bundesland. */
+export function feiertage(year: number, land: string): Map<string, string> {
   if (land === 'XX') return new Map();
+  if (hatLandFeiertage(land)) return new Map([...andereFeiertage(year, land)].map(([k, f]) => [k, f.name]));
   const e = osterSonntag(year);
   const rel = (n: number) => dayKey(addDays(e, n));
   const fix = (m: number, d: number) => `${year}-${pad(m)}-${pad(d)}`;
@@ -189,12 +208,26 @@ export function feiertage(year: number, land: LawLand): Map<string, string> {
         : [[fix(1, 1), 'Neujahr'], [fix(1, 6), 'Heilige Drei Könige'], [rel(1), 'Ostermontag'], [fix(5, 1), 'Staatsfeiertag'], [rel(39), 'Christi Himmelfahrt'], [rel(50), 'Pfingstmontag'], [rel(60), 'Fronleichnam'], [fix(8, 15), 'Mariä Himmelfahrt'], [fix(10, 26), 'Nationalfeiertag'], [fix(11, 1), 'Allerheiligen'], [fix(12, 8), 'Mariä Empfängnis'], [fix(12, 25), 'Christtag'], [fix(12, 26), 'Stefanitag']];
   return new Map(list);
 }
-function osterSonntag(y: number): Date {
-  const a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4;
-  const f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30;
-  const i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451);
-  const month = Math.floor((h + l - 7 * m + 114) / 31), day = ((h + l - 7 * m + 114) % 31) + 1;
-  return new Date(y, month - 1, day);
+const andereFeiertage = (year: number, land: string) => landFeiertage(land, year, (name) => `${name} (Ersatztag)`);
+/** Steht „An Feiertagen kein Soll“ an? Wo das Gesetz bestimmt, zählt die Angabe des Betriebs nicht. */
+export const feiertageAlleFrei = (land: string | null | undefined, gewaehlt?: boolean | null): boolean => (feiertagSollWaehlbar(land) ? gewaehlt : null) ?? alleTageFrei(land);
+/** Davon die Tage ohne Soll: DE/AT/CH alle, andere Länder alle (feiertageAlleFrei) oder nur die, an denen das Gesetz frei gibt */
+export function feiertageOhneSoll(year: number, land: string, gewaehlt?: boolean | null): Map<string, string> {
+  if (!hatLandFeiertage(land) || feiertageAlleFrei(land, gewaehlt)) return feiertage(year, land);
+  if (alleTageFrei(land)) return new Map(); // umstellbar und ausgeschaltet (Italien)
+  return new Map([...andereFeiertage(year, land)].filter(([, f]) => f.frei).map(([k, f]) => [k, f.name]));
+}
+/** Schalter „An Feiertagen kein Soll“: nur wo der Betrieb das festlegt und der Server die Angabe kennt */
+export const mitFeiertagSchalter = (land: string | null | undefined, org: Pick<PinnOrg, 'feiertag_frei'>): boolean => org.feiertag_frei !== undefined && feiertagSollWaehlbar(land);
+/** Satz unter der Länderwahl für ein anderes Land als DE/AT/CH, Wort für Wort wie in der App; sonst null. name = Name des Landes */
+export function landHinweis(land: string | null | undefined, name: string, gewaehlt?: boolean | null): string | null {
+  if (!land || lawLandOf(land) !== 'XX') return null;
+  if (!hatLandFeiertage(land))
+    return 'Für dein Land sind keine Pausenregeln und keine Feiertage hinterlegt. In der App zählt ein Feiertag beim Soll wie ein normaler Arbeitstag. Im Arbeitszeitbuch steht kein Soll.';
+  if (feiertageAlleFrei(land, gewaehlt)) return `${name}: Die App zeigt die landesweiten Feiertage und zählt dort kein Soll. Regionale Feiertage und Pausenregeln sind nicht hinterlegt.`;
+  return einzelneTageFrei(land)
+    ? `${name}: Die App zeigt die landesweiten Feiertage. Beim Soll zählen sie wie ein normaler Arbeitstag, außer das Gesetz gibt an dem Tag frei. Regionale Feiertage und Pausenregeln sind nicht hinterlegt.`
+    : `${name}: Die App zeigt die landesweiten Feiertage. Beim Soll zählen sie wie ein normaler Arbeitstag. Regionale Feiertage und Pausenregeln sind nicht hinterlegt.`;
 }
 
 // ---------------------------------------------------------------- Soll (Normalarbeitszeit des Betriebs)
@@ -210,7 +243,7 @@ export function sollOf(org: Pick<PinnOrg, 'soll_woche_min' | 'soll_tage'>): Soll
   const tage = (org.soll_tage ?? []).filter((d) => Number.isInteger(d) && d >= 0 && d <= 6);
   return typeof w === 'number' && w > 0 && tage.length ? { wocheMin: w, tage: [...new Set(tage)] } : null;
 }
-/** Tagessoll: Wochensoll gleichmäßig auf die Arbeitstage (Restminuten ab Montag), Feiertage 0 — wie AngebotDex dayTarget. */
+/** Tagessoll: Wochensoll gleichmäßig auf die Arbeitstage (Restminuten ab Montag), Feiertage ohne Soll 0 — wie AngebotDex dayTarget. */
 export function tagesSoll(s: Soll | null, d: Date, hol: Map<string, string>): number {
   if (!s || !s.tage.includes(d.getDay()) || hol.has(dayKey(d))) return 0;
   const order = WOCHE.filter((x) => s.tage.includes(x));
@@ -283,7 +316,7 @@ export function ueberschneidungen(blocks: ZeitBlock[], now: number): Set<string>
  * Jeder Kalendertag im Zeitraum [from, to) für EINE Person. blocks = Blöcke dieser Person (mit etwas Vorlauf geladen, damit
  * die Ruhezeit zum Vortag stimmt).
  */
-export function tageDerPerson(blocks: ZeitBlock[], from: Date, to: Date, org: Pick<PinnOrg, 'land' | 'soll_woche_min' | 'soll_tage'>, now: number): TagZeile[] {
+export function tageDerPerson(blocks: ZeitBlock[], from: Date, to: Date, org: Pick<PinnOrg, 'land' | 'soll_woche_min' | 'soll_tage' | 'feiertag_frei'>, now: number): TagZeile[] {
   const land = lawLandOf(org.land);
   const soll = sollOf(org);
   const ks = ketten(blocks, now);
@@ -294,7 +327,12 @@ export function tageDerPerson(blocks: ZeitBlock[], from: Date, to: Date, org: Pi
     kettenJeTag.set(key, [...(kettenJeTag.get(key) ?? []), k]);
   });
   const hol = new Map<string, string>();
-  for (let y = from.getFullYear(); y <= addDays(to, -1).getFullYear(); y++) feiertage(y, land).forEach((v, k) => hol.set(k, v));
+  const ohneSoll = new Map<string, string>();
+  const fl = feiertagsLand(org.land);
+  for (let y = from.getFullYear(); y <= addDays(to, -1).getFullYear(); y++) {
+    feiertage(y, fl).forEach((v, k) => hol.set(k, v));
+    feiertageOhneSoll(y, fl, org.feiertag_frei).forEach((v, k) => ohneSoll.set(k, v));
+  }
   const out: TagZeile[] = [];
   for (let d = startOfDay(from); d < to; d = addDays(d, 1)) {
     const key = dayKey(d);
@@ -333,7 +371,7 @@ export function tageDerPerson(blocks: ZeitBlock[], from: Date, to: Date, org: Pi
       summen: sum,
       kunden,
       feiertag: hol.get(key) ?? null,
-      soll: tagesSoll(soll, d, hol),
+      soll: tagesSoll(soll, d, ohneSoll),
       hinweise,
       korrigiert: [...list, ...gestrichen].some((b) => !!b.korrigiert_am),
       nachgereicht: list.some((b) => !!b.nachgereicht_am),

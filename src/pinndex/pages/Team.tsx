@@ -10,6 +10,12 @@ import { usePinn } from '../context';
 import { ddmmyyyy, memberColor, memberName } from '../logic';
 import { Avatar, ThemeSwitch } from '../parts';
 import { ROLE_LABEL, type PinnMember, type PinnRole } from '../types';
+import { lawLandOf } from '../zeit/logic';
+
+/** Standort beim Starten/Beenden: Regeln nur für AT, DE und CH nennen, sonst der neutrale Satz der App (standortHinweisAndere) */
+const STANDORT_DACH =
+  'In Österreich braucht das je nach Betrieb die Zustimmung jedes Mitarbeiters (§ 10 AVRAG), mit Betriebsrat eine Betriebsvereinbarung (§ 96 ArbVG). In Deutschland bestimmt ein Betriebsrat mit (§ 87 Abs. 1 Nr. 6 BetrVG). In der Schweiz darf es nicht dazu dienen, das Verhalten der Mitarbeiter zu überwachen (Art. 26 ArGV 3).';
+const STANDORT_ANDERE = 'Welche Regeln dafür gelten, hängt vom Land ab — kläre das vor dem Einschalten.';
 
 export function Team() {
   const { data, org, members, isOwner, canTeamCode, me, reloadMembers, refreshOrg } = usePinn();
@@ -18,6 +24,7 @@ export function Team() {
     async () => (canTeamCode ? { code: await data.teamCode(false), seats: isOwner ? await data.seats() : null } : null),
     [data, canTeamCode, isOwner],
   );
+  const standortRegeln = lawLandOf(org.land) === 'XX' ? STANDORT_ANDERE : STANDORT_DACH;
   const [busy, setBusy] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
   const [editOrg, setEditOrg] = useState(false);
@@ -157,7 +164,7 @@ export function Team() {
               if (
                 !org.share_location &&
                 !window.confirm(
-                  'Standort beim Starten/Beenden einschalten?\n\nJeweils einmal beim Tippen auf „Arbeit starten“, „Weiter“ und „Fertig“ — sonst nie, keine Dauer-Ortung.\n\nBitte informiere dein Team vorher und hol die Zustimmung ein. In Österreich braucht das je nach Betrieb die Zustimmung jedes Mitarbeiters (§ 10 AVRAG), mit Betriebsrat eine Betriebsvereinbarung (§ 96 ArbVG). In Deutschland bestimmt ein Betriebsrat mit (§ 87 Abs. 1 Nr. 6 BetrVG). In der Schweiz darf es nicht dazu dienen, das Verhalten der Mitarbeiter zu überwachen (Art. 26 ArGV 3).\n\nDie Zeiterfassung selbst speichert nie einen Standort.',
+                  `Standort beim Starten/Beenden einschalten?\n\nJeweils einmal beim Tippen auf „Arbeit starten“, „Weiter“ und „Fertig“ — sonst nie, keine Dauer-Ortung.\n\nBitte informiere dein Team vorher und hol die Zustimmung ein. ${standortRegeln}\n\nDie Zeiterfassung selbst speichert nie einen Standort.`,
                 )
               )
                 return;
@@ -190,9 +197,7 @@ export function Team() {
           <p className="muted small">
             Jeweils <b>einmal</b> beim Tippen auf „Arbeit starten“, „Weiter“ und „Fertig“ — sonst nie, keine Dauer-Ortung. So steht der Pin auf der
             Übersicht dort, wo die Arbeit begonnen hat („angekommen 08:03“).
-            Bitte informiere dein Team vorher und hol die Zustimmung ein. In Österreich braucht das je nach Betrieb die Zustimmung jedes Mitarbeiters (§ 10 AVRAG), mit Betriebsrat eine Betriebsvereinbarung (§ 96 ArbVG).
-            In Deutschland bestimmt ein Betriebsrat mit (§ 87 Abs. 1 Nr. 6 BetrVG).
-            In der Schweiz darf es nicht dazu dienen, das Verhalten der Mitarbeiter zu überwachen (Art. 26 ArGV 3). Die Zeiterfassung selbst speichert nie einen Standort.
+            Bitte informiere dein Team vorher und hol die Zustimmung ein. {standortRegeln} Die Zeiterfassung selbst speichert nie einen Standort.
           </p>
         </div>
       )}

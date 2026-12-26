@@ -5,7 +5,7 @@
 //   2. „Blöcke“: jeder gezählte Block (gestrichene NICHT)
 //   3. „Gestrichen“: nur wenn es welche gibt (zählen nicht)
 //   4. „Info“: Betrieb, Zeitraum, Stand, Stunden je Person (Summe aus den gerundeten Tageszeilen), Hinweise
-// Zeiten in Ortszeit (Europe/Berlin = Wien/Zürich).
+// Zeiten in Ortszeit des Betriebs (excelZone; Europe/Berlin = Wien/Zürich).
 
 import { excelSerial, type XlsxCell, type XlsxSheet, type XlsxValue } from '../../lib/xlsx';
 import { fmtDateTime } from '../../lib/format';
@@ -16,9 +16,9 @@ export const ZEIT_TZ = 'Europe/Berlin';
 const NOTE =
   'Arbeitsliste für Lohnbüro und Steuerberater — kein Nachweis. Eine Excel-Datei lässt sich ändern; maßgeblich ist das Arbeitszeitbuch aus Laufzettel (mit Verlauf jeder Änderung).';
 
-const sameDay = (a: string, b: string) => excelSerial(a, ZEIT_TZ, true) === excelSerial(b, ZEIT_TZ, true);
+const sameDay = (a: string, b: string, zone: string) => excelSerial(a, zone, true) === excelSerial(b, zone, true);
 /** Ende als Uhrzeit — an einem anderen Tag als der Beginn mit Datum. */
-const endeZelle = (beginn: string, ende: string | null): XlsxValue | XlsxCell => (!ende ? null : sameDay(beginn, ende) ? ende : { v: ende, kind: 'datetime' });
+const endeZelle = (beginn: string, ende: string | null, zone: string): XlsxValue | XlsxCell => (!ende ? null : sameDay(beginn, ende, zone) ? ende : { v: ende, kind: 'datetime' });
 
 export interface ZeitExportPerson {
   name: string;
@@ -27,7 +27,8 @@ export interface ZeitExportPerson {
   blocks: ZeitBlock[];
 }
 
-export function zeitSheets(o: { orgName: string; zeitraum: string; land: LawLand; /** Betrieb hat kein Land gewählt (buchOrg) */ ohneLand?: boolean; personen: ZeitExportPerson[]; now: number }): XlsxSheet[] {
+export function zeitSheets(o: { orgName: string; zeitraum: string; land: LawLand; /** Zeitzone der Uhrzeiten (excelZone), dieselbe wie bei downloadXlsx */ zone?: string; /** Betrieb hat kein Land gewählt (buchOrg) */ ohneLand?: boolean; personen: ZeitExportPerson[]; now: number }): XlsxSheet[] {
+  const zone = o.zone ?? ZEIT_TZ;
   const tageRows: (XlsxValue | XlsxCell)[][] = [];
   const blockRows: (XlsxValue | XlsxCell)[][] = [];
   const strichRows: (XlsxValue | XlsxCell)[][] = [];
@@ -43,7 +44,7 @@ export function zeitSheets(o: { orgName: string; zeitraum: string; land: LawLand
         t.key,
         p.name,
         t.beginn,
-        endeZelle(t.beginn!, t.ende),
+        endeZelle(t.beginn!, t.ende, zone),
         stunden2(t.summen.pause),
         h,
         stunden2(t.summen.kunde),
@@ -61,7 +62,7 @@ export function zeitSheets(o: { orgName: string; zeitraum: string; land: LawLand
         ART_LABEL[b.art],
         b.kunde ?? '',
         b.beginn,
-        endeZelle(b.beginn, b.ende),
+        endeZelle(b.beginn, b.ende, zone),
         b.ende || istAktiv(b) ? stunden2(minutenOf(b, o.now)) : null,
         kennzeichen(b).join(' · '),
       ];

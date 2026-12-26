@@ -29,12 +29,14 @@ export interface PinnOrg {
   share_location?: boolean;
   /** Zeiterfassung an/aus (Laufzettel NACHTRAG-ZEITERFASSUNG-2026-12-01). Fehlt (undefined) = Nachtrag nicht eingespielt. */
   zeit_an?: boolean;
-  /** Land für Gesetzes-Hinweise und Feiertage (leer = AT-Regeln). */
-  land?: 'AT' | 'DE' | 'CH' | null;
+  /** Land als ISO-Kürzel für Gesetzes-Hinweise (nur AT, DE, CH) und Feiertage (leer = AT-Regeln). */
+  land?: string | null;
   /** Normalarbeitszeit je Woche in Minuten (leer = keine Überstunden-Anzeige). */
   soll_woche_min?: number | null;
   /** Arbeitstage 0 = So … 6 = Sa (wie JavaScript). */
   soll_tage?: number[];
+  /** „An Feiertagen kein Soll“, wo der Betrieb das festlegt; leer = Voreinstellung des Landes. Fehlt (undefined) = der Server kennt es nicht. */
+  feiertag_frei?: boolean | null;
   created_at: string;
 }
 
@@ -102,9 +104,10 @@ export interface ZeitKorrektur {
 /** Einstellungen der Zeiterfassung am Betrieb (nur Chef). */
 export interface ZeitEinstellungen {
   zeit_an?: boolean;
-  land?: 'AT' | 'DE' | 'CH' | null;
+  land?: string | null;
   soll_woche_min?: number | null;
   soll_tage?: number[];
+  feiertag_frei?: boolean | null;
 }
 
 export interface PinnMember {

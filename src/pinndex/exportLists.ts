@@ -16,6 +16,7 @@ import { excelSerial, ExportNotice, type XlsxCell, type XlsxSheet, type XlsxValu
 import { fmtDateTime } from '../lib/format';
 import { memberName, roundHours, timesByWorker, workDayIso, workSecondsNow } from './logic';
 import { OUTCOME_LABEL, type ExportJob, type PinnMember } from './types';
+import { excelZone, keineAufzeichnung, lawLandOf } from './zeit/logic';
 
 export const EXPORT_TZ = 'Europe/Berlin';
 
@@ -51,12 +52,12 @@ const byFinished = (a: ExportJob, b: ExportJob) => {
   const y = b.finished_at ?? b.updated_at;
   return x < y ? -1 : x > y ? 1 : a.id < b.id ? -1 : a.id > b.id ? 1 : 0;
 };
-const sameDay = (a: string, b: string) => excelSerial(a, EXPORT_TZ, true) === excelSerial(b, EXPORT_TZ, true);
+const sameDay = (a: string, b: string, zone: string) => excelSerial(a, zone, true) === excelSerial(b, zone, true);
 
 /** Beginn als Uhrzeit — an einem anderen Tag als die Fertigmeldung mit Datum (über Nacht/mehrere Tage). */
-function startCell(start: string | null, finished: string | null): XlsxValue | XlsxCell {
+function startCell(start: string | null, finished: string | null, zone: string): XlsxValue | XlsxCell {
   if (!start) return null;
-  return !finished || sameDay(start, finished) ? start : { v: start, kind: 'datetime' };
+  return !finished || sameDay(start, finished, zone) ? start : { v: start, kind: 'datetime' };
 }
 
 function infoSheet(title: string, lines: [string, XlsxValue | XlsxCell][]): XlsxSheet {
@@ -84,11 +85,14 @@ export interface JobExportInput {
   withCanceled: boolean;
   /** Auswahl der Seite für das Info-Blatt, z. B. [['Monteur', 'Alle'], ['Kunde', 'Müller']] */
   selection: [string, string][];
+  /** Land des Betriebs: Zeitzone der Uhrzeiten (excelZone, wie bei downloadXlsx), Hinweis zum Gesetz nur in AT, DE und CH */
+  land?: string | null;
   /** nur für Tests */
   now?: Date;
 }
 
 export function jobSheets(input: JobExportInput): XlsxSheet[] {
+  const zone = excelZone(input.land);
   const jobs = [...input.jobs].sort(byFinished);
   const done = jobs.filter((j) => j.status === 'done');
   const canceled = jobs.filter((j) => j.status === 'canceled');
@@ -150,7 +154,7 @@ export function jobSheets(input: JobExportInput): XlsxSheet[] {
   // Zeiten je Monteur — Gruppierung und Reihenfolge wie Seite „Zeiten“ / PDF (timesByWorker)
   const workers = timesByWorker(done, input.members, input.fixedIds, {}, nowMs);
   const timeRows = workers.flatMap((w) =>
-    w.jobs.map((j) => [workDayIso(j), w.name, startCell(j.started_at, j.finished_at), j.finished_at, hours(j), j.title, customerOf(j), fixed(j)]),
+    w.jobs.map((j) => [workDayIso(j), w.name, startCell(j.started_at, j.finished_at, zone), j.finished_at, hours(j), j.title, customerOf(j), fixed(j)]),
   );
   const workerTotals = workers.map((w) => ({ name: w.name, count: w.jobs.length, hours: round2(w.jobs.reduce((a, j) => a + hours(j), 0)) }));
   const totalHours = round2(done.reduce((a, j) => a + hours(j), 0));
@@ -247,10 +251,10 @@ export function jobSheets(input: JobExportInput): XlsxSheet[] {
       ['', null],
       ['Hinweis', EXPORT_NOTE],
       ['Arbeitszeit', WORK_NOTE],
-      ['Tage und Zeiten', 'Alle Zeiten in Ortszeit (Mitteleuropa). Tag = Tag der Fertigmeldung; begann ein Auftrag an einem früheren Tag, steht beim Beginn das Datum dabei.'],
+      ['Tage und Zeiten', `Alle Zeiten in Ortszeit${zone === EXPORT_TZ ? ' (Mitteleuropa)' : ''}. Tag = Tag der Fertigmeldung; begann ein Auftrag an einem früheren Tag, steht beim Beginn das Datum dabei.`],
       ['Nur erledigte', 'Laufende oder pausierte Aufträge zählen erst mit der Fertigmeldung — den aktuellen Stand je Monteur zeigt die Seite „Zeiten“.'],
       ['Zeit korrigiert', '„ja“ = vom Chef nachträglich geändert (Vermerk im Verlauf der Karte).'],
-      ['Arbeitszeitgesetz', 'Keine Arbeitszeitaufzeichnung im Sinne von § 16 Abs. 2 ArbZG bzw. § 26 AZG (Pausen, Fahrten außerhalb von Aufträgen fehlen).'],
+      ['Arbeitszeitgesetz', keineAufzeichnung(lawLandOf(input.land))],
     ]),
   );
   return sheets;

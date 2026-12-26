@@ -6,11 +6,12 @@ import { LoadGuard, useAsync } from '../../components/ui';
 import { ExcelButton } from '../../components/ExcelButton';
 import { downloadXlsx } from '../../lib/xlsx';
 import { usePinn } from '../context';
-import { checkPeriod, EXPORT_TZ, jobSheets, periodLabel, type ExportPeriod } from '../exportLists';
+import { checkPeriod, jobSheets, periodLabel, type ExportPeriod } from '../exportLists';
 import { useJobSheet } from '../JobSheet';
 import { addDays, dayKey, fmtWork, isMine, matchesSearch, memberName, monthStart, parseDay, stamp, startOfDay, weekStart } from '../logic';
 import { StatusChip } from '../parts';
 import { OUTCOME_LABEL, type ExportJob } from '../types';
+import { excelZone } from '../zeit/logic';
 
 type Range = 'today' | 'week' | 'lastweek' | 'month' | 'lastmonth' | '90' | 'custom';
 
@@ -90,11 +91,11 @@ export function Done() {
       ['Kunde', customer || 'Alle'],
       ...(q.trim() ? [['Suche', `„${q.trim()}“`] as [string, string]] : []),
     ];
-    const sheets = jobSheets({ orgName: org.name, members, jobs: list, fixedIds: new Set(fixes.map((e) => e.job_id)), period, withCanceled, selection });
+    const sheets = jobSheets({ orgName: org.name, members, jobs: list, fixedIds: new Set(fixes.map((e) => e.job_id)), period, withCanceled, selection, land: org.land });
     await downloadXlsx(`Laufzettel_Auftraege_${period.from}_bis_${period.to}`, sheets, {
       title: `Laufzettel Aufträge ${periodLabel(period)}`,
       creator: 'Laufzettel',
-      timeZone: EXPORT_TZ,
+      timeZone: excelZone(org.land),
     });
   }
 

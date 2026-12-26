@@ -81,7 +81,7 @@ export function Times({ titel = true }: { titel?: boolean } = {}) {
   }
 
   function printPdf() {
-    const ok = openReportWindow(buildTimesHtml({ orgName: org.name, periodLabel: label, rows, fixedIds: fixed, secondsOf }));
+    const ok = openReportWindow(buildTimesHtml({ orgName: org.name, periodLabel: label, rows, fixedIds: fixed, secondsOf, land: org.land }));
     if (!ok) window.alert('Das Druckfenster wurde blockiert. Bitte Pop-ups für dieses Dashboard erlauben und erneut versuchen.');
   }
 
