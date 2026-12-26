@@ -48,7 +48,7 @@ export interface Member {
 export type DbFehlerArt = 'netz' | 'recht' | 'anmeldung';
 export function dbFehlerArt(error: { message?: string; code?: string }): DbFehlerArt | null {
   const m = error.message ?? '';
-  if (/failed to fetch|networkerror|network request failed|load failed|fetch failed|timeout/i.test(m)) return 'netz';
+  if (/failed to fetch|networkerror|network request failed|load failed|fetch failed|timeout|refresh result discarded/i.test(m)) return 'netz';
   if (error.code === '42501' || /row-level security|permission denied/i.test(m)) return 'recht';
   if (error.code === 'PGRST301' || error.code === 'PGRST303' || /jwt expired|invalid jwt|not authenticated/i.test(m)) return 'anmeldung';
   return null;
@@ -91,9 +91,12 @@ export function fail(msg: string, error: { message: string; code?: string } | nu
   throw new DbFehler(`${msg}: ${text}`, dbFehlerArt(error), error.message ?? '', error.code);
 }
 
-/** Der Anmeldedienst hat geantwortet, und es ist niemand angemeldet (im Gegensatz zu: Er war nicht erreichbar). */
+/**
+ * Der Anmeldedienst hat geantwortet, und es ist niemand angemeldet (im Gegensatz zu: Er war nicht erreichbar).
+ * 409 kommt nicht vom Server: Ein anderes Fenster hat die Anmeldung im selben Moment geändert.
+ */
 const istAbgemeldet = (error: { status?: number } | null): boolean =>
-  !error || (error.status != null && error.status >= 400 && error.status < 500 && error.status !== 429);
+  !error || (error.status != null && error.status >= 400 && error.status < 500 && error.status !== 409 && error.status !== 429);
 
 /**
  * Kennung des angemeldeten Kontos, null = nicht angemeldet. Antwortet der Anmeldedienst nicht, ist das ein Ladefehler:

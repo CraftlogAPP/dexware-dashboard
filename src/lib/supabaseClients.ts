@@ -1,6 +1,6 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import type { AppConfig } from '../apps/registry';
-import { netzFuer, sitzungsSchluessel, wiederDa, type Verbindung } from './anmeldeNetz';
+import { netzFuer, nochmalNachsehen, sitzungsSchluessel, wiederDa, type Verbindung } from './anmeldeNetz';
 import { $t } from '../i18n/index.ts';
 import '../i18n/de/rahmen.ts';
 
@@ -9,8 +9,10 @@ import '../i18n/de/rahmen.ts';
 const clients = new Map<string, SupabaseClient>();
 
 if (typeof window !== 'undefined') {
-  window.addEventListener('online', wiederDa);
-  document.addEventListener('visibilitychange', () => document.visibilityState === 'visible' && wiederDa());
+  // Nur das Fenster, das man sieht: Sonst erneuerten alle offenen Fenster im selben Moment.
+  const wennSichtbar = () => document.visibilityState === 'visible' && wiederDa();
+  window.addEventListener('online', wennSichtbar);
+  document.addEventListener('visibilitychange', wennSichtbar);
 }
 
 export function getClient(app: AppConfig): SupabaseClient {
@@ -32,6 +34,7 @@ export function getClient(app: AppConfig): SupabaseClient {
       },
       global: { fetch: netzFuer(v) },
     });
+    nochmalNachsehen(v, client);
     clients.set(app.id, client);
   }
   return client;

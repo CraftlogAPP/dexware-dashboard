@@ -11,7 +11,9 @@
 //    gemerkte Liste stehen, und Wartendes wird später gesendet. (Seiten ohne Anmeldung nutzen diese Verbindungen nicht.)
 //
 // 3. ANMELDE-SERVER ANTWORTET NICHT: nach 20 Sekunden aufgeben, sonst warten alle Anfragen für immer mit.
-import type { SupabaseClient } from '@supabase/supabase-js';
+//
+// Dazu nochmalNachsehen(): zwei offene Fenster, die im selben Moment erneuern.
+import type { Session, SupabaseClient } from '@supabase/supabase-js';
 
 /** Je App der letzte Versuch, sich am Server abzumelden. Abgebrochen = es darf keine Abmeldung mehr hinaus. */
 const versuche = new Map<string, AbortController>();
@@ -44,6 +46,8 @@ export interface Verbindung {
   anonKey: string;
   /** Erst nach dem Anlegen da, darum als Funktion */
   client: () => SupabaseClient | undefined;
+  /** Konto, für das dieses Fenster zuletzt eine gültige Anmeldung bekam */
+  konto?: string;
 }
 
 const DATEN = /\/(rest|storage|functions)\/v1\//;
@@ -78,6 +82,43 @@ const alle: Verbindung[] = [];
 const laufend = new Map<string, Promise<string | null>>();
 const pauseBis = new Map<string, number>();
 
+/** Die im Browser gespeicherte Anmeldung, auch eine abgelaufene. Alle Fenster teilen sie sich. */
+function gespeichert(appId: string): Session | null {
+  try {
+    return JSON.parse(localStorage.getItem(sitzungsSchluessel(appId)) ?? 'null') as Session | null;
+  } catch {
+    return null; // Browser-Speicher gesperrt oder unlesbar
+  }
+}
+
+/**
+ * Zwei Fenster erneuern im selben Moment: Das schnellere speichert die neue Anmeldung. Im anderen verwirft die Bibliothek
+ * ihr Ergebnis und sagt „niemand angemeldet“ (AuthRefreshDiscardedError), oder der Server lehnt das schon benutzte Zeichen
+ * ab. Dort käme die Anmeldeseite oder „Betrieb anlegen“, obwohl eine gültige Anmeldung im Browser liegt. Darum nach so
+ * einem Fehler noch einmal nachsehen. Ist wirklich abgemeldet, ist der Speicher leer, und das kostet keine Anfrage.
+ * Hat sich inzwischen ein anderes Konto angemeldet, bleibt es beim Fehler.
+ */
+export function nochmalNachsehen(v: Verbindung, client: SupabaseClient): void {
+  const { auth } = client;
+  const einmal = { sitzung: auth.getSession.bind(auth), konto: auth.getUser.bind(auth) };
+  const lohnt = (error: { name?: string; status?: number } | null, vorher: string | undefined): boolean =>
+    !!error && error.name !== 'AuthRetryableFetchError' && vorher !== undefined && gespeichert(v.appId)?.user?.id === vorher;
+  auth.getSession = async () => {
+    const vorher = gespeichert(v.appId)?.user?.id;
+    let antwort = await einmal.sitzung();
+    if (!antwort.data.session && lohnt(antwort.error, vorher)) antwort = await einmal.sitzung();
+    if (antwort.data.session) v.konto = antwort.data.session.user.id;
+    return antwort;
+  };
+  auth.getUser = async (jwt) => {
+    const vorher = gespeichert(v.appId)?.user?.id;
+    const antwort = await einmal.konto(jwt);
+    // 401 und 403: Der Server kennt die Anmeldung nicht mehr, nochmal fragen ändert daran nichts.
+    const abgelehnt = antwort.error?.status === 401 || antwort.error?.status === 403;
+    return !jwt && !abgelehnt && lohnt(antwort.error, vorher) ? einmal.konto() : antwort;
+  };
+}
+
 /** Gültiges Zugriffszeichen holen, wenn eine Anmeldung gespeichert ist. null = gerade nicht möglich. Höchstens einmal gleichzeitig. */
 function anmeldungHolen(v: Verbindung): Promise<string | null> {
   const schon = laufend.get(v.appId);
@@ -85,13 +126,9 @@ function anmeldungHolen(v: Verbindung): Promise<string | null> {
   const neu = (async () => {
     const client = v.client();
     if (!client) return null;
-    let konto: string | undefined;
-    try {
-      konto = JSON.parse(localStorage.getItem(sitzungsSchluessel(v.appId)) ?? 'null')?.user?.id;
-    } catch {
-      /* Browser-Speicher gesperrt */
-    }
-    if (!konto) return null;
+    const konto = gespeichert(v.appId)?.user?.id;
+    // Ein anderes Konto als das, mit dem dieses Fenster gerade noch arbeitete: nicht unter dessen Namen senden.
+    if (!konto || (v.konto !== undefined && v.konto !== konto)) return null;
     if (Date.now() < (pauseBis.get(v.appId) ?? 0)) return null;
     try {
       // Erst kurz nachfragen: Ohne Netz dauerte das Erneuern sonst bei jeder Anfrage 25 Sekunden.
