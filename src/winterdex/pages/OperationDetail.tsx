@@ -36,7 +36,7 @@ export function OperationDetail() {
     return { op, property };
   }, [client, id]);
   // Wetterverlauf (wetter_beleg, nur Pro — der Server entscheidet); „wird ermittelt“ → fragt selbst nach
-  const wetter = useWetterNachladen(client, 'operation', id);
+  const wetter = useWetterNachladen(client, 'operation', id, orgData?.org.id);
   // Stornieren auch hier (wie in der Liste, nur Inhaber) — am Handy zeigt die kurze Liste den Knopf nicht mehr
   const [storno, setStorno] = useState(false);
 

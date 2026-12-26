@@ -89,7 +89,7 @@ export function RouteDetail() {
     const lader: FahrtenLader = { spuren: (ids) => fetchRunTracks(client, ids), strassen: (ids) => fetchStrassenViele(client, ids) };
     openReportWindowAfter(async () => {
       // Wetterverlauf je Fahrt (Kurzsatz, nur Pro — der Server entscheidet); höchstens 15 s, das PDF entsteht immer
-      const wetter = wetterFuerBericht(await ladeWetterMitFrist(client, 'run', runs.map((r) => r.id)));
+      const wetter = wetterFuerBericht(await ladeWetterMitFrist(client, 'run', runs.map((r) => r.id), org.org.id));
       // Pro noch nicht geladen → jetzt klären (Fenster ist schon offen; 5-Min.-Zwischenspeicher) statt pauschal „Pro“
       // (sonst bekam ein Gratis-Betrieb beim schnellen Klick das Fahrtenbuch ohne Wasserzeichen)
       const pro = proState.data ?? (await fetchOrgPro(client).catch(() => true));
@@ -112,7 +112,7 @@ export function RouteDetail() {
     await requirePro(client);
     const runs = await fetchRuns(client, { all: true, routeId: route.id, from: parseLocalDate(from), to: parseLocalDate(to) });
     if (runs.length === 0) throw new ExportNotice($t('wd.pages.RouteDetail.imGewaehltenZeitraumGibt'));
-    const wetter = wetterFuerBericht(await ladeWetterMitFrist(client, 'run', runs.map((r) => r.id), 20000));
+    const wetter = wetterFuerBericht(await ladeWetterMitFrist(client, 'run', runs.map((r) => r.id), org.org.id, 20000));
     await saveSheets(
       $t('wd.pages.RouteDetail.winterdexFahrtenBis', { name: route.name, from: period.from, to: period.to }),
       $t('wd.pages.RouteDetail.winterdexFahrtenliste', { name: route.name, periodLabel: periodLabel(period) }),

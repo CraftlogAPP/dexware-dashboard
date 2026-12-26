@@ -43,7 +43,7 @@ export function RunDetail() {
   // Pro vorab laden: das Druckfenster muss direkt beim Klick aufgehen (sonst blockt der Browser das Pop-up)
   const proState = useAsync(() => fetchOrgPro(client), [client]);
   // Wetterverlauf (wetter_beleg, nur Pro — der Server entscheidet); „wird ermittelt“ → fragt selbst nach
-  const wetter = useWetterNachladen(client, 'run', id);
+  const wetter = useWetterNachladen(client, 'run', id, org?.org.id);
 
   return (
     <LoadGuard state={state}>
@@ -57,7 +57,7 @@ export function RunDetail() {
           pro={proState.data ?? true}
           ladePro={() => fetchOrgPro(client)}
           ladeStrassen={() => fetchStrassen(client, id!)}
-          ladeWetter={async () => wetterFuerBericht(await ladeWetterMitFrist(client, 'run', [id!], 5000))}
+          ladeWetter={async () => wetterFuerBericht(await ladeWetterMitFrist(client, 'run', [id!], org?.org.id, 5000))}
           canCancel={!run.canceled && org?.role === 'owner'}
           onCancel={async (reason) => {
             await cancelRun(client, id!, reason);
@@ -135,7 +135,7 @@ export function RunView({
         if (neu && neu.status !== 'fehlt') setFrisch({ id: run.id, stand: neu });
       }
       const istPro = ladePro ? await ladePro().catch(() => pro) : pro;
-      // Wetterverlauf noch nicht da oder gescheitert → jetzt laden (≤ 5 s); klappt es nicht, steht das im PDF
+      // Wetterverlauf noch nicht da oder gescheitert → jetzt laden (≤ 5 s); klappt es nicht, steht das im PDF (wenn es je einen gab)
       let wetterPdf: WetterInfo | 'fehler' | null = wetter;
       if (!wetterPdf && ladeWetter) {
         const w = await ladeWetter();

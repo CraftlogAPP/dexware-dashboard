@@ -6,9 +6,14 @@
 //   [3] Nachweis, Fahrt, Fahrtenbuch, Excel
 //   [4] Winterdienst-Plan
 //   [5] Kundenseite: über dem Nachweis steht immer die Auswahl, zu der er gehört
+//   [6] Wetterverlauf: „nicht geladen“ nur bei Betrieben, die schon einen hatten
 // Die Abfragen laufen durch dieselben Dateien wie im Portal gegen einen nachgebauten Server.
 //   Aufruf:  node tests/winterdex-ladefehler.test.mjs
 import { check, ende, fakeClient, lade, quelle } from './q-helfer.mjs';
+
+/** Speicher des Browsers */
+const speicher = new Map();
+Object.defineProperty(globalThis, 'localStorage', { configurable: true, value: { getItem: (k) => speicher.get(k) ?? null, setItem: (k, v) => void speicher.set(k, String(v)), removeItem: (k) => void speicher.delete(k) } });
 
 const D = await lade('src/winterdex/akteDaten.ts');
 const B = await lade('src/dev/akteBeispiel.ts');
@@ -126,8 +131,6 @@ console.log('\n[1] Schadenfall-Akte');
   const n = await akte(nieEingerichtet);
   check('Strecken nicht eingerichtet → keine Fahrten, kein Hinweis', !n.includes(FAHRTEN_WEG) && !/Fahrten mit Bezug zum Objekt/.test(n));
 
-  const w = await akte(server({ rpc: { wetter_beleg_stand: () => ({ data: null, error: NETZ }) } }));
-  check('Wetterverlauf scheitert → steht in der Akte', w.includes(WETTER_WEG));
   const kern = (await lade('src/winterdex/schadenfallAkte.ts')).akteKern;
   const punkte = (art) => kern({ ...B.akteBeispiel('voll'), server: { art } }).punkte.join(' ');
   check('Server-Teil scheitert → steht auch im Kasten, nicht nur weiter unten', /Wetterverlauf der Zelle, amtliche Warnungen/.test(punkte('fehler')), punkte('fehler'));
@@ -255,6 +258,55 @@ console.log('\n[5] Kundenseite');
   check('Seite: Auswahl folgt dem gezeigten Nachweis', seite.includes('setWahlId(neu.gezeigt.id);') && seite.includes('const neu = nachAbruf(standRef.current, anfrage, a);'));
   check('Seite: Hinweis mit Knopf, nicht im Druck', /<div className="kl-hinweis kl-nicht-druck" role="alert">[\s\S]{0,260}onClick=\{nochmal\}/.test(seite));
   check('Seite: gedruckt wird der gezeigte Zeitraum, und nur nach frischem Abruf', /const a = await laden\(standRef\.current\.gezeigt\);\s*if \(a\.status !== 'ok'\) return;/.test(seite) && seite.includes("if (a.status !== 'fehler') geladenAm.current = Date.now();"));
+}
+
+console.log('\n[6] Wetterverlauf: „nicht geladen“ nur, wenn es bei diesem Betrieb je einen gab');
+{
+  const WB = await lade('src/winterdex/wetterBeleg.ts');
+  const antwort = (stand) => ({ data: [{ id: 'e1', stand, beleg_id: stand === 'da' ? 5 : null }], error: null });
+  const stoerung = { data: null, error: NETZ };
+  const sb = (a, stoert) => server({ rpc: { wetter_beleg_stand: () => a }, stoert });
+  const lade1 = (a, org, stoert) => WB.ladeWetterMitFrist(sb(a, stoert), 'operation', ['e1'], org);
+  const nachweis = async (l) => text(R.buildReportHtml(ORG, OBJEKT, B.BEISPIEL_EINSAETZE, 'Dezember 2026', WB.wetterFuerBericht(await l)));
+  const satz = async (l) => (await nachweis(l)).includes(WETTER_WEG);
+  const leer = () => speicher.clear();
+
+  leer();
+  check('Abfrage scheitert, nie ein Verlauf da → kein Satz', !(await satz(lade1(stoerung, 'o1'))));
+  check('… auch nicht in der Akte', !(await akte(sb(stoerung))).includes(WETTER_WEG));
+  check('… auch nicht, wenn der Server zu lange braucht', !(await satz(WB.ladeWetterMitFrist({ rpc: () => new Promise(() => {}) }, 'operation', ['e1'], 'o1', 20))));
+
+  for (const stand of ['aus', 'nur_pro', 'ohne_standort']) {
+    leer();
+    await lade1(antwort(stand), 'o1');
+    check(`Abfrage klappt mit „${stand}“, danach eine Störung → kein Satz`, speicher.size === 0 && !(await satz(lade1(stoerung, 'o1'))));
+  }
+  leer();
+  await lade1({ data: [], error: null }, 'o1');
+  check('Abfrage klappt und ist leer → kein Satz, auch nicht bei der nächsten Störung', speicher.size === 0 && !(await satz(lade1({ data: [], error: null }, 'o1'))) && !(await satz(lade1(stoerung, 'o1'))));
+
+  for (const stand of ['da', 'wird_ermittelt', 'quelle_fehlt', 'nicht_verfuegbar']) {
+    leer();
+    await lade1(antwort(stand), 'o1');
+    check(`Verlauf „${stand}“ gesehen, danach eine Störung → der Satz steht im Nachweis`, await satz(lade1(stoerung, 'o1')));
+  }
+  check('… und in der Akte', (await akte(sb(stoerung))).includes(WETTER_WEG));
+  check('… und wenn der Server zu lange braucht', await satz(WB.ladeWetterMitFrist({ rpc: () => new Promise(() => {}) }, 'operation', ['e1'], 'o1', 20)));
+  check('anderer Betrieb im selben Browser → kein Satz', !(await satz(lade1(stoerung, 'o2'))));
+  check('Betrieb nicht bekannt → kein Satz', !(await satz(lade1(stoerung, undefined))));
+
+  leer();
+  check('Der Server meldet einen Verlauf, nur sein Inhalt lädt nicht → der Satz steht gleich da', await satz(lade1(antwort('da'), 'o1', ohne('wetter_beleg'))));
+
+  const auf = globalThis.localStorage;
+  Object.defineProperty(globalThis, 'localStorage', { configurable: true, get: () => { throw new Error('gesperrt'); } });
+  check('Speicher des Browsers gesperrt → der Nachweis entsteht trotzdem, ohne Satz', !(await satz(lade1(antwort('da'), 'o1'))) && !(await satz(lade1(stoerung, 'o1'))));
+  Object.defineProperty(globalThis, 'localStorage', { configurable: true, value: auf });
+
+  const seiten = ['pages/Report', 'pages/RouteDetail', 'pages/Routes', 'pages/Operations', 'pages/RunDetail', 'pages/OperationDetail'].map((s) => quelle(`src/winterdex/${s}.tsx`));
+  const rufe = seiten.flatMap((q) => q.match(/(?:ladeWetterMitFrist|useWetterNachladen)\(.*/g) ?? []);
+  check('Jede Seite sagt, um welchen Betrieb es geht (8 Aufrufe)', rufe.length === 8 && rufe.every((z) => /\.org\.id[,)]/.test(z)), rufe);
+  check('Einsatz und Fahrt am Bildschirm: gleiche Regel, nachgefragt wird weiter', /fehler: l\.hatte/.test(quelle('src/winterdex/wetterNachladen.ts')));
 }
 
 ende();

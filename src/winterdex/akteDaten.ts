@@ -93,7 +93,7 @@ export async function erstelleAkteHtml(sb: SupabaseClient, org: Org, objekt: Pro
     ladeKeinEinsatz(sb, org.id, von, bis),
   ]);
   // Wetter-Beleg je Einsatz wie im Nachweis (nur Pro — der Server entscheidet je Einsatz); höchstens 15 s
-  const wetterJe = wetterFuerBericht(await ladeWetterMitFrist(sb, 'operation', ops.map((o) => o.id)));
+  const wetterJe = wetterFuerBericht(await ladeWetterMitFrist(sb, 'operation', ops.map((o) => o.id), org.id));
   const fahrten = geladen === 'fehler' ? 'fehler' : geladen.liste;
   const fahrtenOhneSpur = geladen === 'fehler' ? 0 : geladen.ohneSpur;
   return imBericht(org, () => {

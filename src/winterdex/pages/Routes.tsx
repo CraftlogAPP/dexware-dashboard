@@ -76,7 +76,7 @@ export function Routes() {
     if (runs.length === 0) throw new ExportNotice($t('wd.pages.Routes.imGewaehltenZeitraumGibt'));
     const one = routeId && routeId !== FREE ? routes.find((r) => r.id === routeId)?.name : undefined;
     const filterLabel = routeId === FREE ? $t('wd.pages.Routes.nurFreieFahrten') : (one ?? $t('wd.pages.Routes.alleFahrten'));
-    const wetter = wetterFuerBericht(await ladeWetterMitFrist(client, 'run', runs.map((r) => r.id), 20000));
+    const wetter = wetterFuerBericht(await ladeWetterMitFrist(client, 'run', runs.map((r) => r.id), org.org.id, 20000));
     await saveSheets(
       $t('wd.pages.Routes.winterdexFahrtenBis', { w: one ? `${one}_` : routeId === FREE ? $t('wd.pages.Routes.frei') : '', from: period.from, to: period.to }),
       $t('wd.pages.Routes.winterdexFahrtenliste', { periodLabel: periodLabel(period) }),

@@ -12,6 +12,8 @@
 //   · Nachträglich aus Stundenwerten ermittelte Belege (stufe „nachtrag“) sind in jeder Zeile als solche gekennzeichnet.
 //   · „aus“ (Schalter aus/noch nicht freigegeben, storniert ohne Beleg, vor dem 01.10.2026) → keine Zeile.
 //   · Fehlt der Nachtrag (RPC fehlt) → alles wie bisher; Fehler beim Laden stoppen nie ein PDF.
+//   · „Nicht geladen“ steht nur da, wenn dieser Betrieb schon einen Wetterverlauf hatte oder einer in Arbeit war (gemerkt je
+//     Betrieb in diesem Browser). Sonst nichts: Ein Bericht meldet nichts als fehlend, das es vielleicht nie gab.
 // Getestet in tests/wetter-dashboard.test.mjs (Fixtures = echte Belege aus WinterDex backend/test/wetter-beleg.test).
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { rpcFehlt, uhrzeit, wochentag } from './heuteNachtDaten';
@@ -93,7 +95,8 @@ export interface WetterInfo {
   stand: BelegStandArt;
   beleg: WetterBeleg | null;
 }
-export type WetterLadung = { art: 'ok'; je: Map<string, WetterInfo> } | { art: 'aus' } | { art: 'fehler' };
+/** fehler: `hatte` = dieser Betrieb hatte hier schon einen Wetterverlauf oder einen in Arbeit; nur dann wird der Fehler genannt */
+export type WetterLadung = { art: 'ok'; je: Map<string, WetterInfo> } | { art: 'aus' } | { art: 'fehler'; hatte: boolean };
 
 /** Spalten, die gelesen werden (RLS „lesen wie der Nachweis“) */
 export const BELEG_SPALTEN = 'id, operation_id, run_id, stufe, satz, kurz, fakten, quellen, entry_hash, erstellt_at, zeitraum_von, zeitraum_bis, land';
@@ -173,11 +176,29 @@ function stueckeln<T>(a: T[], n: number): T[][] {
   return out;
 }
 
+const HATTE = (org: string) => `winterdex.wetterverlauf.${org}`;
+/** Es gibt einen Wetterverlauf, oder er war in Arbeit. Nicht dabei: aus, nur_pro, ohne_standort */
+const IN_ARBEIT: readonly BelegStandArt[] = ['da', 'wird_ermittelt', 'quelle_fehlt', 'nicht_verfuegbar'];
+function merkeWetter(org: string | null | undefined) {
+  try {
+    if (org) localStorage.setItem(HATTE(org), '1');
+  } catch {
+    /* privater Modus / voll — dann bleibt ein Fehler ohne Satz */
+  }
+}
+function hatteWetter(org: string | null | undefined): boolean {
+  try {
+    return !!org && localStorage.getItem(HATTE(org)) === '1';
+  } catch {
+    return false;
+  }
+}
+
 /**
  * Stand + Beleg je Nachweis (höchstens 500 IDs je Aufruf, Belege in Blöcken zu 100). Wirft nie: „aus“ = Nachtrag fehlt,
- * „fehler“ = Netz/Server gestört (dann bleibt alles wie bisher — ein PDF entsteht immer).
+ * „fehler“ = Netz/Server gestört (dann bleibt alles wie bisher — ein PDF entsteht immer). `org`: Betrieb der Nachweise.
  */
-export async function ladeWetter(sb: SupabaseClient, bezug: Bezug, ids: readonly string[]): Promise<WetterLadung> {
+export async function ladeWetter(sb: SupabaseClient, bezug: Bezug, ids: readonly string[], org: string | null | undefined): Promise<WetterLadung> {
   const alle = [...new Set(ids.filter((i) => typeof i === 'string' && i))];
   const je = new Map<string, WetterInfo>();
   if (!alle.length) return { art: 'ok', je };
@@ -185,18 +206,19 @@ export async function ladeWetter(sb: SupabaseClient, bezug: Bezug, ids: readonly
     const belegVon = new Map<number, string>();
     for (const teil of stueckeln(alle, 500)) {
       const { data, error, status } = await sb.rpc('wetter_beleg_stand', { p_bezug: bezug, p_ids: teil });
-      if (error) return rpcFehlt({ ...error, status }) ? { art: 'aus' } : { art: 'fehler' };
+      if (error) return rpcFehlt({ ...error, status }) ? { art: 'aus' } : { art: 'fehler', hatte: hatteWetter(org) };
       for (const z of Array.isArray(data) ? data : []) {
         if (!istObj(z) || typeof z.id !== 'string') continue;
         const stand = (STAENDE as readonly unknown[]).includes(z.stand) ? (z.stand as BelegStandArt) : 'aus';
         je.set(z.id, { stand, beleg: null });
+        if (IN_ARBEIT.includes(stand)) merkeWetter(org);
         const bid = typeof z.beleg_id === 'number' ? z.beleg_id : Number(z.beleg_id);
         if (stand === 'da' && Number.isFinite(bid)) belegVon.set(bid, z.id);
       }
     }
     for (const teil of stueckeln([...belegVon.keys()], 100)) {
       const { data, error } = await sb.from('wetter_beleg').select(BELEG_SPALTEN).in('id', teil);
-      if (error) return { art: 'fehler' };
+      if (error) return { art: 'fehler', hatte: hatteWetter(org) };
       for (const roh of Array.isArray(data) ? data : []) {
         const b = belegLesen(roh);
         const nid = b ? belegVon.get(b.id) : undefined;
@@ -207,22 +229,22 @@ export async function ladeWetter(sb: SupabaseClient, bezug: Bezug, ids: readonly
     for (const [k, v] of je) if (v.stand === 'da' && !v.beleg) je.delete(k);
     return { art: 'ok', je };
   } catch {
-    return { art: 'fehler' };
+    return { art: 'fehler', hatte: hatteWetter(org) };
   }
 }
 
 /** Wie ladeWetter, aber nach `ms` aufgeben (Bericht-Knöpfe: das PDF wartet nie lange aufs Wetter) */
-export function ladeWetterMitFrist(sb: SupabaseClient, bezug: Bezug, ids: readonly string[], ms = 15000): Promise<WetterLadung> {
+export function ladeWetterMitFrist(sb: SupabaseClient, bezug: Bezug, ids: readonly string[], org: string | null | undefined, ms = 15000): Promise<WetterLadung> {
   return new Promise((ok) => {
-    const t = setTimeout(() => ok({ art: 'fehler' }), ms);
-    ladeWetter(sb, bezug, ids).then(
+    const t = setTimeout(() => ok({ art: 'fehler', hatte: hatteWetter(org) }), ms);
+    ladeWetter(sb, bezug, ids, org).then(
       (r) => {
         clearTimeout(t);
         ok(r);
       },
       () => {
         clearTimeout(t);
-        ok({ art: 'fehler' });
+        ok({ art: 'fehler', hatte: hatteWetter(org) });
       },
     );
   });
@@ -231,8 +253,8 @@ export function ladeWetterMitFrist(sb: SupabaseClient, bezug: Bezug, ids: readon
 /** Wetterverlauf je Nachweis für PDF und Excel: 'fehler' = nicht ladbar (Netz, Server, Frist), null = gibt es hier nicht */
 export type WetterJe = Map<string, WetterInfo> | 'fehler' | null;
 
-/** Für Berichte: anders als wetterMap bleibt „nicht geladen“ erhalten — der Bericht nennt es, statt es wegzulassen */
-export const wetterFuerBericht = (l: WetterLadung | null | undefined): WetterJe => (l?.art === 'ok' ? l.je : l?.art === 'fehler' ? 'fehler' : null);
+/** Für Berichte: anders als wetterMap bleibt „nicht geladen“ erhalten — der Bericht nennt es, statt es wegzulassen (nur bei `hatte`) */
+export const wetterFuerBericht = (l: WetterLadung | null | undefined): WetterJe => (l?.art === 'ok' ? l.je : l?.art === 'fehler' && l.hatte ? 'fehler' : null);
 
 /** Nur die Karte (für Tabellen und Anhang) */
 export const wetterKarte = (w: WetterJe | undefined): Map<string, WetterInfo> | null => (w && w !== 'fehler' ? w : null);

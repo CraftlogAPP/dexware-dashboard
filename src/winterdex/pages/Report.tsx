@@ -69,7 +69,7 @@ export function Report() {
           ladeKeinEinsatz(client, orgCtx.org.id, fromDate.getTime(), bisEnde.getTime()),
         ]);
         // Wetterverlauf je Einsatz (nur Pro — der Server entscheidet je Einsatz); höchstens 15 s, das PDF entsteht immer
-        const wetter = wetterFuerBericht(await ladeWetterMitFrist(client, 'operation', ops.map((o) => o.id)));
+        const wetter = wetterFuerBericht(await ladeWetterMitFrist(client, 'operation', ops.map((o) => o.id), orgCtx.org.id));
         return imBericht(orgCtx.org, () => {
           const periodLabel = `${fmtDate(fromDate.toISOString())} – ${fmtDate(toDate.toISOString())}`;
           const lagen = lageZeilenAus(lage, property.id, betriebsZone(orgCtx.org));
