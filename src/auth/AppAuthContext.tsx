@@ -84,9 +84,13 @@ function ServerAuthProvider({
   const sitzung = useRef<Session | null>(null);
   const [abmeldeStand, setAbmeldeStand] = useState<AbmeldeStand>(null);
   const abmeldeAntwort = useRef<((trotzdem: boolean) => void) | null>(null);
+  // Je Öffnen des Bereichs ein eigener Merker: Ein Abmelden, das noch wartet, sieht daran, dass man ihn verlassen hat.
+  const bereich = useRef({ offen: true });
 
   useEffect(() => {
     let mounted = true;
+    const dieser = { offen: true };
+    bereich.current = dieser;
     const merke = (s: Session | null) => {
       sitzung.current = s;
       setSession(s);
@@ -106,34 +110,36 @@ function ServerAuthProvider({
     });
     return () => {
       mounted = false;
+      dieser.offen = false;
       abmeldeAntwort.current?.(false);
+      setAbmeldeStand(null);
       sub.subscription.unsubscribe();
     };
   }, [client]);
 
   // Stabil halten: Das Sitzungsobjekt wechselt bei jeder Rückkehr in den Tab und bei jeder Token-Erneuerung. Hinge
   // signOut daran, bauten die Vor-Ort-Bereiche ihren Server-Zugriff jedes Mal neu und lüden mitten im Formular neu.
-  const signOut = useCallback(
-    () =>
-      abmelden({
-        client,
-        appId: app.id,
-        angemeldet: () => sitzung.current !== null,
-        // Liegt in einer Handy-Ansicht dieser App noch etwas nur auf diesem Gerät (wartend/angefangen): vorher nachfragen —
-        // auch wenn gerade das Dashboard offen ist.
-        wartendesOk: () => confirmLogout(app.id, sitzung.current?.user.id),
-        zeigen: setAbmeldeStand,
-        frage: () =>
-          new Promise<boolean>((antwort) => {
-            abmeldeAntwort.current = (trotzdem) => {
-              abmeldeAntwort.current = null;
-              antwort(trotzdem);
-            };
-          }),
-        neuLaden: () => window.location.reload(),
-      }),
-    [client, app.id],
-  );
+  const signOut = useCallback(() => {
+    const dieser = bereich.current;
+    return abmelden({
+      client,
+      appId: app.id,
+      angemeldet: () => sitzung.current !== null,
+      nochDa: () => dieser.offen,
+      // Liegt in einer Handy-Ansicht dieser App noch etwas nur auf diesem Gerät (wartend/angefangen): vorher nachfragen —
+      // auch wenn gerade das Dashboard offen ist.
+      wartendesOk: () => confirmLogout(app.id, sitzung.current?.user.id, () => dieser.offen),
+      zeigen: (stand) => dieser.offen && setAbmeldeStand(stand),
+      frage: () =>
+        new Promise<boolean>((antwort) => {
+          abmeldeAntwort.current = (trotzdem) => {
+            abmeldeAntwort.current = null;
+            antwort(trotzdem);
+          };
+        }),
+      neuLaden: () => window.location.reload(),
+    });
+  }, [client, app.id]);
 
   const value = useMemo<AppAuthValue>(
     () => ({ app, client, session, loading, signOut, confirmReturn, dismissConfirm }),

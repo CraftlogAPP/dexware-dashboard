@@ -52,6 +52,8 @@ export interface AbmeldeAblauf {
   appId: string;
   /** Ist in dieser App gerade jemand angemeldet? */
   angemeldet: () => boolean;
+  /** Ist der App-Bereich, in dem getippt wurde, noch offen? Ohne ihn sieht niemand mehr eine Frage. */
+  nochDa: () => boolean;
   /** Rückfrage, wenn etwas nur auf diesem Gerät liegt (lib/logoutGuard.ts). false = nicht abmelden */
   wartendesOk: () => Promise<boolean>;
   /** Anzeige: wartet auf den Server / fragt / nichts */
@@ -63,23 +65,29 @@ export interface AbmeldeAblauf {
   fristMs?: number;
 }
 
-const unterwegs = new Set<string>();
+const unterwegs = new Map<string, AbmeldeAblauf>();
 
-/** Der ganze Ablauf. Ein zweites Tippen, solange er läuft, tut nichts. */
+/**
+ * Der ganze Ablauf. Ein zweites Tippen, solange er läuft, tut nichts. Verlässt man den Bereich, wird nichts mehr gefragt:
+ * Klappt es am Server noch, ist man abgemeldet, sonst bleibt man angemeldet. Nach dem Zurückkommen gilt neues Tippen sofort.
+ */
 export async function abmelden(a: AbmeldeAblauf): Promise<void> {
-  if (unterwegs.has(a.appId)) return;
-  unterwegs.add(a.appId);
+  if (unterwegs.get(a.appId)?.nochDa()) return;
+  unterwegs.set(a.appId, a);
   try {
-    if (!(await a.wartendesOk())) return;
+    if (!(await a.wartendesOk())) {
+      abmeldeVersuch(a.appId).abort(); // auch ein Versuch von vorhin (Bereich verlassen und zurück) geht nicht mehr hinaus
+      return;
+    }
     a.zeigen('laeuft');
     if (await amServerAbmelden(a.client, a.appId, a.fristMs)) return;
     // Der Server hat die Anmeldung abgelehnt oder ein anderer Reiter war schneller: Sie ist schon weg.
-    if (!a.angemeldet()) return;
+    if (!a.angemeldet() || !a.nochDa()) return;
     a.zeigen('frage');
     if (!(await a.frage())) return;
     if (!(await nurHierAbmelden(a.client, a.appId))) a.neuLaden();
   } finally {
-    unterwegs.delete(a.appId);
+    if (unterwegs.get(a.appId) === a) unterwegs.delete(a.appId);
     a.zeigen(null);
   }
 }

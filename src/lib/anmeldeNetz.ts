@@ -10,8 +10,9 @@ const versuche = new Map<string, AbortController>();
 /** Schlüssel, unter dem die Anmeldung einer App im Browser liegt. */
 export const sitzungsSchluessel = (appId: string): string => `dexware-dash-${appId}`;
 
-/** Neuer Versuch: Ab jetzt darf eine Abmeldung hinaus, bis `abort()` gerufen wird. */
+/** Neuer Versuch: Ab jetzt darf eine Abmeldung hinaus, bis `abort()` gerufen wird. Ein älterer Versuch ist damit beendet. */
 export function abmeldeVersuch(appId: string): AbortController {
+  versuche.get(appId)?.abort();
   const v = new AbortController();
   versuche.set(appId, v);
   return v;

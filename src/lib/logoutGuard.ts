@@ -40,11 +40,15 @@ export async function countOnDevice(appId: string, userId: string): Promise<numb
   return n;
 }
 
-/** true = abmelden. Fragt nur, wenn etwas auf dem Gerät liegt. */
-export async function confirmLogout(appId: string, userId: string | null | undefined): Promise<boolean> {
+/**
+ * true = abmelden. Fragt nur, wenn etwas auf dem Gerät liegt. `nochDa` = false: Der Bereich wurde während des Zählens
+ * verlassen. Dann erscheint die Rückfrage nicht auf einer fremden Seite, und es wird nicht abgemeldet.
+ */
+export async function confirmLogout(appId: string, userId: string | null | undefined, nochDa: () => boolean = () => true): Promise<boolean> {
   if (!userId) return true;
   const n = await countOnDevice(appId, userId);
   if (n === 0) return true;
+  if (!nochDa()) return false;
   return window.confirm(
     $t('rahmen.lib.logoutGuard.aufDiesemGeraetNicht', { w: n === 1 ? $t('rahmen.lib.logoutGuard.liegtNoch1Eintrag') : $t('rahmen.lib.logoutGuard.liegenNochEintraegeDie', { n, '#': n }), w2: n === 1 ? $t('rahmen.lib.logoutGuard.ist') : $t('rahmen.lib.logoutGuard.sind', { '#': n }) }) +
       $t('rahmen.lib.logoutGuard.sieBleibenHierGespeichert'),

@@ -80,6 +80,7 @@ async function neu(gueltigS = 3000) {
     client,
     appId,
     angemeldet: () => da !== null,
+    nochDa: () => true,
     wartendesOk: async () => true,
     zeigen: (s) => void a.stand.push(s),
     frage: async () => {
@@ -249,6 +250,131 @@ console.log('\n[6] Browser-Speicher gesperrt');
   check('mit Netz ganz normal', await amServerAbmelden(c, 'mem-probe', 500));
 }
 
+console.log('\n[6b] Der Bereich wird verlassen, während etwas offen ist');
+{
+  const wartend = 'pending:probe-1';
+  speicher.set(wartend, 'Einsatz');
+  // Bereich öffnen/verlassen wie AppAuthContext: Verlassen beantwortet eine offene Frage mit „Angemeldet bleiben“.
+  const oeffne = (p, mehr = {}) => {
+    const b = { offen: true, fragen: 0, stand: [], antwort: null };
+    b.ablauf = p.ablauf(false, {
+      nochDa: () => b.offen,
+      zeigen: (s) => void b.stand.push(s),
+      frage: () => new Promise((r) => {
+        b.fragen++;
+        b.antwort = r;
+      }),
+      ...mehr,
+    });
+    b.verlasse = () => {
+      b.offen = false;
+      b.antwort?.(false);
+    };
+    return b;
+  };
+  const bis = async (f) => {
+    for (let i = 0; i < 200 && !f(); i++) await warte(5);
+    return f();
+  };
+
+  // 1. verlassen, während auf den Server gewartet wird
+  for (const gleich of [true, false]) {
+    const p = await neu();
+    netz = nie;
+    const alt = oeffne(p);
+    const eins = abmelden(alt.ablauf);
+    await warte(40);
+    alt.verlasse();
+    if (!gleich) await eins;
+    const neuer = oeffne(p);
+    const zwei = abmelden(neuer.ablauf);
+    const wann = gleich ? 'noch während des Wartens zurück' : 'später zurück';
+    check(`${wann}: Tippen wirkt sofort, die Frage kommt normal`, (await bis(() => neuer.antwort)) && neuer.stand.join() === 'laeuft,frage' && neuer.fragen === 1);
+    await eins;
+    check(`${wann}: der verlassene Bereich fragt nie`, alt.fragen === 0 && p.angemeldet());
+    neuer.antwort(true);
+    await zwei;
+    check(`${wann}: „Trotzdem abmelden“ wirkt`, !p.angemeldet() && p.ende() === 1);
+  }
+
+  // 2. verlassen, während die Frage offen ist
+  {
+    const p = await neu();
+    const vorher = speicher.get(p.key);
+    netz = weg;
+    const alt = oeffne(p);
+    const eins = abmelden(alt.ablauf);
+    await bis(() => alt.antwort);
+    alt.verlasse();
+    await eins;
+    check('verlassen mit offener Frage: angemeldet geblieben', speicher.get(p.key) === vorher && p.ende() === 0);
+    netz = async () => antwort(204);
+    await warte(50);
+    check('und es geht nichts Verspätetes hinaus', abmeldungen() === 1 && p.angemeldet());
+    await abmelden(oeffne(p).ablauf);
+    check('danach geht der Knopf wieder', !p.angemeldet());
+  }
+
+  // 3. verlassen, und der Server bestätigt kurz darauf doch noch
+  {
+    const p = await neu();
+    let bestaetige;
+    netz = () => new Promise((r) => (bestaetige = () => r(antwort(204))));
+    const alt = oeffne(p);
+    const eins = abmelden(alt.ablauf);
+    await bis(() => bestaetige);
+    alt.verlasse();
+    bestaetige();
+    await eins;
+    check('Bestätigung nach dem Verlassen: abgemeldet, ohne Frage', !p.angemeldet() && p.ende() === 1 && alt.fragen === 0);
+  }
+
+  // 4. verlassen, während die Rückfrage wegen Wartendem offen ist
+  {
+    const p = await neu();
+    let ok;
+    const alt = oeffne(p, { wartendesOk: () => new Promise((r) => (ok = r)) });
+    const eins = abmelden(alt.ablauf);
+    alt.verlasse();
+    const neuer = oeffne(p);
+    netz = weg;
+    const zwei = abmelden(neuer.ablauf);
+    check('Rückfrage noch offen, zurück und getippt: die Frage kommt normal', await bis(() => neuer.antwort));
+    ok(false);
+    await eins;
+    await abmelden(p.ablauf(true));
+    check('das Ende des alten Ablaufs gibt den laufenden neuen nicht frei', p.a.fragen === 0 && p.angemeldet());
+    neuer.antwort(false);
+    await zwei;
+    check('angemeldet geblieben', p.angemeldet() && p.ende() === 0);
+
+    // „Abbrechen“ beim zweiten Mal gilt auch für den ersten Versuch
+    const q = await neu();
+    let spaet;
+    netz = (_u, init) => new Promise((r, nein) => {
+      spaet = () => r(antwort(204));
+      init?.signal?.addEventListener('abort', () => nein(new DOMException('Aborted', 'AbortError')));
+    });
+    const vorhin = oeffne(q);
+    const drei = abmelden(vorhin.ablauf);
+    await bis(() => spaet);
+    vorhin.verlasse();
+    await abmelden(oeffne(q, { wartendesOk: async () => false }).ablauf);
+    spaet();
+    await drei;
+    check('zurück, getippt und „Abbrechen“: auch der Versuch von vorhin meldet nicht mehr ab', q.angemeldet() && q.ende() === 0);
+  }
+  check('Wartendes ist in allen Fällen unverändert da', speicher.get(wartend) === 'Einsatz');
+
+  // Rückfrage in logoutGuard.ts: nie auf einer fremden Seite
+  const { confirmLogout, registerLogoutCount } = await lade('src/lib/logoutGuard.ts');
+  let gefragt = 0;
+  setze('confirm', () => (gefragt++, true));
+  registerLogoutCount('probe', 'probe-app', async () => 1);
+  check('Bereich offen: gefragt wie bisher', (await confirmLogout('probe-app', 'konto-1', () => true)) && (await confirmLogout('probe-app', 'konto-1')) && gefragt === 2);
+  check('beim Zählen verlassen: keine Rückfrage, nicht abgemeldet', (await confirmLogout('probe-app', 'konto-1', () => false)) === false && gefragt === 2);
+}
+
 console.log('\n[7] Einbau');
 {
   const alle = readdirSync(path.join(WURZEL, 'src'), { recursive: true })
@@ -257,7 +383,8 @@ console.log('\n[7] Einbau');
   const direkt = alle.filter((f) => /auth\s*\.signOut\(/.test(quelle(`src/${f}`)));
   check('nur abmelden.ts ruft die Abmeldung der Bibliothek auf', direkt.join() === 'auth/abmelden.ts', direkt.join());
   const ctx = quelle('src/auth/AppAuthContext.tsx');
-  check('der Knopf nimmt den ganzen Ablauf', /const signOut = useCallback\(\s*\(\) =>\s*abmelden\(\{/.test(ctx) && ctx.includes('confirmLogout(app.id, sitzung.current?.user.id)'));
+  check('der Knopf nimmt den ganzen Ablauf', /const signOut = useCallback\(\(\) => \{\s*const dieser = bereich\.current;\s*return abmelden\(\{/.test(ctx) && ctx.includes('confirmLogout(app.id, sitzung.current?.user.id, () => dieser.offen)'));
+  check('der Ablauf erfährt, dass der Bereich verlassen wurde, je Öffnen einzeln', ctx.includes('const dieser = { offen: true };\n    bereich.current = dieser;') && ctx.includes('dieser.offen = false;\n      abmeldeAntwort.current?.(false);') && ctx.includes('nochDa: () => dieser.offen,'));
   check('die Frage erledigt sich, wenn die Sitzung anderswo endet', ctx.includes('if (!s) abmeldeAntwort.current?.(false);'));
   const hoert = alle.filter((f) => !f.startsWith('dev/') && /SIGNED_OUT|onAuthStateChange/.test(quelle(`src/${f}`).replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, '')));
   check('kein anderer Teil hört auf das Ende der Anmeldung (und könnte dabei Wartendes löschen)', hoert.join() === 'auth/AppAuthContext.tsx', hoert.join());
