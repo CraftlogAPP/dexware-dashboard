@@ -173,7 +173,8 @@ console.log('\n[3] Zehn Anfragen gleichzeitig und wartende Einsätze');
   anfragen = [];
   const alle = await Promise.all(Array.from({ length: 10 }, p.lade));
   check('zehn gleichzeitig: alle voll', alle.every((x) => x.data?.length === 3), alle.map((x) => x.data?.length ?? x.error?.message).join());
-  check('dafür nur einmal erneuert', erneuert().length === 1, erneuert().length);
+  const nachfragen = anfragen.filter((a) => a.teil === 'health').length;
+  check('dafür nur einmal nachgefragt und einmal erneuert', erneuert().length === 1 && nachfragen === 1, `${nachfragen}, ${erneuert().length}`);
   let fehler = '';
   await senden().catch((e) => (fehler = e.message));
   const gesendet = daten().filter((a) => a.init.method === 'POST').map((a) => JSON.parse(a.rumpf).id);
@@ -244,7 +245,7 @@ console.log('\n[7] Abmelden, Kontowechsel, zwei Reiter');
   await p.client.auth.signOut({ scope: 'local' });
   anfragen = [];
   const r = await schnell(p.lade);
-  check('nach dem Abmelden: keine Datenanfrage, nichts hängt, die gemerkte Liste bleibt', r.r !== 'HAENGT' && daten().length === 0 && p.gemerkt() === 3);
+  check('nach dem Abmelden: gar keine Anfrage, nichts hängt, die gemerkte Liste bleibt', r.r !== 'HAENGT' && anfragen.length === 0 && p.gemerkt() === 3);
   await p.client.auth.signInWithPassword({ email: 'b@example.com', password: 'x' });
   check('anderes Konto: sofort mit dessen Anmeldung', (await p.lade()).data?.length === 3 && daten().at(-1).wer.startsWith('zugriff-b-'));
 
