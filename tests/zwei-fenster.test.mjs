@@ -93,11 +93,12 @@ async function fenster() {
     f.client.auth.onAuthStateChange((e, s) => void (e !== 'INITIAL_SESSION' && f.zeigt.push(s?.user.id ?? null)));
     return start;
   };
+  f.betrieb = () => fetchOrgContext(f.client).then((o) => o?.org.name ?? 'kein Betrieb', (e) => e.message);
   // Alles auf einmal, damit jede Art von Frage in den Augenblick fällt, in dem beide Fenster erneuern
   f.lade = async () => {
     await Promise.all([
       f.client.from('property').select('*').then((r) => void (f.liste = r.data?.length ?? r.error.message)),
-      fetchOrgContext(f.client).then((o) => void (f.org = o?.org.name ?? 'kein Betrieb'), (e) => void (f.org = e.message)),
+      f.betrieb().then((org) => void (f.org = org)),
       pruefeApp(f.client, async () => ({ count: 0, items: [] }), () => {}).then((r) => void (f.frist = r.stand)),
     ]);
   };
@@ -186,11 +187,13 @@ console.log('\nInzwischen ein anderes Konto');
   anfragen = [];
   const senden = f.client.from('operation').insert({ id: 'von-a' }).then((r) => r);
   const wer = f.client.auth.getUser();
+  const betrieb = f.betrieb();
   await warte(10);
   speicher.set(KEY, JSON.stringify(sitzung('b'))); // ein anderes Fenster hat sich mit Konto b angemeldet
   const { error } = await senden;
   check('die alte Anfrage geht nicht unter dem neuen Namen hinaus', /network request failed/i.test(error?.message) && !anfragen.some((x) => x.art === 'POST' && x.teil === 'rest'), error?.message);
   check('auch „Welches Konto?“ antwortet nicht mit dem neuen', (await wer).data.user === null);
+  check('und statt „kein Betrieb“ steht dort ein Ladefehler', /Verbindung/.test(await betrieb), await betrieb);
   await f.lade();
   check('danach lädt das Fenster ganz normal für das neue Konto', f.liste === 2 && anfragen.at(-1).wer.startsWith('zugriff-b-'), f.stand());
   await f.client.auth.dispose?.();
