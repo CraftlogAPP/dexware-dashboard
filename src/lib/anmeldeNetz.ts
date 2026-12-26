@@ -168,7 +168,11 @@ export function netzFuer(v: Verbindung): typeof fetch {
     const ziel = adresse(input);
     if (ziel.includes('/auth/v1/')) {
       const versuch = versuche.get(v.appId);
-      if (!versuch || !ziel.includes('/auth/v1/logout')) return mitFrist(input, init, ANMELDE_FRIST_MS);
+      if (!versuch || !ziel.includes('/auth/v1/logout')) {
+        const antwort = await mitFrist(input, init, ANMELDE_FRIST_MS);
+        // „Zu viele Anfragen“ beim Erneuern ist keine Ablehnung. Die Bibliothek meldete den Nutzer sonst ab; bei 503 wartet sie.
+        return antwort.status === 429 && ziel.includes('grant_type=refresh_token') ? new Response(null, { status: 503 }) : antwort;
+      }
       if (versuch.signal.aborted) throw new TypeError('Failed to fetch (Abmelden abgebrochen)');
       return fetch(input, { ...init, signal: versuch.signal });
     }

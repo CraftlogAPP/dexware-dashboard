@@ -16,6 +16,7 @@ import { getClient } from '../lib/supabaseClients';
 import { confirmLogout } from '../lib/logoutGuard';
 import { AbmeldeDialog } from './AbmeldeDialog';
 import { abmelden, type AbmeldeStand } from './abmelden';
+import { beobachteSitzung } from './sitzungStart';
 import { cleanConfirmUrl, readConfirmReturn, type ConfirmReturn } from './confirmReturn';
 import { beispielAn } from '../dev/beispiel/schalter';
 import { $t } from '../i18n/index.ts';
@@ -88,34 +89,31 @@ function ServerAuthProvider({
   const bereich = useRef({ offen: true });
 
   useEffect(() => {
-    let mounted = true;
     const dieser = { offen: true };
     bereich.current = dieser;
     const merke = (s: Session | null) => {
       sitzung.current = s;
       setSession(s);
+      setLoading(false);
       // Anderswo abgemeldet, während die Frage offen ist: Sie hat sich erledigt.
       if (!s) abmeldeAntwort.current?.(false);
     };
-    client.auth.getSession().then(({ data }) => {
-      // getSession() wartet, bis supabase-js die Adresse gelesen (PKCE-Code getauscht) hat — erst jetzt Merker,
-      // Fehler-Hash und Code-Reste entfernen (Link in einem anderen Browser geöffnet: Code bleibt sonst stehen).
-      if (readConfirmReturn()) cleanConfirmUrl();
-      if (!mounted) return;
-      merke(data.session);
-      setLoading(false);
-    });
-    const { data: sub } = client.auth.onAuthStateChange((_event, s) => {
-      if (mounted) merke(s);
+    const aufhoeren = beobachteSitzung(client, app.id, {
+      melde: merke,
+      // Erst wenn supabase-js die Adresse gelesen (PKCE-Code getauscht) hat: Merker, Fehler-Hash und Code-Reste entfernen
+      // (Link in einem anderen Browser geöffnet: Code bleibt sonst stehen).
+      adresseGelesen: () => {
+        if (readConfirmReturn()) cleanConfirmUrl();
+      },
+      rueckkehr: readConfirmReturn() !== null || new URLSearchParams(window.location.search).has('code'),
     });
     return () => {
-      mounted = false;
       dieser.offen = false;
       abmeldeAntwort.current?.(false);
       setAbmeldeStand(null);
-      sub.subscription.unsubscribe();
+      aufhoeren();
     };
-  }, [client]);
+  }, [client, app.id]);
 
   // Stabil halten: Das Sitzungsobjekt wechselt bei jeder Rückkehr in den Tab und bei jeder Token-Erneuerung. Hinge
   // signOut daran, bauten die Vor-Ort-Bereiche ihren Server-Zugriff jedes Mal neu und lüden mitten im Formular neu.

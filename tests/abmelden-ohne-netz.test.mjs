@@ -410,7 +410,8 @@ console.log('\n[7] Einbau');
   check('der Ablauf erfährt, dass der Bereich verlassen wurde, je Öffnen einzeln', ctx.includes('const dieser = { offen: true };\n    bereich.current = dieser;') && ctx.includes('dieser.offen = false;\n      abmeldeAntwort.current?.(false);') && ctx.includes('nochDa: () => dieser.offen,'));
   check('die Frage erledigt sich, wenn die Sitzung anderswo endet', ctx.includes('if (!s) abmeldeAntwort.current?.(false);'));
   const hoert = alle.filter((f) => !f.startsWith('dev/') && /SIGNED_OUT|onAuthStateChange/.test(quelle(`src/${f}`).replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, '')));
-  check('kein anderer Teil hört auf das Ende der Anmeldung (und könnte dabei Wartendes löschen)', hoert.join() === 'auth/AppAuthContext.tsx', hoert.join());
+  check('kein anderer Teil hört auf das Ende der Anmeldung (und könnte dabei Wartendes löschen)', hoert.join() === 'auth/sitzungStart.ts', hoert.join());
+  check('und der löscht selbst nichts', !/removeItem|\.clear\(|delete/i.test(quelle('src/auth/sitzungStart.ts').replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, '')));
   const dlg = quelle('src/auth/AbmeldeDialog.tsx');
   check('Schließen heißt „Angemeldet bleiben“', dlg.includes('onClose={() => frage && onAntwort(false)}'));
 }
