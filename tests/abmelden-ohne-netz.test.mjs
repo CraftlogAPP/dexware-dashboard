@@ -13,7 +13,7 @@ setze('localStorage', {
   removeItem: (k) => void speicher.delete(k),
 });
 setze('location', { href: 'http://localhost/app/probe', pathname: '/app/probe', search: '', hash: '' });
-setze('document', { visibilityState: 'visible' });
+setze('document', { visibilityState: 'visible', addEventListener() {} });
 setze('window', globalThis);
 globalThis.addEventListener ??= () => {};
 globalThis.removeEventListener ??= () => {};

@@ -7,12 +7,10 @@ import '../i18n/de/rahmen.ts';
 // Ein Client pro App, gecacht — jede App ist ein eigenes Supabase-Projekt.
 // storageKey ist pro App namespaced, damit Sessions sich nicht überschreiben.
 const clients = new Map<string, SupabaseClient>();
-const verbindungen: Verbindung[] = [];
 
 if (typeof window !== 'undefined') {
-  const nachsehen = () => verbindungen.forEach(wiederDa);
-  window.addEventListener('online', nachsehen);
-  document.addEventListener('visibilitychange', () => document.visibilityState === 'visible' && nachsehen());
+  window.addEventListener('online', wiederDa);
+  document.addEventListener('visibilitychange', () => document.visibilityState === 'visible' && wiederDa());
 }
 
 export function getClient(app: AppConfig): SupabaseClient {
@@ -35,7 +33,6 @@ export function getClient(app: AppConfig): SupabaseClient {
       global: { fetch: netzFuer(v) },
     });
     clients.set(app.id, client);
-    verbindungen.push(v);
   }
   return client;
 }

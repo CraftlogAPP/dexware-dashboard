@@ -70,6 +70,7 @@ setze('fetch', async (input, init) => {
   if (art === 'anmeldung') {
     if (teil === 'health') return json(200, { name: 'GoTrue' });
     if (teil === 'logout') return json(204);
+    if (teil === 'user') return json(200, sitzung('a').user);
     if (teil !== 'token') return json(200, {});
     if (url.includes('password')) return json(200, sitzung(JSON.parse(init.body).email.split('@')[0]));
     if (token === 'haengt') return haengen(init);
@@ -89,7 +90,7 @@ const erneuert = () => anfragen.filter((a) => a.teil === 'token' && a.url.includ
 const { getClient } = await lade('src/lib/supabaseClients.ts');
 const { sitzungsSchluessel, PAUSE_MS } = await lade('src/lib/anmeldeNetz.ts');
 const { isNetworkError } = await lade('src/winterdex/einsatz/backend.ts');
-const { dbFehlerArt } = await lade('src/lib/orgApi.ts');
+const { dbFehlerArt, kontoId } = await lade('src/lib/orgApi.ts');
 const { createClient } = await import('@supabase/supabase-js');
 
 let nr = 0;
@@ -296,6 +297,22 @@ console.log('\n[8] Das Netz meldet sich zurück');
   anfragen = [];
   await melde('online');
   check('nach einer Störung wird die Anmeldung gleich erneuert', eigene().filter((a) => a.teil === 'token').length === 1 && JSON.parse(speicher.get(p.key)).expires_at * 1000 > Date.now());
+}
+
+console.log('\n[8b] Welches Konto? (damit beginnt fast jede Seite)');
+{
+  const p = await neu();
+  vor(2 * STUNDE);
+  netz = 'weg';
+  const art = await kontoId(p.client).then(String, (e) => e.art);
+  check('im Funkloch: „keine Verbindung“, nicht „kein Betrieb“', art === 'netz', art);
+  netz = 'da';
+  const id = await kontoId(p.client).catch((e) => e.message);
+  check('Netz zurück, der Browser hat es nicht gemeldet: sofort wieder da', id === 'konto-a', id);
+  const q = await neu();
+  vor(2 * STUNDE);
+  token = '400';
+  check('vom Server abgelehnt: niemand angemeldet', (await kontoId(q.client)) === null);
 }
 
 console.log('\n[9] Einbau');

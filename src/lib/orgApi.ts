@@ -2,6 +2,7 @@
 // list_members/create_invite-RPCs) ist in allen Dex-Apps identisch.
 
 import type { SupabaseClient } from '@supabase/supabase-js';
+import { anmeldungNachholen } from './anmeldeNetz';
 import { $t, $modulText } from '../i18n/index.ts';
 import '../i18n/de/rahmen.ts';
 
@@ -90,15 +91,20 @@ export function fail(msg: string, error: { message: string; code?: string } | nu
   throw new DbFehler(`${msg}: ${text}`, dbFehlerArt(error), error.message ?? '', error.code);
 }
 
+/** Der Anmeldedienst hat geantwortet, und es ist niemand angemeldet (im Gegensatz zu: Er war nicht erreichbar). */
+const istAbgemeldet = (error: { status?: number } | null): boolean =>
+  !error || (error.status != null && error.status >= 400 && error.status < 500 && error.status !== 429);
+
 /**
  * Kennung des angemeldeten Kontos, null = nicht angemeldet. Antwortet der Anmeldedienst nicht, ist das ein Ladefehler:
  * Als „kein Betrieb“ gelesen böte die Seite einem Kunden „Betrieb anlegen“ an.
  */
 export async function kontoId(sb: SupabaseClient): Promise<string | null> {
-  const { data, error } = await sb.auth.getUser();
+  let { data, error } = await sb.auth.getUser();
+  // Die Bibliothek merkt sich ein gescheitertes Erneuern eine Minute lang, auch wenn das Netz längst wieder da ist.
+  if (!data.user && !istAbgemeldet(error) && (await anmeldungNachholen(sb))) ({ data, error } = await sb.auth.getUser());
   if (data.user) return data.user.id;
-  const abgemeldet = !error || (error.status != null && error.status >= 400 && error.status < 500 && error.status !== 429);
-  if (!abgemeldet) fail($t('rahmen.lib.orgApi.betriebKonnteNichtGeladen'), error);
+  if (error && !istAbgemeldet(error)) fail($t('rahmen.lib.orgApi.betriebKonnteNichtGeladen'), error);
   return null;
 }
 

@@ -73,6 +73,8 @@ async function mitFrist(input: RequestInfo | URL, init: RequestInit | undefined,
  */
 const merker = (client: SupabaseClient) => client.auth as unknown as { lastRefreshFailure?: unknown };
 
+/** Alle Verbindungen dieser Seite */
+const alle: Verbindung[] = [];
 const laufend = new Map<string, Promise<string | null>>();
 const pauseBis = new Map<string, number>();
 
@@ -106,13 +108,22 @@ function anmeldungHolen(v: Verbindung): Promise<string | null> {
   return neu;
 }
 
-/** Das Netz ist zurück oder die Seite wieder vorne: eine gescheiterte Erneuerung gleich nachholen. Sonst passiert nichts. */
-export function wiederDa(v: Verbindung): void {
-  const client = v.client();
-  if (client && merker(client).lastRefreshFailure) void anmeldungHolen(v);
+/** Das Netz ist zurück oder die Seite wieder vorne: gescheiterte Erneuerungen gleich nachholen. Sonst passiert nichts. */
+export function wiederDa(): void {
+  for (const v of alle) {
+    const client = v.client();
+    if (client && merker(client).lastRefreshFailure) void anmeldungHolen(v);
+  }
+}
+
+/** Der Anmelde-Server war gerade nicht erreichbar: noch einmal nachsehen. true = wieder angemeldet, ein neuer Versuch lohnt. */
+export async function anmeldungNachholen(client: SupabaseClient): Promise<boolean> {
+  const v = alle.find((x) => x.client() === client);
+  return v !== undefined && (await anmeldungHolen(v)) !== null;
 }
 
 export function netzFuer(v: Verbindung): typeof fetch {
+  alle.push(v);
   return async (input, init) => {
     const ziel = adresse(input);
     if (ziel.includes('/auth/v1/')) {
