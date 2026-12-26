@@ -1,0 +1,43 @@
+// Deutsche Texte der Seite „Dein Weihnachtsgeschenk“ (components/Weihnachten.tsx, 26.12.2026). Wortlaut und Übersetzungen aus der
+// ObjektDex-App (mobile/src/i18n/<sprache>/weihnachten.ts), der App-Name steht hier als {{name}}. Neuer Text = neuer Schlüssel hier
+// + Übersetzung in src/i18n/<sprache>/wg.json. Geprüft in tests/weihnachten-browser.test.mjs.
+import { registrieren } from '../index.ts';
+
+registrieren({
+  'wg.Weihnachten.titel': 'Frohe Weihnachten!',
+  'wg.Weihnachten.schild': '1 Woche Pro',
+  'wg.Weihnachten.textNurDieseApp': 'Zu Weihnachten schenken wir dir 1 Woche {{name}} Pro – gratis und ohne Abo.',
+  'wg.Weihnachten.auspacken': 'Dein Geschenk wird ausgepackt …',
+  'wg.Weihnachten.gueltig': 'Einlösbar bis {{datum}} · 7 Tage Pro ab dem Einlösen',
+  'wg.Weihnachten.ohneAbo': 'Kein Abo, nichts zu kündigen – Pro endet nach 7 Tagen von selbst.',
+  'wg.Weihnachten.dieseAppNutzen': 'Diese App – Pro für dich und dein Team',
+  'wg.Weihnachten.einloesen': 'Einlösen',
+  'wg.Weihnachten.proBis': 'Pro bis {{datum}}',
+  'wg.Weihnachten.wocheVorbei': 'Woche vorbei',
+  'wg.Weihnachten.hastDuSchon': 'Hast du schon',
+  'wg.Weihnachten.bestaetigenTitel': '{{name}} Pro 7 Tage gratis?',
+  'wg.Weihnachten.bestaetigenDieseApp': 'Pro gilt ab jetzt bis {{datum}} – für dich und dein Team. Danach endet es von selbst.',
+  'wg.Weihnachten.jaEinloesen': 'Ja, einlösen',
+  'wg.Weihnachten.abbrechen': 'Abbrechen',
+  'wg.Weihnachten.erfolgDieseApp': '{{name}} Pro ist aktiv bis {{datum}}. Viel Freude damit!',
+  'wg.Weihnachten.spaeter': 'Später',
+  'wg.Weihnachten.fertig': 'Fertig',
+  'wg.Weihnachten.schliessen': 'Schließen',
+  'wg.Weihnachten.hinweisTitel': 'Dein Weihnachtsgeschenk',
+  'wg.Weihnachten.hinweisText': '1 Woche Pro gratis – einlösbar bis {{datum}}',
+  'wg.Weihnachten.vorbeiTitel': 'Die Weihnachtsaktion ist vorbei',
+  'wg.Weihnachten.vorbeiText': 'Danke, dass du dabei warst! Eingelöste Wochen laufen bis zu ihrem Ende weiter.',
+  'wg.Weihnachten.nochNichtTitel': 'Bald ist es so weit',
+  'wg.Weihnachten.nochNichtText': 'Dein Weihnachtsgeschenk gibt es ab {{datum}}.',
+  'wg.Weihnachten.nochmal': 'Nochmal versuchen',
+  'wg.Weihnachten.fehlerTitel': 'Nicht eingelöst',
+  'wg.Weihnachten.fehlerSchonEingeloest': 'Für {{name}} hast du dein Geschenk schon eingelöst.',
+  'wg.Weihnachten.fehlerNichtDabei': 'Für diese App gibt es das Geschenk leider nicht.',
+  'wg.Weihnachten.fehlerAbgelaufen': 'Die Weihnachtsaktion ist vorbei – einlösen ging bis {{datum}}.',
+  'wg.Weihnachten.fehlerNochNicht': 'Das Geschenk kannst du ab {{datum}} einlösen.',
+  'wg.Weihnachten.fehlerAnmeldung': 'Bitte melde dich neu an und versuche es dann noch einmal.',
+  'wg.Weihnachten.fehlerZuViele': 'Zu viele Versuche. Bitte warte eine Stunde.',
+  'wg.Weihnachten.fehlerOffline': 'Keine Verbindung. Bitte versuche es gleich noch einmal.',
+  'wg.Weihnachten.fehlerServer': 'Das hat gerade nicht geklappt. Bitte versuche es gleich noch einmal.',
+  'wg.Weihnachten.nurInhaber': 'Das Geschenk löst die Inhaberin oder der Inhaber ein. Pro gilt dann für das ganze Team.',
+});

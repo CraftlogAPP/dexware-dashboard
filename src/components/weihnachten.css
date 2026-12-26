@@ -1,0 +1,245 @@
+/* Weihnachtsgeschenk 2026 im Browser (components/Weihnachten.tsx) — Handy zuerst (Safari, 360 und 390 breit), schlicht wie in den Apps:
+   ein Geschenk-Symbol in Festrot, sonst nur Bausteine und Farben des Bereichs. Klassen „gk-“ (Geschenk); „wg-“ gehört dem Wetter-Guide. */
+.gk-page {
+  max-width: 640px;
+  scroll-margin-top: 80px;
+}
+.gk-page > h1,
+.gk-lead,
+.gk-schild {
+  text-align: center;
+}
+.gk-page > h1 {
+  margin: 8px 0 0;
+}
+.gk-page > h1 + :not(.gk-lead) {
+  margin-top: 18px;
+}
+.gk-lead {
+  margin: 8px auto 18px;
+  max-width: 520px;
+  line-height: 1.55;
+}
+.gk-zeichen {
+  display: grid;
+  place-items: center;
+  width: 76px;
+  height: 76px;
+  margin: 14px auto 0;
+  border-radius: 50%;
+  background: #c62828;
+  color: #fff;
+  animation: gk-auf 0.6s ease-out both;
+}
+.gk-zeichen .i {
+  width: 36px;
+  height: 36px;
+}
+.gk-zeichen.klein {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  margin: 0;
+}
+.gk-zeichen.klein .i {
+  width: 21px;
+  height: 21px;
+}
+@keyframes gk-auf {
+  0% {
+    transform: scale(0.4);
+  }
+  60% {
+    transform: scale(1.08) rotate(-6deg);
+  }
+  100% {
+    transform: none;
+  }
+}
+.gk-schild {
+  width: fit-content;
+  margin: 12px auto 0;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  font-size: 13px;
+  font-weight: 700;
+}
+.gk-h2 {
+  margin: 22px 0 4px;
+  font-size: 18px;
+}
+.card > .gk-h2 {
+  margin-top: 0;
+}
+.gk-code-karte p {
+  margin: 0 0 6px;
+}
+.gk-code-zeile {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin-bottom: 10px;
+}
+.gk-code {
+  flex: 1 1 auto;
+  font-size: 25px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  -webkit-user-select: all;
+  user-select: all;
+}
+.gk-liste {
+  display: grid;
+  gap: 8px;
+  margin: 12px 0;
+  padding: 0;
+  list-style: none;
+}
+.gk-app {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 12px;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--card);
+}
+.gk-app.gk-an {
+  border-color: var(--green);
+}
+.gk-app img {
+  flex: none;
+  border-radius: 11px;
+}
+/* unter etwa 100 px Platz für den Text rutscht der Knopf in die nächste Zeile, statt Wörter zu zerreißen */
+.gk-app-text {
+  display: grid;
+  gap: 2px;
+  flex: 1 1 104px;
+  min-width: 0;
+}
+.gk-app > .btn,
+.gk-code-zeile .btn {
+  min-height: 44px;
+}
+.gk-erfolg {
+  display: flex;
+  gap: 12px;
+  margin: 0 0 14px;
+  padding: 14px;
+  border: 1px solid var(--green);
+  border-radius: var(--radius-sm);
+  background: rgba(34, 197, 94, 0.1);
+}
+.gk-erfolg > .i {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  color: var(--green);
+}
+.gk-erfolg > div {
+  min-width: 0;
+}
+.gk-erfolg p {
+  margin: 0 0 10px;
+  line-height: 1.5;
+}
+.gk-erfolg p .i {
+  width: 15px;
+  height: 15px;
+  vertical-align: -2px;
+}
+.gk-mail {
+  overflow-wrap: anywhere;
+}
+.gk-schritte {
+  margin: 8px 0 12px;
+  padding-left: 22px;
+  line-height: 1.55;
+}
+.gk-schritte li + li {
+  margin-top: 6px;
+}
+.gk-weiter {
+  display: flex;
+  justify-content: center;
+  margin-top: 18px;
+  min-height: 46px;
+}
+.gk-frage-knoepfe {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 16px;
+}
+.gk-frage-knoepfe .btn {
+  min-height: 46px;
+}
+@media (max-width: 480px) {
+  .gk-frage-knoepfe .btn {
+    flex: 1 1 130px;
+    justify-content: center;
+  }
+}
+
+/* Hinweis über der Übersicht: gleiche Breite wie die Meldung nach der Registrierung (.confirm-banner) */
+.gk-hinweis {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  box-sizing: border-box;
+  width: calc(100% - 32px);
+  max-width: 1200px;
+  margin: 14px auto 0;
+  padding: 0 8px 0 0;
+  border: 1px solid color-mix(in oklab, #c62828 55%, var(--border));
+  border-radius: var(--radius-sm);
+  background: color-mix(in oklab, #c62828 12%, var(--card));
+}
+.gk-hinweis-link {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  padding: 11px 4px 11px 12px;
+  color: var(--text);
+  text-decoration: none;
+}
+.gk-hinweis-text {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+  font-size: 14px;
+  line-height: 1.4;
+}
+.gk-hinweis-text b {
+  font-size: 15px;
+}
+.gk-hinweis-link:hover b {
+  text-decoration: underline;
+}
+.gk-hinweis .confirm-x {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+}
+@media (prefers-reduced-motion: reduce) {
+  .gk-zeichen {
+    animation: none;
+  }
+}

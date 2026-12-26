@@ -630,6 +630,11 @@
       "datei": "src/auth/AbmeldeDialog.tsx",
       "grund": "26.12.2026: Abmelden, wenn der Server nicht erreichbar ist (alle Bereiche)",
       "pruefung": "tests/abmelden-ohne-netz.test.mjs"
+    },
+    {
+      "datei": "src/components/Weihnachten.tsx",
+      "grund": "26.12.2026: Weihnachtsgeschenk im Browser abholen und einlösen, Seite und Hinweis über der Übersicht (15 Bereiche)",
+      "pruefung": "tests/weihnachten-browser.test.mjs"
     }
   ]
 }

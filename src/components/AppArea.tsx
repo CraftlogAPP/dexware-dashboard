@@ -1,14 +1,21 @@
-import { useEffect, useRef, type ReactNode } from 'react';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { lazy, Suspense, useEffect, useRef, type ReactNode } from 'react';
+import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { CircleCheck, Info, LayoutGrid, LogOut, X } from 'lucide-react';
 import { appIcon, type AppConfig } from '../apps/registry';
 import { AppAuthProvider, useAppAuth } from '../auth/AppAuthContext';
 import { useHandyAnsicht } from './handyAnsicht';
 import { LoginScreen, forgetReturnPath, takeReturnPath } from '../auth/LoginScreen';
 import { CONFIRM_TEXT } from '../auth/confirmReturn';
-import { $t } from '../i18n/index.ts';
+import { geschenkWeg } from '../lib/weihnachtenWeg.ts';
+import { $sprache, $t } from '../i18n/index.ts';
 import '../i18n/de/rahmen.ts';
 import { SprachWahl } from '../i18n/SprachWahl.tsx';
+
+// Weihnachtsgeschenk 2026 (26.12.2026): Seite …/weihnachten und Hinweis über der Übersicht, für alle Bereiche hier — verschwindet nach dem
+// Ende von selbst (lib/weihnachtenWeg.ts) und lädt erst, wenn es etwas zu zeigen gibt
+const WeihnachtenSeite = lazy(() => import('./Weihnachten').then((m) => ({ default: m.WeihnachtenSeite })));
+// Lässt sich der Hinweis nicht laden (kein Netz, neue Fassung), fehlt nur er — die Übersicht bleibt stehen
+const WeihnachtenHinweis = lazy(() => import('./Weihnachten').then((m) => ({ default: m.WeihnachtenHinweis }), () => ({ default: () => null })));
 
 /**
  * Generische Hülle für jeden App-Dashboard-Bereich:
@@ -65,6 +72,7 @@ function Gate({
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const signedIn = !!session;
+  const geschenk = geschenkWeg(app.id, pathname, $sprache());
 
   // Nach der Google-Anmeldung bzw. dem Bestätigungslink der Registrierung landet man auf der Startseite des Bereichs —
   // zurück auf die Unterseite, auf der die Anmeldung begonnen wurde (z. B. …/vor-ort vom Startbildschirm-Symbol).
@@ -135,7 +143,26 @@ function Gate({
       ) : session ? (
         <>
           <ConfirmBanner />
-          {children}
+          {geschenk === 'hinweis' && (
+            <Suspense fallback={null}>
+              <WeihnachtenHinweis />
+            </Suspense>
+          )}
+          {geschenk === 'seite' ? (
+            <Suspense
+              fallback={
+                <div className="empty">
+                  <span className="spinner" />
+                </div>
+              }
+            >
+              <WeihnachtenSeite />
+            </Suspense>
+          ) : geschenk === 'zurueck' ? (
+            <Navigate to={`/app/${app.id}`} replace />
+          ) : (
+            children
+          )}
         </>
       ) : (
         <LoginScreen />
