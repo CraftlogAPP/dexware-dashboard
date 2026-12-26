@@ -423,6 +423,20 @@ check('Abo-Seite: Verwalten-Block folgt aboAnzeige (paddle / neutral / Google Pl
 const neutral = /export function VerwaltenNeutral[\s\S]*?\n}\n/.exec(seite.replace(/\r\n/g, '\n'))?.[0] ?? '';
 check('neutraler Hinweis: kein „Abos laufen über“, nennt Kauf hier und Google-Play-Konto', !!neutral && !/Abos laufen über/.test(neutral) && /hier im Browser gekauftes Abo/.test(neutral) && /Google-Play-Konto/.test(neutral), neutral);
 
+// Probewoche (26.12.2026): im Browser gibt es keine, nur in der Android-App. Der Satz steht nur dort, wo gerade gekauft werden kann.
+check('Abo-Seite: Satz zur Probewoche nur in WinterDex, nur wer hier kaufen darf und dessen Betrieb klar ohne Pro ist, vor der Kauf-Karte',
+  seite.includes("{app.id === 'winterdex' && !kaufFertig && kasseBetriebKlar && darfKaufen({ notOwner, suiteActive, proActive, viaOrg, suiteUnklar: !!suiteUnklarText, dexId, email }) && (")
+    && seite.split('<AboProbewoche ').length === 2 && seite.indexOf('<AboProbewoche ') < seite.indexOf('<PaddleKasse'));
+{
+  const ordner = path.join(root, 'src/i18n');
+  const texte = readdirSync(ordner).filter((d) => existsSync(path.join(ordner, d, 'wd.json'))).map((d) => [d, JSON.parse(readFileSync(path.join(ordner, d, 'wd.json'), 'utf8'))['wd.AboProbewoche.text'] ?? '']);
+  const de = /'wd\.AboProbewoche\.text': '([^']*)'/.exec(readFileSync(path.join(ordner, 'de/wd.ts'), 'utf8'))?.[1] ?? '';
+  check('… Wortlaut wie auf der Webseite: Android-App, 7 Tage, noch nie ein Abo, danach Jahrespreis',
+    de === 'Das Jahresabo von Pro, Team und Team XL kannst du in der Android-App 7 Tage gratis testen, wenn du in WinterDex noch nie ein Abo hattest. Danach kostet es den Jahrespreis, wenn du nicht vorher kündigst.', de);
+  const fehlt = texte.filter(([, t]) => !['WinterDex', 'Pro', 'Team XL', '7'].every((w) => t.includes(w)) || !/android/i.test(t)).map(([d]) => d);
+  check('… in allen 13 anderen Sprachen vorhanden, mit App, Tarifen und 7 Tagen', texte.length === 13 && fehlt.length === 0, fehlt);
+}
+
 // ============================================================================ [8] Build (optional)
 teil('8 Build: SDK in eigener Datei, nicht in der Offline-Hülle (optional, nach npm run build)');
 const dist = path.join(root, 'dist');

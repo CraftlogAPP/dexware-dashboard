@@ -3,6 +3,8 @@
 import { registrieren } from '../index.ts';
 
 registrieren({
+  // src/winterdex/AboProbewoche.tsx
+  'wd.AboProbewoche.text': 'Das Jahresabo von Pro, Team und Team XL kannst du in der Android-App 7 Tage gratis testen, wenn du in WinterDex noch nie ein Abo hattest. Danach kostet es den Jahrespreis, wenn du nicht vorher kündigst.',
   // src/winterdex/AboWetterAusland.tsx
   'wd.AboWetterAusland.text': 'Die Karte „Heute Nacht“ siehst du immer, hier und in der App. Mit Pro kommt zusätzlich eine Mitteilung aufs Handy, wenn bei deinen Objekten Schnee oder Eisregen vorhergesagt ist. Nicht jeder Schneefall wird vorher gemeldet, Eisregen nur tagsüber.',
   // src/winterdex/AuftraggeberBerichtTeil.tsx

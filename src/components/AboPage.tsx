@@ -40,6 +40,8 @@ import '../i18n/de/rahmen.ts';
 
 /** Wetter-Mitteilungen im Ausland (nur WinterDex, Betrieb außerhalb von DE/AT/CH) — erst dann geladen */
 const AboWetterAusland = lazy(() => import('../winterdex/AboWetterAusland'));
+/** Satz zur Probewoche in der Android-App (nur WinterDex) — erst dann geladen */
+const AboProbewoche = lazy(() => import('../winterdex/AboProbewoche'));
 
 /**
  * Pro des BETRIEBS laut Server (org_pro_active: Abo des Inhabers, Team-Stufen, Suite, Kommunal-Lizenz, Freischaltung auf
@@ -313,6 +315,14 @@ function AboContent({
       {app.id === 'winterdex' && orgCtx && guideImAusland(orgCtx.org.land) && !notOwner && !kaufFertig && kasseBetriebKlar && !suiteActive && !proActive && !viaOrg && (
         <Suspense fallback={null}>
           <AboWetterAusland sb={client} orgId={orgCtx.org.id} land={orgCtx.org.land} />
+        </Suspense>
+      )}
+
+      {/* Probewoche (26.12.2026): nur in der Android-App, nicht im Browser — steht deshalb direkt über der Kauf-Karte, bei derselben
+          Regel (darfKaufen, Betrieb ohne Pro klar) */}
+      {app.id === 'winterdex' && !kaufFertig && kasseBetriebKlar && darfKaufen({ notOwner, suiteActive, proActive, viaOrg, suiteUnklar: !!suiteUnklarText, dexId, email }) && (
+        <Suspense fallback={null}>
+          <AboProbewoche />
         </Suspense>
       )}
 
