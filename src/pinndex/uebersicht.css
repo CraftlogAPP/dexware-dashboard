@@ -500,7 +500,7 @@
   background: color-mix(in oklab, var(--red) 10%, var(--surface, transparent));
   border-radius: 14px;
   padding: 12px 16px;
-  margin: 0 0 14px;
+  margin: 14px 0;
 }
 .pinn-scope .pinn-probleme-kopf {
   display: flex;

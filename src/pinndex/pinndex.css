@@ -990,6 +990,9 @@
   gap: 8px;
   margin-top: 8px;
 }
+.pinn-scope .pinn-person-filter {
+  margin-bottom: 10px;
+}
 .pinn-scope .pinn-chip {
   height: 38px;
   padding: 0 16px;
