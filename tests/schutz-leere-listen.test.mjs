@@ -46,6 +46,7 @@ const json = (status, o) => new Response(o === undefined ? null : JSON.stringify
 let netz = 'da'; // da | weg | haengt
 let token = 'gut'; // gut | 400 | 500 | haengt | reisst (Netz weg, nur dort) | spaet (antwortet erst mit `spaeteAntwort()`)
 let spaeteAntwort = null;
+let nachfrage = 'gut'; // gut | spaet
 let zaehler = 0;
 let anfragen = [];
 const sitzung = (konto) => ({
@@ -68,6 +69,7 @@ setze('fetch', async (input, init) => {
   if (netz === 'weg') throw new TypeError('Failed to fetch');
   if (netz === 'haengt') return haengen(init);
   if (art === 'anmeldung') {
+    if (teil === 'health' && nachfrage === 'spaet') return new Promise((r) => (spaeteAntwort = () => r(json(200, {}))));
     if (teil === 'health') return json(200, { name: 'GoTrue' });
     if (teil === 'logout') return json(204);
     if (teil === 'user') return json(200, sitzung('a').user);
@@ -248,6 +250,25 @@ console.log('\n[7] Abmelden, Kontowechsel, zwei Reiter');
   check('nach dem Abmelden: gar keine Anfrage, nichts hängt, die gemerkte Liste bleibt', r.r !== 'HAENGT' && anfragen.length === 0 && p.gemerkt() === 3);
   await p.client.auth.signInWithPassword({ email: 'b@example.com', password: 'x' });
   check('anderes Konto: sofort mit dessen Anmeldung', (await p.lade()).data?.length === 3 && daten().at(-1).wer.startsWith('zugriff-b-'));
+
+  // Jemand anderes meldet sich an, während eine Anfrage des ersten Kontos noch auf ihre Anmeldung wartet
+  const w = await neu();
+  vor(2 * STUNDE);
+  netz = 'weg';
+  await w.lade();
+  netz = 'da';
+  nachfrage = 'spaet';
+  spaeteAntwort = null;
+  anfragen = [];
+  const alteAnfrage = w.client.from('operation').insert({ id: 'von-a' });
+  const gesendet = alteAnfrage.then((x) => x);
+  while (!spaeteAntwort) await warte(2);
+  await w.client.auth.signOut({ scope: 'local' });
+  await w.client.auth.signInWithPassword({ email: 'b@example.com', password: 'x' });
+  nachfrage = 'gut';
+  spaeteAntwort();
+  check('Kontowechsel währenddessen: Die alte Anfrage geht nicht unter dem neuen Namen hinaus', isNetworkError((await gesendet).error) && daten().length === 0, JSON.stringify(daten().map((a) => a.wer)));
+  check('das neue Konto lädt ganz normal', (await w.lade()).data?.length === 3 && daten().at(-1).wer.startsWith('zugriff-b-'));
 
   const q = await neu();
   const reiter = createClient(`${URL_}/${q.appId}`, OFFEN, { auth: { storageKey: q.key, autoRefreshToken: false } });

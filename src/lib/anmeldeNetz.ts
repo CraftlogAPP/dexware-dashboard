@@ -85,11 +85,13 @@ function anmeldungHolen(v: Verbindung): Promise<string | null> {
   const neu = (async () => {
     const client = v.client();
     if (!client) return null;
+    let konto: string | undefined;
     try {
-      if (!localStorage.getItem(sitzungsSchluessel(v.appId))) return null;
+      konto = JSON.parse(localStorage.getItem(sitzungsSchluessel(v.appId)) ?? 'null')?.user?.id;
     } catch {
-      return null; // Browser-Speicher gesperrt
+      /* Browser-Speicher gesperrt */
     }
+    if (!konto) return null;
     if (Date.now() < (pauseBis.get(v.appId) ?? 0)) return null;
     try {
       // Erst kurz nachfragen: Ohne Netz dauerte das Erneuern sonst bei jeder Anfrage 25 Sekunden.
@@ -98,7 +100,8 @@ function anmeldungHolen(v: Verbindung): Promise<string | null> {
       if (merker(client).lastRefreshFailure) merker(client).lastRefreshFailure = null;
       const { data, error } = await client.auth.getSession();
       if (!data.session && error?.status) pauseBis.set(v.appId, Date.now() + PAUSE_MS); // ohne Status = Netz weg
-      return data.session?.access_token ?? null;
+      // Inzwischen hat sich jemand anderes angemeldet: Die alte Anfrage darf nicht unter dessen Namen hinausgehen.
+      return data.session?.user.id === konto ? data.session.access_token : null;
     } catch {
       return null;
     }
