@@ -4,7 +4,7 @@
 import './i18n-quelle.mjs'; // Quelltext-Prüfungen sehen den deutschen Wortlaut (Sprach-Umbau)
 import { existsSync, readFileSync } from 'node:fs';
 import { check, ende, lade, quelle } from './q-helfer.mjs';
-import { appOrdner } from './app-stand.mjs';
+import { appOrdner, deTexte } from './app-stand.mjs';
 
 const P = await lade('src/lib/prueffrist.ts');
 check('365 → „12 Monate“', P.prueffristText(365) === '12 Monate');
@@ -20,7 +20,13 @@ check('4000 Tage abgelehnt', !!f);
 const APP = `${appOrdner('LeiterDex')}/mobile/src/types.ts`;
 if (existsSync(APP)) {
   const t = readFileSync(APP, 'utf8');
-  const app = [...t.matchAll(/\{ days: (\d+), label: '([^']+)' \}/g)].map((m) => `${m[1]}=${m[2]}`).join(',');
+  // Seit 1.3.27 ist die App mehrsprachig: Die Bezeichnung kommt aus dem deutschen Text statt fest aus der Liste, mit geschütztem
+  // Leerzeichen („12 Monate“ bricht nicht um). Das ist kein anderer Wortlaut.
+  const de = deTexte(`${appOrdner('LeiterDex')}/mobile/src`);
+  const app = [...t.matchAll(/\{ days: (\d+), (?:label: '([^']+)'|get label\(\) \{ return t\('([\w.-]+)', \{ count: (\d+) \}\); \}) \}/g)]
+    .map((m) => `${m[1]}=${m[2] ?? de[`${m[3]}_${m[4] === '1' ? 'one' : 'other'}`]?.replace('{{count}}', m[4])}`)
+    .join(',')
+    .replace(/\u00a0/g, ' ');
   const web = P.PRUEFFRIST_VORGABEN.map((p) => `${p.days}=${p.label}`).join(',');
   check('Voreinstellungen wortgleich mit der App', app === web, `${app} ≠ ${web}`);
 }
