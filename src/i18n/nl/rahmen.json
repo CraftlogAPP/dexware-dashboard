@@ -1,4 +1,8 @@
 {
+ "rahmen.auth.AbmeldeDialog.serverNichtErreichbar": "De server is nu niet bereikbaar. Toch uitloggen? Om weer in te loggen heb je internet nodig.",
+ "rahmen.auth.AbmeldeDialog.trotzdemAbmelden": "Toch uitloggen",
+ "rahmen.auth.AbmeldeDialog.angemeldetBleiben": "Ingelogd blijven",
+ "rahmen.auth.AbmeldeDialog.duWirstAbgemeldet": "Je wordt uitgelogd …",
  "rahmen.auth.AppAuthContext.useappauthAusserhalbVonAppauthpr": "useAppAuth buiten AppAuthProvider",
  "rahmen.auth.LoginScreen.bitteEinPasswortMit": "Kies een wachtwoord van minstens 6 tekens.",
  "rahmen.auth.LoginScreen.fuerDieseEMail": "Voor dit e-mailadres bestaat al een account. Log in — of stel via ‘Wachtwoord vergeten?’ een nieuw wachtwoord in.",

@@ -1,4 +1,8 @@
 {
+ "rahmen.auth.AbmeldeDialog.serverNichtErreichbar": "Al momento il server non è raggiungibile. Uscire comunque? Per accedere di nuovo ti servirà Internet.",
+ "rahmen.auth.AbmeldeDialog.trotzdemAbmelden": "Esci comunque",
+ "rahmen.auth.AbmeldeDialog.angemeldetBleiben": "Non uscire",
+ "rahmen.auth.AbmeldeDialog.duWirstAbgemeldet": "Uscita in corso…",
  "rahmen.auth.AppAuthContext.useappauthAusserhalbVonAppauthpr": "useAppAuth al di fuori di AppAuthProvider",
  "rahmen.auth.LoginScreen.bitteEinPasswortMit": "Scegli una password di almeno 6 caratteri.",
  "rahmen.auth.LoginScreen.fuerDieseEMail": "Per questa e-mail esiste già un account. Accedi – oppure imposta una nuova password tramite «Password dimenticata?».",

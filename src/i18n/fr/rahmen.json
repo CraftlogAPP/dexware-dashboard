@@ -1,4 +1,8 @@
 {
+ "rahmen.auth.AbmeldeDialog.serverNichtErreichbar": "Le serveur est injoignable pour le moment. Se déconnecter quand même ? Il vous faudra Internet pour vous reconnecter.",
+ "rahmen.auth.AbmeldeDialog.trotzdemAbmelden": "Se déconnecter quand même",
+ "rahmen.auth.AbmeldeDialog.angemeldetBleiben": "Garder la session ouverte",
+ "rahmen.auth.AbmeldeDialog.duWirstAbgemeldet": "Déconnexion en cours…",
  "rahmen.auth.AppAuthContext.useappauthAusserhalbVonAppauthpr": "useAppAuth en dehors de AppAuthProvider",
  "rahmen.auth.LoginScreen.bitteEinPasswortMit": "Veuillez choisir un mot de passe d’au moins 6 caractères.",
  "rahmen.auth.LoginScreen.fuerDieseEMail": "Un compte existe déjà pour cette adresse e-mail. Veuillez vous connecter — ou définir un nouveau mot de passe via « Mot de passe oublié ? ».",

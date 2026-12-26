@@ -1,4 +1,8 @@
 {
+ "rahmen.auth.AbmeldeDialog.serverNichtErreichbar": "The server can’t be reached right now. Sign out anyway? You’ll need internet to sign in again.",
+ "rahmen.auth.AbmeldeDialog.trotzdemAbmelden": "Sign out anyway",
+ "rahmen.auth.AbmeldeDialog.angemeldetBleiben": "Stay signed in",
+ "rahmen.auth.AbmeldeDialog.duWirstAbgemeldet": "Signing you out …",
  "rahmen.auth.AppAuthContext.useappauthAusserhalbVonAppauthpr": "useAppAuth outside of AppAuthProvider",
  "rahmen.auth.LoginScreen.bitteEinPasswortMit": "Please choose a password with at least 6 characters.",
  "rahmen.auth.LoginScreen.fuerDieseEMail": "There’s already an account for this email. Please sign in — or set a new password via “Forgot password?”.",

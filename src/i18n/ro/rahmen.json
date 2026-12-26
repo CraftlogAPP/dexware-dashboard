@@ -1,4 +1,8 @@
 {
+ "rahmen.auth.AbmeldeDialog.serverNichtErreichbar": "Serverul nu poate fi accesat momentan. Vă deconectați totuși? Pentru a vă conecta din nou aveți nevoie de internet.",
+ "rahmen.auth.AbmeldeDialog.trotzdemAbmelden": "Deconectare oricum",
+ "rahmen.auth.AbmeldeDialog.angemeldetBleiben": "Rămâneți în cont",
+ "rahmen.auth.AbmeldeDialog.duWirstAbgemeldet": "Se face deconectarea…",
  "rahmen.auth.AppAuthContext.useappauthAusserhalbVonAppauthpr": "useAppAuth în afara AppAuthProvider",
  "rahmen.auth.LoginScreen.bitteEinPasswortMit": "Alegeți o parolă de cel puțin 6 caractere.",
  "rahmen.auth.LoginScreen.fuerDieseEMail": "Pentru acest e-mail există deja un cont. Conectați-vă – sau setați o parolă nouă prin „Ați uitat parola?”.",

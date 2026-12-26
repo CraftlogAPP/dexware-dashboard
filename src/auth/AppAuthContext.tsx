@@ -6,6 +6,7 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type ReactNode,
 } from 'react';
@@ -13,6 +14,8 @@ import type { Session, SupabaseClient } from '@supabase/supabase-js';
 import type { AppConfig } from '../apps/registry';
 import { getClient } from '../lib/supabaseClients';
 import { confirmLogout } from '../lib/logoutGuard';
+import { AbmeldeDialog } from './AbmeldeDialog';
+import { abmelden, type AbmeldeStand } from './abmelden';
 import { cleanConfirmUrl, readConfirmReturn, type ConfirmReturn } from './confirmReturn';
 import { beispielAn } from '../dev/beispiel/schalter';
 import { $t } from '../i18n/index.ts';
@@ -77,44 +80,72 @@ function ServerAuthProvider({
   // Einmal beim Laden lesen (die Adresse wird danach aufgeräumt).
   const [confirmReturn, setConfirmReturn] = useState<ConfirmReturn | null>(readConfirmReturn);
   const dismissConfirm = useCallback(() => setConfirmReturn(null), []);
+  // Neueste Sitzung zum Nachsehen, ohne dass signOut bei jeder Token-Erneuerung neu entsteht
+  const sitzung = useRef<Session | null>(null);
+  const [abmeldeStand, setAbmeldeStand] = useState<AbmeldeStand>(null);
+  const abmeldeAntwort = useRef<((trotzdem: boolean) => void) | null>(null);
 
   useEffect(() => {
     let mounted = true;
+    const merke = (s: Session | null) => {
+      sitzung.current = s;
+      setSession(s);
+      // Anderswo abgemeldet, während die Frage offen ist: Sie hat sich erledigt.
+      if (!s) abmeldeAntwort.current?.(false);
+    };
     client.auth.getSession().then(({ data }) => {
       // getSession() wartet, bis supabase-js die Adresse gelesen (PKCE-Code getauscht) hat — erst jetzt Merker,
       // Fehler-Hash und Code-Reste entfernen (Link in einem anderen Browser geöffnet: Code bleibt sonst stehen).
       if (readConfirmReturn()) cleanConfirmUrl();
       if (!mounted) return;
-      setSession(data.session);
+      merke(data.session);
       setLoading(false);
     });
     const { data: sub } = client.auth.onAuthStateChange((_event, s) => {
-      if (mounted) setSession(s);
+      if (mounted) merke(s);
     });
     return () => {
       mounted = false;
+      abmeldeAntwort.current?.(false);
       sub.subscription.unsubscribe();
     };
   }, [client]);
 
   // Stabil halten: Das Sitzungsobjekt wechselt bei jeder Rückkehr in den Tab und bei jeder Token-Erneuerung. Hinge
   // signOut daran, bauten die Vor-Ort-Bereiche ihren Server-Zugriff jedes Mal neu und lüden mitten im Formular neu.
-  const signOut = useCallback(async () => {
-    // Liegt in einer Handy-Ansicht dieser App noch etwas nur auf diesem Gerät (wartend/angefangen): vorher nachfragen —
-    // auch wenn gerade das Dashboard offen ist.
-    const { data } = await client.auth.getSession().catch(() => ({ data: { session: null } }));
-    if (!(await confirmLogout(app.id, data.session?.user.id))) return;
-    // Nur dieses Gerät/diesen Browser abmelden. Ohne scope meldet Supabase ÜBERALL ab — dann flöge auch die
-    // Handy-App des Nutzers raus (spätestens bei der nächsten Token-Erneuerung).
-    await client.auth.signOut({ scope: 'local' });
-  }, [client, app.id]);
+  const signOut = useCallback(
+    () =>
+      abmelden({
+        client,
+        appId: app.id,
+        angemeldet: () => sitzung.current !== null,
+        // Liegt in einer Handy-Ansicht dieser App noch etwas nur auf diesem Gerät (wartend/angefangen): vorher nachfragen —
+        // auch wenn gerade das Dashboard offen ist.
+        wartendesOk: () => confirmLogout(app.id, sitzung.current?.user.id),
+        zeigen: setAbmeldeStand,
+        frage: () =>
+          new Promise<boolean>((antwort) => {
+            abmeldeAntwort.current = (trotzdem) => {
+              abmeldeAntwort.current = null;
+              antwort(trotzdem);
+            };
+          }),
+        neuLaden: () => window.location.reload(),
+      }),
+    [client, app.id],
+  );
 
   const value = useMemo<AppAuthValue>(
     () => ({ app, client, session, loading, signOut, confirmReturn, dismissConfirm }),
     [app, client, session, loading, signOut, confirmReturn, dismissConfirm],
   );
 
-  return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
+  return (
+    <Ctx.Provider value={value}>
+      {children}
+      {abmeldeStand && <AbmeldeDialog stand={abmeldeStand} onAntwort={(trotzdem) => abmeldeAntwort.current?.(trotzdem)} />}
+    </Ctx.Provider>
+  );
 }
 
 export function useAppAuth(): AppAuthValue {

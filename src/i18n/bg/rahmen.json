@@ -1,4 +1,8 @@
 {
+ "rahmen.auth.AbmeldeDialog.serverNichtErreichbar": "В момента няма връзка със сървъра. Да излезете ли въпреки това? За да влезете отново, ви е нужен интернет.",
+ "rahmen.auth.AbmeldeDialog.trotzdemAbmelden": "Изход въпреки това",
+ "rahmen.auth.AbmeldeDialog.angemeldetBleiben": "Оставане в профила",
+ "rahmen.auth.AbmeldeDialog.duWirstAbgemeldet": "Излизане от профила…",
  "rahmen.auth.AppAuthContext.useappauthAusserhalbVonAppauthpr": "useAppAuth извън AppAuthProvider",
  "rahmen.auth.LoginScreen.bitteEinPasswortMit": "Моля, изберете парола с поне 6 знака.",
  "rahmen.auth.LoginScreen.fuerDieseEMail": "За този имейл вече има профил. Моля, влезте – или задайте нова парола чрез „Забравена парола?“.",

@@ -1,4 +1,8 @@
 {
+ "rahmen.auth.AbmeldeDialog.serverNichtErreichbar": "A szerver most nem érhető el. Mégis kijelentkezel? Az újbóli bejelentkezéshez internet kell.",
+ "rahmen.auth.AbmeldeDialog.trotzdemAbmelden": "Mégis kijelentkezem",
+ "rahmen.auth.AbmeldeDialog.angemeldetBleiben": "Bejelentkezve maradok",
+ "rahmen.auth.AbmeldeDialog.duWirstAbgemeldet": "Kijelentkezés folyamatban…",
  "rahmen.auth.AppAuthContext.useappauthAusserhalbVonAppauthpr": "useAppAuth az AppAuthProvider-en kívül",
  "rahmen.auth.LoginScreen.bitteEinPasswortMit": "Válassz legalább 6 karakteres jelszót.",
  "rahmen.auth.LoginScreen.fuerDieseEMail": "Ehhez az e-mail-címhez már tartozik fiók. Jelentkezz be – vagy az „Elfelejtetted a jelszót?” lehetőséggel állíts be új jelszót.",

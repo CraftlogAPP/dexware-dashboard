@@ -1,5 +1,6 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import type { AppConfig } from '../apps/registry';
+import { netzFuer, sitzungsSchluessel } from './anmeldeNetz';
 import { $t } from '../i18n/index.ts';
 import '../i18n/de/rahmen.ts';
 
@@ -15,7 +16,7 @@ export function getClient(app: AppConfig): SupabaseClient {
   if (!client) {
     client = createClient(app.supabase.url, app.supabase.anonKey, {
       auth: {
-        storageKey: `dexware-dash-${app.id}`,
+        storageKey: sitzungsSchluessel(app.id),
         persistSession: true,
         autoRefreshToken: true,
         // OAuth-Rückkehr (Google): ?code=… wird beim Laden des App-Bereichs
@@ -23,6 +24,7 @@ export function getClient(app: AppConfig): SupabaseClient {
         detectSessionInUrl: true,
         flowType: 'pkce',
       },
+      global: { fetch: netzFuer(app.id) },
     });
     clients.set(app.id, client);
   }

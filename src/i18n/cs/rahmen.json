@@ -1,4 +1,8 @@
 {
+ "rahmen.auth.AbmeldeDialog.serverNichtErreichbar": "Server teď není dostupný. Přesto se odhlásit? K opětovnému přihlášení budete potřebovat internet.",
+ "rahmen.auth.AbmeldeDialog.trotzdemAbmelden": "Přesto se odhlásit",
+ "rahmen.auth.AbmeldeDialog.angemeldetBleiben": "Neodhlašovat",
+ "rahmen.auth.AbmeldeDialog.duWirstAbgemeldet": "Probíhá odhlášení…",
  "rahmen.auth.AppAuthContext.useappauthAusserhalbVonAppauthpr": "useAppAuth mimo AppAuthProvider",
  "rahmen.auth.LoginScreen.bitteEinPasswortMit": "Zvolte prosím heslo o délce alespoň 6 znaků.",
  "rahmen.auth.LoginScreen.fuerDieseEMail": "Pro tento e-mail už účet existuje. Přihlaste se – nebo si přes „Zapomněli jste heslo?“ nastavte nové heslo.",

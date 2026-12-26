@@ -1,4 +1,8 @@
 {
+ "rahmen.auth.AbmeldeDialog.serverNichtErreichbar": "Serveren er ikke tilgjengelig akkurat nå. Logge ut likevel? Du trenger internett for å logge inn igjen.",
+ "rahmen.auth.AbmeldeDialog.trotzdemAbmelden": "Logg ut likevel",
+ "rahmen.auth.AbmeldeDialog.angemeldetBleiben": "Forbli innlogget",
+ "rahmen.auth.AbmeldeDialog.duWirstAbgemeldet": "Du blir logget ut …",
  "rahmen.auth.AppAuthContext.useappauthAusserhalbVonAppauthpr": "useAppAuth utenfor AppAuthProvider",
  "rahmen.auth.LoginScreen.bitteEinPasswortMit": "Velg et passord med minst 6 tegn.",
  "rahmen.auth.LoginScreen.fuerDieseEMail": "Det finnes allerede en konto for denne e-postadressen. Logg inn – eller angi et nytt passord via «Glemt passordet?».",

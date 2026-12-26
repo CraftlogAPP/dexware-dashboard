@@ -650,6 +650,11 @@ registrieren({
   'rahmen.lib.gutschein.dasDankeschoenGibtEs': 'Das Dankeschön gibt es für WinterDex im Jahresabo.',
   'rahmen.lib.gutschein.deineAnmeldungIstAbgelaufen': 'Deine Anmeldung ist abgelaufen. Bitte melde dich ab und neu an.',
   'rahmen.lib.gutschein.zuVieleVersucheIn': 'Zu viele Versuche in kurzer Zeit. Bitte warte eine Stunde und versuche es dann noch einmal.',
+  // src/auth/AbmeldeDialog.tsx
+  'rahmen.auth.AbmeldeDialog.serverNichtErreichbar': 'Der Server ist gerade nicht erreichbar. Trotzdem abmelden? Zum erneuten Anmelden brauchst du Internet.',
+  'rahmen.auth.AbmeldeDialog.trotzdemAbmelden': 'Trotzdem abmelden',
+  'rahmen.auth.AbmeldeDialog.angemeldetBleiben': 'Angemeldet bleiben',
+  'rahmen.auth.AbmeldeDialog.duWirstAbgemeldet': 'Du wirst abgemeldet …',
   // src/lib/logoutGuard.ts
   'rahmen.lib.logoutGuard.aufDiesemGeraetNicht': 'Auf diesem Gerät {{w}} nicht auf dem Server {{w2}} (wartend oder angefangen).\n\n',
   'rahmen.lib.logoutGuard.liegtNoch1Eintrag': 'liegt noch 1 Eintrag, der',

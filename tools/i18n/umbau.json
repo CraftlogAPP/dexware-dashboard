@@ -625,6 +625,11 @@
       "datei": "src/winterdex/namensVorschlag.ts",
       "grund": "22.12.2026: Name aus dem Google-Konto vorschlagen (1:1-Kopie der App), nur über Onboarding.tsx erreichbar",
       "pruefung": "tests/web-erststart.test.mjs"
+    },
+    {
+      "datei": "src/auth/AbmeldeDialog.tsx",
+      "grund": "26.12.2026: Abmelden, wenn der Server nicht erreichbar ist (alle Bereiche)",
+      "pruefung": "tests/abmelden-ohne-netz.test.mjs"
     }
   ]
 }

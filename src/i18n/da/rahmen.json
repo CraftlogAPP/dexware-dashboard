@@ -1,4 +1,8 @@
 {
+ "rahmen.auth.AbmeldeDialog.serverNichtErreichbar": "Serveren kan ikke nås lige nu. Log ud alligevel? Du skal have internet for at logge ind igen.",
+ "rahmen.auth.AbmeldeDialog.trotzdemAbmelden": "Log ud alligevel",
+ "rahmen.auth.AbmeldeDialog.angemeldetBleiben": "Forbliv logget ind",
+ "rahmen.auth.AbmeldeDialog.duWirstAbgemeldet": "Du bliver logget ud …",
  "rahmen.auth.AppAuthContext.useappauthAusserhalbVonAppauthpr": "useAppAuth uden for AppAuthProvider",
  "rahmen.auth.LoginScreen.bitteEinPasswortMit": "Vælg en adgangskode på mindst 6 tegn.",
  "rahmen.auth.LoginScreen.fuerDieseEMail": "Der findes allerede en konto til denne mailadresse. Log ind – eller angiv en ny adgangskode via »Glemt adgangskode?«.",

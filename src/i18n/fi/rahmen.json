@@ -1,4 +1,8 @@
 {
+ "rahmen.auth.AbmeldeDialog.serverNichtErreichbar": "Palvelimeen ei juuri nyt saada yhteyttä. Kirjaudutaanko ulos silti? Uudelleen kirjautumiseen tarvitset internetyhteyden.",
+ "rahmen.auth.AbmeldeDialog.trotzdemAbmelden": "Kirjaudu ulos silti",
+ "rahmen.auth.AbmeldeDialog.angemeldetBleiben": "Pysy kirjautuneena",
+ "rahmen.auth.AbmeldeDialog.duWirstAbgemeldet": "Sinua kirjataan ulos…",
  "rahmen.auth.AppAuthContext.useappauthAusserhalbVonAppauthpr": "useAppAuth käytetty AppAuthProviderin ulkopuolella",
  "rahmen.auth.LoginScreen.bitteEinPasswortMit": "Valitse salasana, jossa on vähintään 6 merkkiä.",
  "rahmen.auth.LoginScreen.fuerDieseEMail": "Tälle sähköpostiosoitteelle on jo tili. Kirjaudu sisään — tai aseta uusi salasana kohdasta ”Unohditko salasanan?”.",

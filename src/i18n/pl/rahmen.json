@@ -1,4 +1,8 @@
 {
+ "rahmen.auth.AbmeldeDialog.serverNichtErreichbar": "Serwer jest teraz nieosiągalny. Mimo to się wylogować? Do ponownego zalogowania potrzebujesz internetu.",
+ "rahmen.auth.AbmeldeDialog.trotzdemAbmelden": "Wyloguj mimo to",
+ "rahmen.auth.AbmeldeDialog.angemeldetBleiben": "Nie wylogowuj",
+ "rahmen.auth.AbmeldeDialog.duWirstAbgemeldet": "Trwa wylogowywanie…",
  "rahmen.auth.AppAuthContext.useappauthAusserhalbVonAppauthpr": "useAppAuth poza AppAuthProvider",
  "rahmen.auth.LoginScreen.bitteEinPasswortMit": "Wybierz hasło o długości co najmniej 6 znaków.",
  "rahmen.auth.LoginScreen.fuerDieseEMail": "Dla tego adresu e-mail istnieje już konto. Zaloguj się – lub ustaw nowe hasło przez „Nie pamiętasz hasła?”.",

@@ -1,4 +1,8 @@
 {
+ "rahmen.auth.AbmeldeDialog.serverNichtErreichbar": "Servern går inte att nå just nu. Logga ut ändå? Du behöver internet för att logga in igen.",
+ "rahmen.auth.AbmeldeDialog.trotzdemAbmelden": "Logga ut ändå",
+ "rahmen.auth.AbmeldeDialog.angemeldetBleiben": "Förbli inloggad",
+ "rahmen.auth.AbmeldeDialog.duWirstAbgemeldet": "Du loggas ut …",
  "rahmen.auth.AppAuthContext.useappauthAusserhalbVonAppauthpr": "useAppAuth utanför AppAuthProvider",
  "rahmen.auth.LoginScreen.bitteEinPasswortMit": "Välj ett lösenord med minst 6 tecken.",
  "rahmen.auth.LoginScreen.fuerDieseEMail": "Det finns redan ett konto för den här e-postadressen. Logga in – eller ange ett nytt lösenord via ”Glömt lösenordet?”.",
