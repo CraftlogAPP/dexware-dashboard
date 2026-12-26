@@ -35,7 +35,7 @@ export const ANMELDE_FRIST_MS = 20_000;
 export const NACHFRAGE_FRIST_MS = 5_000;
 /**
  * Der Server antwortet, kann die Anmeldung aber gerade nicht erneuern (5xx): so lange nicht noch einmal versuchen, wie die
- * Bibliothek selbst. Öfter wäre gefährlich: Auf „zu viele Anfragen“ (429) meldet sie eine abgelaufene Anmeldung ganz ab.
+ * Bibliothek selbst. Öfter hieße nur: noch mehr Anfragen an einen Server, der schon nicht nachkommt.
  */
 export const PAUSE_MS = 60_000;
 

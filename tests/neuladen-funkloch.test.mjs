@@ -167,6 +167,18 @@ console.log('\n[4] Sonderfälle');
   check('unvollständige Anmeldung zählt nicht', gespeicherteSitzung(f.key.replace('dexware-dash-', '')) === null && (await f.erste()).wer === null);
   f.zu();
 
+  // Nur „nicht erreichbar“ hält die alte Anmeldung, kein anderer Fehler
+  const andere = [];
+  speicher.set(sitzungsSchluessel('anders'), JSON.stringify(sitzung(-60)));
+  const halt = beobachteSitzung(
+    { auth: { getSession: async () => ({ data: { session: null }, error: { name: 'AuthApiError', status: 400 } }), onAuthStateChange: () => ({ data: { subscription: { unsubscribe() {} } } }) } },
+    'anders',
+    { melde: (s) => void andere.push(s), adresseGelesen() {}, rueckkehr: false },
+  );
+  await warte(60);
+  halt();
+  check('ein anderer Fehler: Anmeldeseite', andere.length === 1 && andere[0] === null);
+
   const g = oeffne(-7200, { netz: 'weg' });
   await g.erste();
   const { nurHierAbmelden } = await lade('src/auth/abmelden.ts');
