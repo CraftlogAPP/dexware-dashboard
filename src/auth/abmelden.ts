@@ -75,7 +75,9 @@ export async function abmelden(a: AbmeldeAblauf): Promise<void> {
   if (unterwegs.get(a.appId)?.nochDa()) return;
   unterwegs.set(a.appId, a);
   try {
-    if (!(await a.wartendesOk())) {
+    const darf = await a.wartendesOk();
+    if (unterwegs.get(a.appId) !== a) return; // inzwischen neu getippt: Der neue Ablauf gilt
+    if (!darf) {
       abmeldeVersuch(a.appId).abort(); // auch ein Versuch von vorhin (Bereich verlassen und zurück) geht nicht mehr hinaus
       return;
     }

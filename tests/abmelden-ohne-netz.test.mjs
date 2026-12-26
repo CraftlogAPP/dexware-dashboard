@@ -348,6 +348,29 @@ console.log('\n[6b] Der Bereich wird verlassen, während etwas offen ist');
     await zwei;
     check('angemeldet geblieben', p.angemeldet() && p.ende() === 0);
 
+    // Das Zählen von vorhin wird erst fertig, während der neue Ablauf schon auf den Server wartet: Es darf ihn nicht stören.
+    for (const darf of [true, false]) {
+      const s = await neu();
+      let gezaehlt, bestaetige;
+      netz = (_u, init) => new Promise((r, nein) => {
+        bestaetige = () => r(antwort(204));
+        init?.signal?.addEventListener('abort', () => nein(new DOMException('Aborted', 'AbortError')));
+      });
+      const frueher = oeffne(s, { wartendesOk: () => new Promise((r) => (gezaehlt = r)) });
+      const fuenf = abmelden(frueher.ablauf);
+      frueher.verlasse();
+      const jetzt = oeffne(s);
+      const sechs = abmelden(jetzt.ablauf);
+      await bis(() => bestaetige);
+      gezaehlt(darf);
+      await fuenf;
+      await warte(20);
+      bestaetige();
+      await Promise.race([sechs, warte(600)]);
+      check(`altes Zählen endet spät mit ${darf ? 'Ja' : 'Nein'}: keine falsche Frage, normal abgemeldet`, jetzt.fragen === 0 && !s.angemeldet() && abmeldungen() === 1);
+      jetzt.antwort?.(false);
+    }
+
     // „Abbrechen“ beim zweiten Mal gilt auch für den ersten Versuch
     const q = await neu();
     let spaet;
