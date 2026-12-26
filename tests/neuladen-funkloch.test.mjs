@@ -61,8 +61,8 @@ setze('fetch', async (input, init) => {
 });
 
 const { getClient } = await lade('src/lib/supabaseClients.ts');
-const { sitzungsSchluessel } = await lade('src/lib/anmeldeNetz.ts');
-const { beobachteSitzung, gespeicherteSitzung, FRUEH_MS } = await lade('src/auth/sitzungStart.ts');
+const { gespeichert, sitzungsSchluessel } = await lade('src/lib/anmeldeNetz.ts');
+const { beobachteSitzung, FRUEH_MS } = await lade('src/auth/sitzungStart.ts');
 
 /** Seite öffnen. gueltigS = null: niemand angemeldet; negativ: Anmeldung abgelaufen */
 function oeffne(gueltigS, wie = {}) {
@@ -164,7 +164,7 @@ console.log('\n[4] Sonderfälle');
   check('unlesbarer Speicher: Anmeldeseite, kein Absturz', (await e.erste()).wer === null);
   e.zu();
   const f = oeffne(null, { netz: 'weg', roh: JSON.stringify({ access_token: 'x' }) });
-  check('unvollständige Anmeldung zählt nicht', gespeicherteSitzung(f.key.replace('dexware-dash-', '')) === null && (await f.erste()).wer === null);
+  check('unvollständige Anmeldung zählt nicht', gespeichert(f.key.replace('dexware-dash-', '')) === null && (await f.erste()).wer === null);
   f.zu();
 
   // Nur „nicht erreichbar“ hält die alte Anmeldung, kein anderer Fehler

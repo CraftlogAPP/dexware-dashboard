@@ -83,9 +83,10 @@ const laufend = new Map<string, Promise<string | null>>();
 const pauseBis = new Map<string, number>();
 
 /** Die im Browser gespeicherte Anmeldung, auch eine abgelaufene. Alle Fenster teilen sie sich. */
-function gespeichert(appId: string): Session | null {
+export function gespeichert(appId: string): Session | null {
   try {
-    return JSON.parse(localStorage.getItem(sitzungsSchluessel(appId)) ?? 'null') as Session | null;
+    const s = JSON.parse(localStorage.getItem(sitzungsSchluessel(appId)) ?? 'null') as Session | null;
+    return s?.access_token && s.refresh_token && s.user?.id ? s : null;
   } catch {
     return null; // Browser-Speicher gesperrt oder unlesbar
   }

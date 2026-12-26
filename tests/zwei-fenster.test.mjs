@@ -82,16 +82,16 @@ async function fenster() {
   const hole = (rel) => import(`${pathToFileURL(path.join(WURZEL, rel)).href}?fenster=${laedt}`);
   const ich = laedt;
   const { getClient } = await hole('src/lib/supabaseClients.ts');
+  const { beobachteSitzung } = await hole('src/auth/sitzungStart.ts');
   const { fetchOrgContext } = await hole('src/lib/orgApi.ts');
   const { pruefeApp } = await hole('src/duechecks/stand.ts');
   const f = { nr: ich, zeigt: [], client: null, org: null, frist: null, liste: null };
   f.auf = () => {
     laedt = ich;
     f.client = getClient({ id: appId, supabase: { url: 'http://127.0.0.1:9', anonKey: OFFEN } });
-    // Wie der App-Bereich: Anfang aus getSession(), danach jede Änderung
-    const start = f.client.auth.getSession().then(({ data }) => void f.zeigt.push(data.session?.user.id ?? null));
-    f.client.auth.onAuthStateChange((e, s) => void (e !== 'INITIAL_SESSION' && f.zeigt.push(s?.user.id ?? null)));
-    return start;
+    return new Promise((fertig) => {
+      beobachteSitzung(f.client, appId, { melde: (s) => fertig(f.zeigt.push(s?.user.id ?? null)), adresseGelesen() {}, rueckkehr: false });
+    });
   };
   f.betrieb = () => fetchOrgContext(f.client).then((o) => o?.org.name ?? 'kein Betrieb', (e) => e.message);
   // Alles auf einmal, damit jede Art von Frage in den Augenblick fällt, in dem beide Fenster erneuern
@@ -137,6 +137,13 @@ for (const wie of ['gut', '400']) {
     await Promise.all(alle.map((f) => f.lade()));
     await warte(120);
     check('mitten in der Arbeit abgelaufen: dasselbe', alle.every((f) => f.gut()) && erneuert() === zahl && ohneAnmeldung() === 0, alle.map((f) => f.stand()).join(' | '));
+
+    // Im selben Augenblick in beiden Fenstern einen anderen Bereich öffnen
+    for (const f of alle) f.zeigt = [];
+    ablaufen();
+    await Promise.all(alle.map((f) => f.auf()));
+    await warte(120);
+    check('Bereich zugleich geöffnet: nirgends die Anmeldeseite', alle.every((f) => f.zeigt.length > 0 && f.zeigt.every((x) => x === 'konto-a')), alle.map((f) => f.stand()).join(' | '));
 
     // Nach einem Funkloch meldet der Browser allen Fenstern zugleich „wieder online“. Eines liegt im Hintergrund.
     for (const f of alle) {

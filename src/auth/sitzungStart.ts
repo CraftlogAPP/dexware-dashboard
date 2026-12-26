@@ -6,20 +6,10 @@
 // Damit sieht man nur, was ohnehin auf diesem Gerät liegt: Daten vom Server gibt es ohne gültige Anmeldung nicht
 // (lib/anmeldeNetz.ts).
 import type { Session, SupabaseClient } from '@supabase/supabase-js';
-import { sitzungsSchluessel } from '../lib/anmeldeNetz';
+import { gespeichert } from '../lib/anmeldeNetz';
 
 /** Länger lädt die Seite nicht, wenn eine Anmeldung gespeichert ist: Mit Netz ist das Erneuern vorher fertig. */
 export const FRUEH_MS = 2500;
-
-/** Die im Browser gespeicherte Anmeldung, auch wenn sie abgelaufen ist. */
-export function gespeicherteSitzung(appId: string): Session | null {
-  try {
-    const s = JSON.parse(localStorage.getItem(sitzungsSchluessel(appId)) ?? 'null') as Session | null;
-    return s?.access_token && s.refresh_token && s.user?.id ? s : null;
-  } catch {
-    return null; // Browser-Speicher gesperrt oder unlesbar
-  }
-}
 
 export interface SitzungsBeobachter {
   /** Angemeldet als … oder null. Der erste Aufruf beendet das Laden. */
@@ -41,13 +31,13 @@ export function beobachteSitzung(client: SupabaseClient, appId: string, b: Sitzu
     b.melde(s);
   };
   const uhr = setTimeout(() => {
-    const s = b.rueckkehr || gemeldet ? null : gespeicherteSitzung(appId);
+    const s = b.rueckkehr || gemeldet ? null : gespeichert(appId);
     if (s) melde(s);
   }, FRUEH_MS);
   void client.auth.getSession().then(({ data, error }) => {
     b.adresseGelesen();
     // Nur „nicht erreichbar“ hält die alte Anmeldung. Lehnt der Server ab, ist sie schon entfernt.
-    melde(data.session ?? (error?.name === 'AuthRetryableFetchError' ? gespeicherteSitzung(appId) : null));
+    melde(data.session ?? (error?.name === 'AuthRetryableFetchError' ? gespeichert(appId) : null));
   });
   const { data: abo } = client.auth.onAuthStateChange((ereignis, s) => {
     // Den Anfang meldet getSession() oben; hier käme ohne Netz „niemand“.
