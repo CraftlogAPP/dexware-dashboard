@@ -5,6 +5,7 @@
 // Geht IndexedDB nicht (privates Surfen), bleibt alles im Arbeitsspeicher der Seite — die Erfassung läuft weiter.
 
 import type { CheckResult } from './config';
+import type { RechnerPunkt } from './rechnerPunkt';
 import type { DefectRow, GpsFix, InspectionRow } from './rows';
 
 /** Mangel im Formular — wird erst mit der Prüfung gespeichert. `key` ist schon die spätere Mangel-ID. */
@@ -51,6 +52,8 @@ export interface Draft {
   editing: DefectDraft | null;
   /** Die Checkliste wurde wegen einer Einheiten-Warnung vorbelegt (z. B. ablegereif) — beim Fortsetzen nicht noch einmal. */
   prefilled?: boolean;
+  /** Was der Rechner am Prüfpunkt geändert hat (rechnerPunkt.ts). Fehlt es (ältere Entwürfe), bleibt ein „Mangel“ stehen. */
+  rechnerPunkt?: RechnerPunkt;
   updatedAt: string;
 }
 

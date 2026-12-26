@@ -14,6 +14,7 @@
 // HebeDex (Einheiten-Modus, alles über optionale Angaben der Konfiguration): Checkliste und Prüfarten hängen vom
 // Teil-Typ ab (checklistOf/kindsOf), dazu die Karte „Ablegereife-Rechner“ (measureOf) — Messwerte als Text wie in der
 // App, rotes Ergebnis stellt den passenden Checklisten-Punkt auf „Mangel“ und fragt beim Speichern nach dem Rot-Mangel.
+// Ist das Ergebnis nicht mehr rot (erst halb getippt, verbessert), nimmt der Rechner den Punkt zurück (../rechnerPunkt.ts).
 //
 // „Trotzdem speichern“ mit nicht beschriebenen Punkten: Jeder wird ein offener Mangel (../mangelPunkte.ts, dieselbe Regel
 // wie in den Apps). Bis 24.12.2026 ging er verloren, und das Teil war überall „Geprüft“.
@@ -49,6 +50,7 @@ import { getPrefs, loadLastMeasurements, loadPruefData, newId, setPrefs, vorOrtS
 import { dueInfo, fmtDay, lastDueByUnit, nextDueAfter, planByUnit, zeileMitPlan } from '../due';
 import { punkteOhneMangel } from '../mangelPunkte';
 import { beschreibungAutomatisch, rueckfrageText } from '../ohneEintrag';
+import { rechnerNachTipp, rechnerSchritt, type RechnerPunkt } from '../rechnerPunkt';
 import { buildDefectRow, buildInspectionRow, mangelIdFuer, measurementsForRow, type GpsFix } from '../rows';
 import { defectsMissing, offenerEntwurf, submit, type SubmitOutcome } from '../send';
 import {
@@ -168,6 +170,8 @@ function Formular({ unitId }: { unitId: string }) {
   const confirmedMissingRef = useRef(false);
   // Aus einem Entwurf fortgesetzt? Dann überschreibt die Vorbelegung der Messwerte nur noch leere Felder.
   const resumedRef = useRef(false);
+  // Was der Rechner am Prüfpunkt geändert hat. Liegt mit im Entwurf, sonst bliebe „Mangel“ nach dem Fortsetzen stehen.
+  const rechnerPunkt = useRef<RechnerPunkt | null>(null);
   const calcRef = useRef<HTMLDivElement>(null);
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
@@ -272,6 +276,7 @@ function Formular({ unitId }: { unitId: string }) {
       checklist,
       ...(measure ? { measure } : {}),
     });
+    rechnerPunkt.current = d.rechnerPunkt ?? null;
     setPhotos(d.photos);
     setDefects(d.defects);
     setEditing(d.editing);
@@ -284,6 +289,7 @@ function Formular({ unitId }: { unitId: string }) {
     idRef.current = newId();
     openedAtRef.current = new Date().toISOString();
     prefilledRef.current = true;
+    rechnerPunkt.current = null;
     const fresh = initialForm(cfg, getPrefs(app, userId), unit);
     const measure = spec?.prefill({});
     setForm((f) => ({ ...f, type: fresh.type, checklist: { ...fresh.checklist, ...prefill }, ...(measure ? { measure } : {}) }));
@@ -330,13 +336,25 @@ function Formular({ unitId }: { unitId: string }) {
     confirmedDefectRef.current = false;
     setForm((f) => ({ ...f, measure: { ...f.measure, [key]: value } }));
   };
-  // Rechner rot → passenden Checklisten-Punkt von selbst auf „Mangel“ (bleibt änderbar) — wie in der App.
+  // Rechner rot → passenden Checklisten-Punkt von selbst auf „Mangel“. Nicht mehr rot (erst halb getippt, verbessert oder
+  // geleert) → zurück auf den Wert von vorher, außer der Kunde hat selbst entschieden — wie in der App (../rechnerPunkt.ts).
   const redNow = outcome?.red === true;
   const checkId = spec?.checkId;
   useEffect(() => {
-    if (!redNow || !checkId) return;
-    setForm((f) => (f.checklist[checkId] !== undefined && f.checklist[checkId] !== 'defect' ? { ...f, checklist: { ...f.checklist, [checkId]: 'defect' } } : f));
-  }, [redNow, checkId]);
+    if (!formOpen || finishedRef.current) return;
+    const schritt = rechnerSchritt(rechnerPunkt.current, {
+      teil: unitId,
+      punkt: checkId,
+      name: checks.find((c) => c.id === checkId)?.label ?? '',
+      rot: redNow,
+      jetzt: checkId ? form.checklist[checkId] : undefined,
+      maengel: defects,
+    });
+    rechnerPunkt.current = schritt.merk;
+    const { setzen } = schritt;
+    if (setzen && checkId) setForm((f) => ({ ...f, checklist: { ...f.checklist, [checkId]: setzen } }));
+    // Nur Ergebnis und Mängel lösen aus: Ein Tipp auf den Punkt selbst läuft über setResult.
+  }, [formOpen, redNow, checkId, defects]);
 
   const subject: Subject | null = siteMode
     ? site
@@ -396,6 +414,7 @@ function Formular({ unitId }: { unitId: string }) {
           defects,
           editing,
           ...(Object.keys(prefill).length > 0 ? { prefilled: true } : {}),
+          ...(rechnerPunkt.current ? { rechnerPunkt: rechnerPunkt.current } : {}),
           updatedAt: new Date().toISOString(),
         }
       : null;
@@ -474,6 +493,7 @@ function Formular({ unitId }: { unitId: string }) {
   const set = (patch: Partial<FormValues>) => setForm((f) => ({ ...f, ...patch }));
   const setResult = (id: string, r: CheckResult) => {
     confirmedDefectRef.current = false;
+    if (id === checkId) rechnerPunkt.current = rechnerNachTipp(rechnerPunkt.current, unitId, id, redNow);
     setForm((f) => ({ ...f, checklist: { ...f.checklist, [id]: r } }));
   };
   const defectPoints = checks.filter((c) => form.checklist[c.id] === 'defect');
