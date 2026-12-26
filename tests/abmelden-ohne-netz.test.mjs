@@ -176,6 +176,25 @@ console.log('\n[4] Die Anmeldung ist abgelaufen, die Bibliothek versucht gerade,
   check('lehnt der Server das Erneuern ab, ist man abgemeldet, ohne Frage', !r.angemeldet() && r.a.fragen === 0);
 }
 
+console.log('\n[4b] Der Server hat schon abgemeldet, nur seine Antwort ging verloren');
+{
+  const p = await neu();
+  const wartet = {
+    'dexware-winterdex-objekte:konto-1:b': '[1]',
+    'dexware-kfzdex-uvv:konto-1:f': '{"schritt":3}',
+    'dex-feedback-draft:winterdex': 'angefangen',
+  };
+  for (const [k, v] of Object.entries(wartet)) speicher.set(k, v);
+  netz = weg; // die Anfrage kam an, die Antwort nicht
+  await abmelden(p.ablauf(false));
+  check('„Angemeldet bleiben“: vorerst weiter angemeldet', p.angemeldet() && p.a.fragen === 1);
+  // Nach höchstens einer Stunde läuft die Anmeldung ab, und der Server lehnt das Erneuern ab.
+  speicher.set(p.key, JSON.stringify(sitzung(-60)));
+  netz = async (url) => (url.includes('/token') ? antwort(400, { code: 'refresh_token_not_found', message: 'x' }) : antwort(204));
+  check('dann muss man sich neu anmelden', (await p.client.auth.getSession()).data.session === null && p.ende() === 1);
+  check('und nichts Wartendes oder Angefangenes geht verloren', Object.entries(wartet).every(([k, v]) => speicher.get(k) === v));
+}
+
 console.log('\n[5] Zweimal schnell getippt, Rückfrage, zweiter Reiter');
 {
   const p = await neu();
@@ -240,6 +259,8 @@ console.log('\n[7] Einbau');
   const ctx = quelle('src/auth/AppAuthContext.tsx');
   check('der Knopf nimmt den ganzen Ablauf', /const signOut = useCallback\(\s*\(\) =>\s*abmelden\(\{/.test(ctx) && ctx.includes('confirmLogout(app.id, sitzung.current?.user.id)'));
   check('die Frage erledigt sich, wenn die Sitzung anderswo endet', ctx.includes('if (!s) abmeldeAntwort.current?.(false);'));
+  const hoert = alle.filter((f) => !f.startsWith('dev/') && /SIGNED_OUT|onAuthStateChange/.test(quelle(`src/${f}`).replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, '')));
+  check('kein anderer Teil hört auf das Ende der Anmeldung (und könnte dabei Wartendes löschen)', hoert.join() === 'auth/AppAuthContext.tsx', hoert.join());
   const dlg = quelle('src/auth/AbmeldeDialog.tsx');
   check('Schließen heißt „Angemeldet bleiben“', dlg.includes('onClose={() => frage && onAntwort(false)}'));
 }
